@@ -1,0 +1,158 @@
+<script setup lang="ts">
+import type { ScreenerRow } from '#shared/types'
+import { CRITERIA_LABELS, compareRows } from '#shared/graham'
+
+const props = defineProps<{ rows: ScreenerRow[] }>()
+
+type SortKey = 'default' | 'ticker' | 'pl' | 'pvp' | 'plTimesPvp' | 'price' | 'fairPrice' | 'upside' | 'sector'
+const sortKey = ref<SortKey>('default')
+const sortDir = ref<'asc' | 'desc'>('asc')
+
+function setSort(k: SortKey) {
+  if (sortKey.value === k) sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
+  else {
+    sortKey.value = k
+    sortDir.value = k === 'upside' ? 'desc' : 'asc'
+  }
+}
+
+const sorted = computed(() => {
+  const rows = [...props.rows]
+  const k = sortKey.value
+  if (k === 'default') return rows.sort(compareRows)
+  const dir = sortDir.value === 'asc' ? 1 : -1
+  return rows.sort((a, b) => {
+    const va = a[k as keyof ScreenerRow]
+    const vb = b[k as keyof ScreenerRow]
+    if (va == null && vb == null) return 0
+    if (va == null) return 1
+    if (vb == null) return -1
+    if (typeof va === 'string') return dir * va.localeCompare(String(vb), 'pt-BR')
+    return dir * ((va as number) - (vb as number))
+  })
+})
+
+function ariaSort(k: SortKey) {
+  if (sortKey.value !== k) return 'none'
+  return sortDir.value === 'asc' ? 'ascending' : 'descending'
+}
+
+const open = ref(new Set<string>())
+function toggle(t: string) {
+  const s = new Set(open.value)
+  if (s.has(t)) s.delete(t)
+  else s.add(t)
+  open.value = s
+}
+
+// Pisca a célula de preço quando a cotação muda ao vivo
+const flashing = ref(new Set<string>())
+let previous = new Map<string, number | null>()
+watch(() => props.rows, (rows) => {
+  const changed = new Set<string>()
+  for (const r of rows) {
+    const before = previous.get(r.ticker)
+    if (before !== undefined && before !== r.price) changed.add(r.ticker)
+  }
+  previous = new Map(rows.map(r => [r.ticker, r.price]))
+  if (changed.size) {
+    flashing.value = changed
+    setTimeout(() => { flashing.value = new Set() }, 2600)
+  }
+}, { immediate: true })
+
+const headers: { key: SortKey, label: string, title: string }[] = [
+  { key: 'pl', label: 'P/L', title: 'Preço ÷ lucro por ação (últimos 12 meses)' },
+  { key: 'pvp', label: 'P/VP', title: 'Preço ÷ valor patrimonial por ação' },
+  { key: 'plTimesPvp', label: 'P/L × P/VP', title: 'Graham aceita até 22,5' },
+  { key: 'price', label: 'Preço', title: 'Cotação atual' },
+  { key: 'fairPrice', label: 'Preço justo', title: '√(22,5 × LPA × VPA)' },
+  { key: 'upside', label: 'Desconto', title: 'Quanto o preço justo está acima do preço atual' }
+]
+
+const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.toLowerCase()}`
+</script>
+
+<template>
+  <div class="overflow-x-auto rounded-lg border border-[var(--band-edge)] max-h-[75vh]">
+    <table class="ledger">
+      <thead>
+        <tr>
+          <th class="left sticky-col !z-3" :aria-sort="ariaSort('ticker')">
+            <button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Ação</button>
+          </th>
+          <th class="left" :aria-sort="ariaSort('default')">
+            <button class="hover:text-[var(--ink)]" title="Menos critérios reprovados primeiro" @click="setSort('default')">Resultado</button>
+          </th>
+          <th v-for="h in headers" :key="h.key" :aria-sort="ariaSort(h.key)">
+            <button class="hover:text-[var(--ink)]" :title="h.title" @click="setSort(h.key)">{{ h.label }}</button>
+          </th>
+          <th v-for="id in 7" :key="`c${id}`" class="center">
+            <UTooltip :text="`${id}. ${CRITERIA_LABELS[id]!.long}`">
+              <span class="cursor-help">{{ id }}</span>
+            </UTooltip>
+          </th>
+          <th class="left" :aria-sort="ariaSort('sector')">
+            <button class="hover:text-[var(--ink)]" @click="setSort('sector')">Setor</button>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <template v-for="r in sorted" :key="r.ticker">
+          <tr
+            class="row"
+            tabindex="0"
+            :aria-expanded="open.has(r.ticker)"
+            @click="toggle(r.ticker)"
+            @keydown.enter.prevent="toggle(r.ticker)"
+            @keydown.space.prevent="toggle(r.ticker)"
+          >
+            <td class="left sticky-col">
+              <div class="font-semibold text-[var(--ink)]">{{ r.ticker }}</div>
+              <div class="text-xs text-[var(--ink-3)] max-w-[11rem] truncate">{{ r.name }}</div>
+            </td>
+            <td class="left">
+              <OutcomeBadge v-if="r.complete" :outcome="r.outcome" :failures="r.failures" />
+              <span v-else class="text-xs text-[var(--ink-3)]">carregando…</span>
+            </td>
+            <td>{{ fmtNum(r.pl) }}</td>
+            <td>{{ fmtNum(r.pvp) }}</td>
+            <td :class="r.plTimesPvp != null && r.plTimesPvp <= 22.5 ? 'text-[var(--pass)] font-medium' : ''">
+              {{ fmtNum(r.plTimesPvp, 1) }}
+            </td>
+            <td :class="{ flash: flashing.has(r.ticker) }">{{ fmtNum(r.price) }}</td>
+            <td>{{ fmtNum(r.fairPrice) }}</td>
+            <td :class="(r.upside ?? -1) > 0 ? 'text-[var(--pass)] font-medium' : 'text-[var(--ink-3)]'">
+              {{ fmtPct(r.upside, 0, true) }}
+            </td>
+            <td v-for="c in r.criteria" :key="c.id" class="center">
+              <VerdictIcon v-if="r.complete || c.id === 1 || c.id === 2 || c.id === 7" :verdict="c.verdict" />
+              <span v-else class="text-[var(--ink-3)]">·</span>
+            </td>
+            <td class="left text-[var(--ink-2)]">{{ r.sector }}</td>
+          </tr>
+          <tr v-if="open.has(r.ticker)" class="details">
+            <td :colspan="16" class="!px-4 !py-4">
+              <div class="grid gap-x-10 gap-y-2 md:grid-cols-2 max-w-5xl">
+                <div v-for="c in r.criteria" :key="c.id" class="flex items-start gap-3">
+                  <VerdictIcon :verdict="c.verdict" />
+                  <div>
+                    <div class="font-medium">{{ c.id }}. {{ CRITERIA_LABELS[c.id]!.short }}</div>
+                    <div class="text-sm text-[var(--ink-2)]">{{ c.detail }}</div>
+                  </div>
+                </div>
+              </div>
+              <p class="mt-4 text-sm text-[var(--ink-2)]">
+                <template v-if="r.fairPrice">
+                  Preço justo de Graham: √(22,5 × LPA {{ fmtNum(r.lpa) }} × VPA {{ fmtNum(r.vpa) }}) = <strong class="text-[var(--ink)]">{{ fmtBRL(r.fairPrice) }}</strong>.
+                </template>
+                <template v-else>Sem preço justo: o lucro ou o patrimônio por ação é negativo.</template>
+                <a :href="statusInvestUrl(r.ticker)" target="_blank" rel="noopener" class="ml-2 text-[var(--color-ribbon-600)] dark:text-[var(--color-ribbon-300)] underline underline-offset-2">Ver no Status Invest</a>
+              </p>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+</template>

@@ -1,0 +1,162 @@
+/** Resultado de um critério de Graham. */
+export type Verdict = 'pass' | 'caveat' | 'fail'
+
+export type CriterionId = 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+export interface Criterion {
+  id: CriterionId
+  verdict: Verdict
+  /** Texto curto com o número que decidiu o critério, ex.: "Liquidez corrente 1,67". */
+  detail: string
+}
+
+export type Outcome = 'aprovada' | 'quase' | 'reprovada'
+
+/** Uma linha da triagem: uma ação do Ibovespa avaliada pelos 7 critérios. */
+export interface ScreenerRow {
+  ticker: string
+  name: string
+  sector: string
+  subsector: string
+  segment: string
+  /** Peso no Ibovespa, em % */
+  weight: number | null
+  price: number | null
+  pl: number | null
+  pvp: number | null
+  /** P/L × P/VP (Graham aceita até 22,5) */
+  plTimesPvp: number | null
+  lpa: number | null
+  vpa: number | null
+  /** √(22,5 × LPA × VPA) */
+  fairPrice: number | null
+  /** preço justo ÷ preço − 1 */
+  upside: number | null
+  marketCap: number | null
+  currentRatio: number | null
+  isFinancial: boolean
+  isRetailOrAirline: boolean
+  criteria: Criterion[]
+  failures: number
+  outcome: Outcome
+  /** false enquanto o histórico (lucros e dividendos) ainda não foi baixado */
+  complete: boolean
+}
+
+export interface ScreenerSnapshot {
+  /** ISO da última atualização de preços */
+  updatedAt: string
+  /** ISO de quando os históricos (lucros, dividendos) foram baixados */
+  fundamentalsAt: string | null
+  rows: ScreenerRow[]
+  /** Erros de fonte de dados, em português, para mostrar na tela */
+  warnings: string[]
+  demo: boolean
+}
+
+export type MarketPhase = 'open' | 'closed'
+
+export interface LiveStatus {
+  phase: MarketPhase
+  /** O que o servidor está fazendo agora, em português */
+  message: string
+  loading: boolean
+  progress: { done: number, total: number } | null
+  nextRefreshAt: string | null
+  error: string | null
+}
+
+/* ---------------------------------- Backteste ---------------------------------- */
+
+export type StrategyKey = 'target' | 'rebalance' | 'hold'
+
+export interface BacktestParams {
+  /** Mês de início, AAAA-MM */
+  start: string
+  /** Mês final, AAAA-MM (inclusive) */
+  end: string
+  capital: number
+  /** Valor investido em cada ação (regra da meta de venda) */
+  positionSize: number
+  /** Meta de venda, ex.: 0.10 = vende quando sobe 10% */
+  target: number
+  /** Mínimo de critérios (de 6 testáveis no passado) para comprar */
+  minScore: number
+  /** Quantas ações a carteira "sem meta" mantém */
+  rebalanceCount: number
+  excludeRetail: boolean
+  cashYieldsCdi: boolean
+}
+
+export interface CurvePoint {
+  /** AAAA-MM-DD */
+  date: string
+  value: number
+}
+
+export interface Trade {
+  date: string
+  ticker: string
+  side: 'compra' | 'venda'
+  price: number
+  value: number
+  /** lucro/prejuízo da venda em R$ (antes do IR) */
+  pnl: number | null
+  pnlPct: number | null
+  reason: 'ranking' | 'meta' | 'saiu do ranking' | 'rebalanceamento'
+}
+
+export interface OpenPosition {
+  ticker: string
+  since: string
+  value: number
+  returnPct: number
+}
+
+export interface StrategyResult {
+  key: StrategyKey
+  label: string
+  curve: CurvePoint[]
+  finalValue: number
+  totalReturn: number
+  cagr: number
+  maxDrawdown: number
+  avgCashPct: number
+  taxes: number
+  fees: number
+  buys: number
+  sells: number
+  avgHoldDays: number | null
+  trades: Trade[]
+  open: OpenPosition[]
+  mostBought: { ticker: string, count: number }[]
+}
+
+export interface BenchmarkResult {
+  key: 'ibov' | 'cdi' | 'poupanca'
+  label: string
+  curve: CurvePoint[]
+  finalValue: number
+  totalReturn: number
+  maxDrawdown: number
+}
+
+export interface BacktestResult {
+  params: BacktestParams
+  period: { start: string, end: string }
+  strategies: StrategyResult[]
+  benchmarks: BenchmarkResult[]
+  /** Quantas avaliações mensais usaram preço ajustado no lugar do preço sem ajuste */
+  valuationFallbacks: number
+  notes: string[]
+  demo: boolean
+}
+
+export interface HistoryStatus {
+  state: 'idle' | 'loading' | 'ready' | 'error'
+  done: number
+  total: number
+  message: string
+  loadedAt: string | null
+  errors: string[]
+}

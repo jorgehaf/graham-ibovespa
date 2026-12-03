@@ -1,0 +1,29 @@
+# Nuxt
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
+
+# Node
+node_modules
+npm-debug.log*
+
+# Logs e sistema
+logs
+*.log
+.DS_Store
+.fleet
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Variáveis locais
+.env
+.env.*
+!.env.example
+
+# notas locais
+CLAUDE.md
+docs/contexto-da-conversa.md
