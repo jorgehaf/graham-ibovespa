@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import type { ScreenerRow } from '#shared/types'
+import type { CriterionId, ScreenerRow, Verdict } from '#shared/types'
 import { CRITERIA_LABELS, compareRows } from '#shared/graham'
 
 const props = defineProps<{ rows: ScreenerRow[] }>()
 
-type SortKey = 'default' | 'ticker' | 'pl' | 'pvp' | 'plTimesPvp' | 'price' | 'fairPrice' | 'upside' | 'sector'
+type NumKey = 'pl' | 'pvp' | 'plTimesPvp' | 'price' | 'fairPrice' | 'upside'
+type CritKey = `c${CriterionId}`
+type SortKey = 'default' | 'ticker' | 'sector' | NumKey | CritKey
 const sortKey = ref<SortKey>('default')
 const sortDir = ref<'asc' | 'desc'>('asc')
 
+// Primeiro clique: o desconto começa do maior; o resto, do menor
 function setSort(k: SortKey) {
   if (sortKey.value === k) sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
   else {
@@ -16,25 +19,44 @@ function setSort(k: SortKey) {
   }
 }
 
+const critKey = (id: number) => `c${id}` as CritKey
+const VERDICT_RANK: Record<Verdict, number> = { pass: 0, caveat: 1, fail: 2 }
+
+function sortValue(r: ScreenerRow, k: Exclude<SortKey, 'default'>): string | number | null {
+  if (k === 'ticker') return r.ticker
+  if (k === 'sector') return r.sector || null
+  if (k.startsWith('c')) {
+    const c = r.criteria.find(x => x.id === Number(k.slice(1)))
+    return c ? VERDICT_RANK[c.verdict] : null
+  }
+  return r[k as NumKey]
+}
+
 const sorted = computed(() => {
   const rows = [...props.rows]
   const k = sortKey.value
-  if (k === 'default') return rows.sort(compareRows)
   const dir = sortDir.value === 'asc' ? 1 : -1
+  if (k === 'default') return rows.sort((a, b) => dir * compareRows(a, b))
   return rows.sort((a, b) => {
-    const va = a[k as keyof ScreenerRow]
-    const vb = b[k as keyof ScreenerRow]
-    if (va == null && vb == null) return 0
+    const va = sortValue(a, k)
+    const vb = sortValue(b, k)
+    // Vazios sempre no fim, nos dois sentidos; empate cai na ordem padrão
+    if (va == null && vb == null) return compareRows(a, b)
     if (va == null) return 1
     if (vb == null) return -1
-    if (typeof va === 'string') return dir * va.localeCompare(String(vb), 'pt-BR')
-    return dir * ((va as number) - (vb as number))
+    const d = typeof va === 'string' ? va.localeCompare(String(vb), 'pt-BR') : va - (vb as number)
+    return d !== 0 ? dir * d : compareRows(a, b)
   })
 })
 
 function ariaSort(k: SortKey) {
   if (sortKey.value !== k) return 'none'
   return sortDir.value === 'asc' ? 'ascending' : 'descending'
+}
+
+function arrow(k: SortKey) {
+  if (sortKey.value !== k) return ''
+  return sortDir.value === 'asc' ? ' ↑' : ' ↓'
 }
 
 const open = ref(new Set<string>())
@@ -61,7 +83,7 @@ watch(() => props.rows, (rows) => {
   }
 }, { immediate: true })
 
-const headers: { key: SortKey, label: string, title: string }[] = [
+const headers: { key: NumKey, label: string, title: string }[] = [
   { key: 'pl', label: 'P/L', title: 'Preço ÷ lucro por ação (últimos 12 meses)' },
   { key: 'pvp', label: 'P/VP', title: 'Preço ÷ valor patrimonial por ação' },
   { key: 'plTimesPvp', label: 'P/L × P/VP', title: 'Graham aceita até 22,5' },
@@ -79,21 +101,21 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
       <thead>
         <tr>
           <th class="left sticky-col !z-3" :aria-sort="ariaSort('ticker')">
-            <button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Ação</button>
+            <button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Ação{{ arrow('ticker') }}</button>
           </th>
           <th class="left" :aria-sort="ariaSort('default')">
-            <button class="hover:text-[var(--ink)]" title="Menos critérios reprovados primeiro" @click="setSort('default')">Resultado</button>
+            <button class="hover:text-[var(--ink)]" title="Menos critérios reprovados primeiro" @click="setSort('default')">Resultado{{ arrow('default') }}</button>
           </th>
           <th v-for="h in headers" :key="h.key" :aria-sort="ariaSort(h.key)">
-            <button class="hover:text-[var(--ink)]" :title="h.title" @click="setSort(h.key)">{{ h.label }}</button>
+            <button class="hover:text-[var(--ink)]" :title="h.title" @click="setSort(h.key)">{{ h.label }}{{ arrow(h.key) }}</button>
           </th>
-          <th v-for="id in 7" :key="`c${id}`" class="center">
+          <th v-for="id in 7" :key="`c${id}`" class="center" :aria-sort="ariaSort(critKey(id))">
             <UTooltip :text="`${id}. ${CRITERIA_LABELS[id]!.long}`">
-              <span class="cursor-help">{{ id }}</span>
+              <button class="hover:text-[var(--ink)] whitespace-nowrap" @click="setSort(critKey(id))">{{ id }}{{ arrow(critKey(id)) }}</button>
             </UTooltip>
           </th>
           <th class="left" :aria-sort="ariaSort('sector')">
-            <button class="hover:text-[var(--ink)]" @click="setSort('sector')">Setor</button>
+            <button class="hover:text-[var(--ink)]" @click="setSort('sector')">Setor{{ arrow('sector') }}</button>
           </th>
         </tr>
       </thead>
