@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { quarterAvailability, runBacktest, screenAt, type BtMarket, type BtTicker } from '../shared/backtest'
+import { DELIST_DAYS, runBacktest, screenAt, type BtMarket, type BtTicker } from '../shared/backtest'
 import type { BacktestParams } from '../shared/types'
 
 /** Dias úteis entre duas datas, como inteiros AAAAMMDD. */
@@ -16,24 +16,27 @@ function weekdays(from: string, to: string): number[] {
 const calendar = weekdays('2022-01-03', '2023-12-29')
 const n = calendar.length
 
+/** Prazos da CVM: trimestre 45 dias depois, ano até 31/3 */
+const quarterAvail = (y: number, q: number) => (q === 4 ? (y + 1) * 10000 + 331 : y * 10000 + [515, 815, 1115][q - 1]!)
+
 function ticker(name: string, pricePath: (i: number) => number): BtTicker {
   const adj = calendar.map((_, i) => pricePath(i))
-  const monthlyClose: Record<number, number> = {}
-  calendar.forEach((d, i) => { const ym = Math.floor(d / 100); if (monthlyClose[ym] == null) monthlyClose[ym] = adj[i]! })
-  const quarters = []
-  for (let y = 2010; y <= 2023; y++) for (let q = 1; q <= 4; q++) quarters.push({ avail: quarterAvailability(y, q), netIncome: 1e9 })
-  const yearsMap = (v: number) => Object.fromEntries(Array.from({ length: 16 }, (_, k) => [2008 + k, v]))
+  const marketCap: Record<number, number> = {}
+  // 1 bi de ações: preço 10 → valor de mercado 10 bi, lucro 4 bi/ano → P/L 2,5
+  calendar.forEach((d, i) => { const ym = Math.floor(d / 100); if (marketCap[ym] == null) marketCap[ym] = adj[i]! * 1e9 })
+  const ttm = []
+  for (let y = 2010; y <= 2023; y++) for (let q = 1; q <= 4; q++) ttm.push({ avail: quarterAvail(y, q), value: 4e9 })
+  const annual = Array.from({ length: 16 }, (_, k) => ({ fy: 2008 + k, avail: (2009 + k) * 10000 + 331, netIncome: 2e9 + k * 2e8, revenue: 20e9 }))
   return {
     ticker: name,
     retail: false,
-    sharesEff: 1e9, // preço 10 → valor de mercado 10 bi, lucro 4 bi/ano → P/L 2,5
     adj,
-    monthlyClose,
-    quarters,
-    annualNetIncome: Object.fromEntries(Array.from({ length: 16 }, (_, k) => [2008 + k, 2e9 + k * 2e8])),
-    annualRevenue: yearsMap(20e9),
-    equity: yearsMap(20e9), // P/VP 0,5
-    dividendsByYear: yearsMap(1)
+    lastIdx: calendar.length - 1,
+    marketCap,
+    ttm,
+    equity: annual.map(a => ({ avail: a.avail, value: 20e9 })), // P/VP 0,5
+    annual,
+    dividendsByYear: Object.fromEntries(Array.from({ length: 16 }, (_, k) => [2008 + k, 1]))
   }
 }
 
@@ -60,8 +63,23 @@ describe('screenAt', () => {
   })
 
   it('não usa balanço que ainda não tinha sido publicado', () => {
-    // Em 03/01/2022 o último trimestre público é o 3T21; o balanço anual mais recente é o de 2020.
-    const t = { ...rising, equity: { 2021: 20e9 } }
+    // Em 03/01/2022 o balanço anual mais recente é o de 2020; o de 2021 só sai em 31/03/2022.
+    const t = { ...rising, equity: [{ avail: 20220331, value: 20e9 }] }
+    expect(screenAt(0, [t], market, { minScore: 0, pool: 20, excludeRetail: true })).toHaveLength(0)
+    // Entregue no próprio dia também não conta (a CVM recebe muito documento depois do fechamento)
+    const sameDay = { ...rising, equity: [{ avail: calendar[0]!, value: 20e9 }] }
+    expect(screenAt(0, [sameDay], market, { minScore: 0, pool: 20, excludeRetail: true })).toHaveLength(0)
+  })
+
+  it('só olha as ações do universo daquele mês', () => {
+    const t = { ...flat, universe: { 202202: true as const } }
+    expect(screenAt(0, [t], market, { minScore: 0, pool: 20, excludeRetail: true })).toHaveLength(0)
+    const feb = calendar.findIndex(d => d >= 20220201)
+    expect(screenAt(feb, [t], market, { minScore: 0, pool: 20, excludeRetail: true })).toHaveLength(1)
+  })
+
+  it('ignora empresa que parou de entregar balanço', () => {
+    const t = { ...flat, ttm: flat.ttm.filter(p => p.avail < 20200101) }
     expect(screenAt(0, [t], market, { minScore: 0, pool: 20, excludeRetail: true })).toHaveLength(0)
   })
 
@@ -112,6 +130,21 @@ describe('runBacktest', () => {
     expect(cdi.finalValue / (100_000 * Math.pow(1.01, 24))).toBeCloseTo(1, 2)
     const poup = r.benchmarks.find(b => b.key === 'poupanca')!
     expect(poup.finalValue).toBeCloseTo(100_000 * Math.pow(1.005, 23), -2)
+  })
+
+  it('vende pelo último preço a ação que parou de negociar', () => {
+    const stop = 100
+    const gone = { ...ticker('SAIU3', i => 10 * Math.pow(1.0005, Math.min(i, stop))), lastIdx: stop, names: [['VELHO3', calendar[0]!], ['SAIU3', calendar[50]!]] as [string, number][] }
+    const r2 = runBacktest([gone, flat], market, { ...base, target: 5 })
+    const t = r2.strategies.find(s => s.key === 'target')!
+    const sale = t.trades.find(x => x.reason === 'saiu da bolsa')!
+    expect(sale.date).toBe(`${String(calendar[stop + DELIST_DAYS + 1]).slice(0, 4)}-${String(calendar[stop + DELIST_DAYS + 1]).slice(4, 6)}-${String(calendar[stop + DELIST_DAYS + 1]).slice(6)}`)
+    expect(sale.price).toBeCloseTo(10 * Math.pow(1.0005, stop), 6)
+    // Comprou com o código antigo e vendeu com o novo
+    expect(t.trades.find(x => x.side === 'compra' && x.ticker === 'VELHO3')).toBeDefined()
+    expect(sale.ticker).toBe('SAIU3')
+    expect(t.open.find(o => o.ticker === 'SAIU3')).toBeUndefined()
+    expect(r2.notes.some(n => n.includes('pararam de negociar'))).toBe(true)
   })
 
   it('a curva começa no capital e termina no valor final', () => {

@@ -55,15 +55,37 @@ const value = (r: Row) => {
   return Number.isFinite(n) ? n * scale(r) : null
 }
 
-/** Documento mais recente de cada empresa no arquivo: maior data de referência, depois maior versão. */
-function latestDocs(text: string): Map<string, string> {
+/** Chave de um documento: o CNPJ, ou CNPJ|data de referência quando cada período conta. */
+const docKey = (r: Row, byPeriod: boolean) => (byPeriod ? `${r.CNPJ_CIA}|${r.DT_REFER}` : r.CNPJ_CIA!)
+
+/**
+ * Documento mais recente de cada empresa no arquivo: maior data de referência, depois maior versão.
+ * Com `byPeriod`, a versão mais recente de cada período (o ITR de um ano traz três trimestres).
+ */
+function latestDocs(text: string, byPeriod = false): Map<string, string> {
   const best = new Map<string, string>()
   for (const r of csvRows(text)) {
     const key = `${r.DT_REFER}|${r.VERSAO!.padStart(4, '0')}`
-    const cur = best.get(r.CNPJ_CIA!)
-    if (!cur || key > cur) best.set(r.CNPJ_CIA!, key)
+    const k = docKey(r, byPeriod)
+    const cur = best.get(k)
+    if (!cur || key > cur) best.set(k, key)
   }
   return best
+}
+
+/**
+ * Quando cada documento chegou à CVM, pelo arquivo-índice do zip (dfp_cia_aberta_AAAA.csv).
+ * Vale a primeira entrega: é a data em que o mercado viu os números. Chave CNPJ|DT_REFER.
+ */
+export function parseReceived(index: string): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const r of csvRows(index)) {
+    if (!r.DT_RECEB) continue
+    const k = `${r.CNPJ_CIA}|${r.DT_REFER}`
+    const cur = out.get(k)
+    if (!cur || r.DT_RECEB < cur) out.set(k, r.DT_RECEB)
+  }
+  return out
 }
 
 interface Account { code: string, desc: string, value: number | null, start: string, end: string }
@@ -73,14 +95,15 @@ interface Account { code: string, desc: string, value: number | null, start: str
  * Quando a mesma conta aparece com dois períodos (ITR traz o trimestre e o acumulado do ano),
  * fica o mais longo: o acumulado.
  */
-function accounts(text: string, ordem: 'ÚLTIMO' | 'PENÚLTIMO'): Map<string, Map<string, Account>> {
-  const docs = latestDocs(text)
+function accounts(text: string, ordem: 'ÚLTIMO' | 'PENÚLTIMO', byPeriod = false): Map<string, Map<string, Account>> {
+  const docs = latestDocs(text, byPeriod)
   const out = new Map<string, Map<string, Account>>()
   for (const r of csvRows(text)) {
     if (r.ORDEM_EXERC !== ordem) continue
-    if (docs.get(r.CNPJ_CIA!) !== `${r.DT_REFER}|${r.VERSAO!.padStart(4, '0')}`) continue
-    let m = out.get(r.CNPJ_CIA!)
-    if (!m) out.set(r.CNPJ_CIA!, m = new Map())
+    const k = docKey(r, byPeriod)
+    if (docs.get(k) !== `${r.DT_REFER}|${r.VERSAO!.padStart(4, '0')}`) continue
+    let m = out.get(k)
+    if (!m) out.set(k, m = new Map())
     const acc: Account = { code: r.CD_CONTA!, desc: r.DS_CONTA!, value: value(r), start: r.DT_INI_EXERC ?? '', end: r.DT_FIM_EXERC! }
     const cur = m.get(acc.code)
     if (!cur || (acc.start && acc.start < cur.start)) m.set(acc.code, acc)
@@ -163,8 +186,9 @@ export interface StatementFiles {
 /**
  * Junta as demonstrações de um arquivo (DFP de um ano ou ITR de um ano) por CNPJ.
  * `withPrevYtd` lê também o mesmo período do ano anterior (para o lucro dos últimos 12 meses).
+ * `byPeriod` guarda cada período entregue (chave CNPJ|DT_REFER) em vez de só o mais recente.
  */
-export function extractFinancials(files: StatementFiles, withPrevYtd = false): Map<string, CvmFinancials> {
+export function extractFinancials(files: StatementFiles, withPrevYtd = false, byPeriod = false): Map<string, CvmFinancials> {
   const out = new Map<string, CvmFinancials>()
   const get = (cnpj: string, end = ''): CvmFinancials => {
     let f = out.get(cnpj)
@@ -180,45 +204,46 @@ export function extractFinancials(files: StatementFiles, withPrevYtd = false): M
   }
 
   if (files.dre) {
-    for (const [cnpj, m] of accounts(files.dre, 'ÚLTIMO')) {
+    for (const [cnpj, m] of accounts(files.dre, 'ÚLTIMO', byPeriod)) {
       const f = get(cnpj, [...m.values()][0]?.end)
       f.netIncome = pickNetIncome(m)
       f.revenue = pickRevenue(m)
     }
     if (withPrevYtd) {
-      for (const [cnpj, m] of accounts(files.dre, 'PENÚLTIMO')) {
+      for (const [cnpj, m] of accounts(files.dre, 'PENÚLTIMO', byPeriod)) {
         if (out.has(cnpj)) out.get(cnpj)!.netIncomePrevYtd = pickNetIncome(m)
       }
     }
   }
   if (files.bpa) {
-    for (const [cnpj, m] of accounts(files.bpa, 'ÚLTIMO')) {
+    for (const [cnpj, m] of accounts(files.bpa, 'ÚLTIMO', byPeriod)) {
       get(cnpj, [...m.values()][0]?.end).currentAssets = pickTop(m, '1.', /^ativo circulante$/i)
     }
   }
   if (files.bpp) {
-    for (const [cnpj, m] of accounts(files.bpp, 'ÚLTIMO')) {
+    for (const [cnpj, m] of accounts(files.bpp, 'ÚLTIMO', byPeriod)) {
       const f = get(cnpj, [...m.values()][0]?.end)
       f.currentLiabilities = pickTop(m, '2.', /^passivo circulante$/i)
       f.equity = pickEquity(m)
     }
   }
   for (const dfc of files.dfc ?? []) {
-    for (const [cnpj, m] of accounts(dfc, 'ÚLTIMO')) {
+    for (const [cnpj, m] of accounts(dfc, 'ÚLTIMO', byPeriod)) {
       const v = pickDividendsPaid(m)
       if (v != null) get(cnpj, [...m.values()][0]?.end).dividendsPaid = v
     }
-    for (const [cnpj, m] of accounts(dfc, 'PENÚLTIMO')) {
+    for (const [cnpj, m] of accounts(dfc, 'PENÚLTIMO', byPeriod)) {
       const v = pickDividendsPaid(m)
       if (v != null && out.has(cnpj)) out.get(cnpj)!.dividendsPaidPrev = v
     }
   }
   if (files.capital) {
-    const docs = latestDocs(files.capital)
+    const docs = latestDocs(files.capital, byPeriod)
     for (const r of csvRows(files.capital)) {
-      if (docs.get(r.CNPJ_CIA!) !== `${r.DT_REFER}|${r.VERSAO!.padStart(4, '0')}`) continue
+      const key = docKey(r, byPeriod)
+      if (docs.get(key) !== `${r.DT_REFER}|${r.VERSAO!.padStart(4, '0')}`) continue
       const n = (k: string) => Number(r[k]) || 0
-      const f = get(r.CNPJ_CIA!)
+      const f = get(key, byPeriod ? r.DT_REFER : undefined)
       f.sharesOn = n('QT_ACAO_ORDIN_CAP_INTEGR') - n('QT_ACAO_ORDIN_TESOURO')
       f.sharesPn = n('QT_ACAO_PREF_CAP_INTEGR') - n('QT_ACAO_PREF_TESOURO')
     }
@@ -415,6 +440,91 @@ export function extractListedCompanies(geral: string, valores: string): ListedCo
   }
   // Empresas sem código no FCA ficam: a lista da B3 completa os códigos (o FCA tem falhas)
   return [...companies.values()]
+}
+
+/** Um código de negociação declarado no FCA de um ano, com a empresa dona dele. */
+export interface TickerOwner {
+  ticker: string
+  year: number
+  cnpj: string
+  cvmCode: string
+  name: string
+  cvmSector: string
+  unit?: { on: number, pn: number }
+}
+
+/**
+ * Todos os códigos de ações declarados no FCA de um ano, inclusive de empresas que depois
+ * saíram da bolsa ou trocaram de código. Serve para achar o CNPJ de um papel antigo.
+ */
+export function extractTickerOwners(geral: string, valores: string, year: number): TickerOwner[] {
+  const info = new Map<string, { cvmCode: string, name: string, cvmSector: string }>()
+  for (const r of csvRows(geral)) {
+    info.set(r.CNPJ_Companhia!, { cvmCode: String(Number(r.Codigo_CVM)), name: r.Nome_Empresarial ?? '', cvmSector: r.Setor_Atividade ?? '' })
+  }
+  const out = new Map<string, TickerOwner>()
+  for (const r of csvRows(valores)) {
+    if (r.Mercado !== 'Bolsa') continue
+    const ticker = (r.Codigo_Negociacao ?? '').trim().toUpperCase()
+    if (!/^[A-Z0-9]{4}\d{1,2}$/.test(ticker)) continue
+    const kind = kindOf(r.Valor_Mobiliario ?? '', ticker)
+    const c = info.get(r.CNPJ_Companhia!)
+    if (!kind || !c) continue
+    out.set(ticker, {
+      ticker, year, cnpj: digits(r.CNPJ_Companhia!), ...c,
+      unit: kind === 'UNIT' ? parseUnitComposition(r.Composicao_BDR_Unit ?? '') : undefined
+    })
+  }
+  return [...out.values()]
+}
+
+/**
+ * Dono de um código numa data: o FCA do mesmo ano ou, se faltar, o mais próximo. Um código
+ * pode passar de uma empresa para outra (ex.: depois de uma incorporação).
+ */
+export function ownerAt(owners: TickerOwner[] | undefined, date: number): TickerOwner | null {
+  if (!owners?.length) return null
+  const y = Math.floor(date / 10000)
+  return owners.reduce((best, o) => (Math.abs(o.year - y) < Math.abs(best.year - y) ? o : best))
+}
+
+/**
+ * Cadastro geral da CVM (cad_cia_aberta.csv), inclusive empresas canceladas: código CVM → CNPJ,
+ * nome e setor. Liga os papéis que saíram da bolsa antes de 2018 (o FCA não tinha os códigos).
+ */
+export function parseCvmRegistry(text: string): Map<string, Omit<TickerOwner, 'ticker' | 'year' | 'unit'>> {
+  const out = new Map<string, Omit<TickerOwner, 'ticker' | 'year' | 'unit'>>()
+  for (const r of csvRows(text)) {
+    if (!r.CD_CVM || !r.CNPJ_CIA) continue
+    const cvmCode = String(Number(r.CD_CVM))
+    out.set(cvmCode, { cnpj: digits(r.CNPJ_CIA), cvmCode, name: r.DENOM_SOCIAL ?? '', cvmSector: r.SETOR_ATIV ?? '' })
+  }
+  return out
+}
+
+/**
+ * Quantidade de ações em cada aprovação de capital, do Formulário de Referência
+ * (fre_cia_aberta_capital_social). Fica o capital integralizado (ou o emitido, se faltar),
+ * na versão mais recente de cada data de aprovação. Chave: CNPJ só com dígitos.
+ */
+export function parseFreCapital(text: string): Record<string, { ref: number, on: number, pn: number }[]> {
+  const best = new Map<string, { versao: number, prio: number, cnpj: string, ref: number, on: number, pn: number }>()
+  for (const r of csvRows(text)) {
+    const prio = r.Tipo_Capital === 'Capital Integralizado' ? 2 : r.Tipo_Capital === 'Capital Emitido' ? 1 : 0
+    const date = (r.Data_Autorizacao_Aprovacao ?? '').slice(0, 10)
+    if (!prio || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue
+    const cnpj = digits(r.CNPJ_Companhia!)
+    const ref = Number(date.replaceAll('-', ''))
+    const versao = Number(r.Versao) || 0
+    const key = `${cnpj}|${ref}`
+    const cur = best.get(key)
+    if (cur && (cur.prio > prio || (cur.prio === prio && cur.versao >= versao))) continue
+    best.set(key, { versao, prio, cnpj, ref, on: Number(r.Quantidade_Acoes_Ordinarias) || 0, pn: Number(r.Quantidade_Acoes_Preferenciais) || 0 })
+  }
+  const out: Record<string, { ref: number, on: number, pn: number }[]> = {}
+  for (const b of best.values()) (out[b.cnpj] ??= []).push({ ref: b.ref, on: b.on, pn: b.pn })
+  for (const l of Object.values(out)) l.sort((a, b) => a.ref - b.ref)
+  return out
 }
 
 /** Emissor de ações na lista da B3. */

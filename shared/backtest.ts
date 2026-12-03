@@ -6,25 +6,41 @@ import type {
  * Dados de entrada do backteste. Datas são inteiros AAAAMMDD; meses, AAAAMM.
  * -------------------------------------------------------------------------- */
 
-export interface BtQuarter {
-  /** Data a partir da qual o resultado do trimestre já era público (AAAAMMDD) */
+export interface BtPoint {
+  /** Data a partir da qual o número já era público (AAAAMMDD) */
   avail: number
-  netIncome: number
+  value: number
+}
+
+export interface BtAnnual {
+  fy: number
+  avail: number
+  netIncome: number | null
+  revenue: number | null
 }
 
 export interface BtTicker {
+  /** Código mais recente do papel; é a chave das operações */
   ticker: string
+  /** Códigos ao longo do tempo: [código, primeiro pregão com ele] */
+  names?: [string, number][]
   retail: boolean
-  /** Valor de mercado atual ÷ preço atual: converte preço em valor de mercado */
-  sharesEff: number
-  /** Preço ajustado por proventos, alinhado ao calendário (retorno total) */
+  /** Retorno total (proventos reinvestidos), alinhado ao calendário */
   adj: (number | null)[]
-  /** AAAAMM → fechamento sem ajuste por proventos no 1º pregão do mês (para P/L e P/VP) */
-  monthlyClose: Record<number, number>
-  quarters: BtQuarter[]
-  annualNetIncome: Record<number, number>
-  annualRevenue: Record<number, number>
-  equity: Record<number, number>
+  /** Último pregão com negócio (índice do calendário) */
+  lastIdx: number
+  /** AAAAMM → valor de mercado no 1º pregão do mês, com preço e ações daquele dia */
+  marketCap: Record<number, number>
+  /** AAAAMM em que o papel estava entre os mais negociados; sem o campo, todos os meses */
+  universe?: Record<number, true>
+  /** AAAAMM em que a empresa estaria na carteira do Ibovespa (regra da B3 aplicada à cotação) */
+  ibov?: Record<number, true>
+  /** Lucro dos últimos 12 meses, a cada balanço entregue */
+  ttm: BtPoint[]
+  /** Patrimônio dos controladores, a cada balanço entregue */
+  equity: BtPoint[]
+  annual: BtAnnual[]
+  /** Ano → proventos em dinheiro por ação (data "com" no ano) */
   dividendsByYear: Record<number, number>
 }
 
@@ -51,14 +67,8 @@ export const POOL_SIZE = 20
 export const FEE_RATE = 0.0005
 export const TAX_RATE = 0.15
 export const TAX_EXEMPT_MONTHLY_SALES = 20_000
-
-/** Quando o resultado de um trimestre se torna público (prazos da CVM, com folga). */
-export function quarterAvailability(year: number, quarter: number): number {
-  if (quarter === 1) return year * 10000 + 515
-  if (quarter === 2) return year * 10000 + 815
-  if (quarter === 3) return year * 10000 + 1115
-  return (year + 1) * 10000 + 331
-}
+/** Pregões sem negócio a partir dos quais a posição é vendida pelo último preço (saiu da bolsa) */
+export const DELIST_DAYS = 21
 
 export function toIsoDate(d: number): string {
   const s = String(d)
@@ -77,48 +87,71 @@ export function monthEndInt(month: string): number {
 
 const ymOf = (d: number) => Math.floor(d / 100)
 
+/**
+ * O valor mais recente já público antes do pregão t (pontos em ordem de avail). Documento
+ * entregue no próprio dia não conta: a CVM recebe muitos depois do fechamento.
+ */
+function asOf<T extends { avail: number }>(points: T[], t: number): T | null {
+  let found: T | null = null
+  for (const p of points) {
+    if (p.avail >= t) break
+    found = p
+  }
+  return found
+}
+
+/** Código do papel numa data (a empresa pode ter trocado de código depois). */
+export function nameAt(tk: BtTicker, date: number): string {
+  let name = tk.ticker
+  for (const [n, from] of tk.names ?? []) if (from <= date) name = n
+  return name
+}
+
 /* ------------------------------- Triagem mensal ------------------------------ */
 
-interface ScreenStats { fallbacks: number }
-
 /**
- * A triagem de Graham num dia do passado, usando só o que era público naquele dia.
+ * A triagem de Graham num dia do passado, usando só o que era público naquele dia: o último
+ * balanço entregue à CVM até a véspera, o preço do dia e a quantidade de ações daquele balanço.
  * Testa 6 dos 7 critérios: liquidez corrente histórica não entra.
  */
 export function screenAt(
   i: number,
   tickers: BtTicker[],
   market: BtMarket,
-  opts: { minScore: number, pool: number, excludeRetail: boolean },
-  stats: ScreenStats = { fallbacks: 0 }
+  opts: { minScore: number, pool: number, excludeRetail: boolean, onlyIbov?: boolean }
 ): Candidate[] {
   const t = market.calendar[i]!
   const year = Math.floor(t / 10000)
-  const fy = t % 10000 >= 331 ? year - 1 : year - 2
   const ym = ymOf(t)
   const out: Candidate[] = []
 
   for (const tk of tickers) {
     if (opts.excludeRetail && tk.retail) continue
-    let price = tk.monthlyClose[ym]
-    if (price == null) {
-      const a = tk.adj[i]
-      if (a == null) continue
-      price = a
-      stats.fallbacks++
-    }
-    if (!(price > 0)) continue
-    const marketCap = price * tk.sharesEff
+    if (tk.universe && !tk.universe[ym]) continue
+    if (opts.onlyIbov && !tk.ibov?.[ym]) continue
+    if (i > tk.lastIdx) continue
+    const marketCap = tk.marketCap[ym]
+    if (!(marketCap != null && marketCap > 0)) continue
 
-    const known = tk.quarters.filter(q => q.avail <= t)
-    if (known.length < 4) continue
-    const ttm = known.slice(-4).reduce((s, q) => s + q.netIncome, 0)
-    const eq = tk.equity[fy]
+    // Balanço com mais de um ano é de empresa que parou de entregar
+    const last = asOf(tk.ttm, t)
+    if (!last || last.avail < t - 10000) continue
+    const ttm = last.value
+    const eq = asOf(tk.equity, t)?.value
     if (!(eq != null && eq > 0)) continue
     const pl = ttm > 0 ? marketCap / ttm : -1
     const pvp = marketCap / eq
 
-    const ni = tk.annualNetIncome
+    const ni: Record<number, number> = {}
+    const revenue: Record<number, number> = {}
+    let fy = 0
+    for (const a of tk.annual) {
+      if (a.avail >= t) break
+      if (a.netIncome != null) ni[a.fy] = a.netIncome
+      if (a.revenue != null) revenue[a.fy] = a.revenue
+      if (a.fy > fy) fy = a.fy
+    }
+    if (!fy) continue
     const years = Object.keys(ni).map(Number)
     const firstYear = years.length ? Math.min(...years) : 9999
     const y0 = Math.max(fy - 9, firstYear)
@@ -131,7 +164,7 @@ export function screenAt(
     const c5 = fy - y0 >= 5 && avgOld > 0 && avgRecent >= (4 / 3) * avgOld
     const c6 = avgRecent > 0 && marketCap / avgRecent <= 15
     const c7 = pvp <= 1.5
-    const c1 = (tk.annualRevenue[fy] ?? 0) >= 3e9 || marketCap >= 10e9
+    const c1 = (revenue[fy] ?? 0) >= 3e9 || marketCap >= 10e9
     let c4 = true
     for (let y = Math.max(2007, year - 20); y <= year - 1; y++) {
       if (!((tk.dividendsByYear[y] ?? 0) > 0) && y > 2008) c4 = false
@@ -184,6 +217,7 @@ export function runStrategy(
   const byTicker = new Map(tickers.map(t => [t.ticker, t]))
   const days = tradingDaysPerMonth(calendar)
   const price = (tk: string, i: number) => byTicker.get(tk)!.adj[i] ?? null
+  const name = (tk: string, i: number) => nameAt(byTicker.get(tk)!, calendar[i]!)
 
   let cash = params.capital
   const pos = new Map<string, Position>()
@@ -224,7 +258,7 @@ export function runStrategy(
     monthSales += value
     monthGains += value - fee - cost
     trades.push({
-      date: toIsoDate(calendar[i]!), ticker: tk, side: 'venda', price: px, value,
+      date: toIsoDate(calendar[i]!), ticker: name(tk, i), side: 'venda', price: px, value,
       pnl: value - fee - cost, pnlPct: (value - fee) / cost - 1, reason
     })
     if (fraction >= 0.999999) {
@@ -239,7 +273,7 @@ export function runStrategy(
 
   const buy = (tk: string, amount: number, i: number, reason: Trade['reason']) => {
     const px = price(tk, i)
-    if (!(px != null && px > 0) || amount <= 1) return false
+    if (!(px != null && px > 0) || amount <= 1 || i > byTicker.get(tk)!.lastIdx) return false
     const fee = amount * FEE_RATE
     cash -= amount
     fees += fee
@@ -252,7 +286,7 @@ export function runStrategy(
       buys++
       buyCount.set(tk, (buyCount.get(tk) ?? 0) + 1)
     }
-    trades.push({ date: toIsoDate(calendar[i]!), ticker: tk, side: 'compra', price: px, value: amount, pnl: null, pnlPct: null, reason })
+    trades.push({ date: toIsoDate(calendar[i]!), ticker: name(tk, i), side: 'compra', price: px, value: amount, pnl: null, pnlPct: null, reason })
     return true
   }
 
@@ -262,6 +296,11 @@ export function runStrategy(
     curMonth = ym
     if (i > range.start && params.cashYieldsCdi && market.cdi[ym] != null) {
       cash *= Math.pow(1 + market.cdi[ym]! / 100, 1 / days.get(ym)!)
+    }
+
+    // Ação que parou de negociar (incorporada, fechou o capital, quebrou) sai pelo último preço
+    for (const tk of [...pos.keys()]) {
+      if (i > byTicker.get(tk)!.lastIdx + DELIST_DAYS) sell(tk, 1, i, 'saiu da bolsa')
     }
 
     // Regra da meta: vende quando o preço (com dividendos) sobe a meta desde a compra
@@ -318,7 +357,7 @@ export function runStrategy(
     const px = price(tk, range.end) ?? 0
     const v = p.shares * px
     finalValue += v
-    open.push({ ticker: tk, since: toIsoDate(p.entryDate), value: v, returnPct: px / p.entry - 1 })
+    open.push({ ticker: name(tk, range.end), since: toIsoDate(p.entryDate), value: v, returnPct: px / p.entry - 1 })
   }
   open.sort((a, b) => a.returnPct - b.returnPct)
   if (curve.length) curve[curve.length - 1]!.value = finalValue
@@ -389,12 +428,11 @@ export function runBacktest(tickers: BtTicker[], market: BtMarket, params: Backt
   for (let i = 0; i < calendar.length; i++) if (calendar[i]! <= endInt) end = i
   if (start < 0 || end <= start) throw new Error('Não há pregões suficientes nesse período.')
 
-  const stats = { fallbacks: 0 }
   const cache = new Map<number, Candidate[]>()
-  const opts = { minScore: params.minScore, pool: POOL_SIZE, excludeRetail: params.excludeRetail }
+  const opts = { minScore: params.minScore, pool: POOL_SIZE, excludeRetail: params.excludeRetail, onlyIbov: params.market === 'ibov' }
   const screen = (i: number) => {
     let c = cache.get(i)
-    if (!c) { c = screenAt(i, tickers, market, opts, stats); cache.set(i, c) }
+    if (!c) { c = screenAt(i, tickers, market, opts); cache.set(i, c) }
     return c
   }
   const range = { start, end }
@@ -402,16 +440,15 @@ export function runBacktest(tickers: BtTicker[], market: BtMarket, params: Backt
   const benchmarks = runBenchmarks(market, params.capital, range)
 
   const notes: string[] = []
-  const screens = cache.size || 1
-  if (stats.fallbacks > 0) {
-    notes.push(`Em ${stats.fallbacks} avaliações mensais (de ${screens * tickers.length}) faltou o preço sem ajuste e usei o preço ajustado por proventos, o que faz a ação parecer mais barata do que era.`)
+  const delisted = strategies.reduce((n, s) => n + s.trades.filter(t => t.reason === 'saiu da bolsa').length, 0)
+  if (delisted > 0) {
+    notes.push(`${delisted} ${delisted === 1 ? 'venda foi' : 'vendas foram'} pelo último preço de ações que pararam de negociar (incorporação, fechamento de capital ou recuperação judicial).`)
   }
   return {
     params,
     period: { start: toIsoDate(calendar[start]!), end: toIsoDate(calendar[end]!) },
     strategies,
     benchmarks,
-    valuationFallbacks: stats.fallbacks,
     notes,
     demo: false
   }

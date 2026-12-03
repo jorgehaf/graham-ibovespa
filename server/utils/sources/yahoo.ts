@@ -5,7 +5,7 @@
  * - fechamentos SEM ajuste por proventos (só desdobramentos), para o P/L e o P/VP do backteste
  */
 import { fetchJson, type SourceError } from '../http'
-import { cached, DAY, MINUTE } from '../cache'
+import { cached, DAY, HOUR, MINUTE } from '../cache'
 
 const Q1 = 'https://query1.finance.yahoo.com'
 const GAP = 300
@@ -84,27 +84,25 @@ interface YahooChart {
   chart: { result: { timestamp?: number[], indicators: { quote: { close: (number | null)[] }[] } }[] | null }
 }
 
-/** AAAAMM → fechamento no primeiro pregão do mês. */
-export async function getMonthlyCloses(ticker: string, from: Date, to: Date): Promise<Record<number, number>> {
-  return cached(`yahoo:monthly:${ticker}:${from.toISOString().slice(0, 10)}`, DAY, async () => {
+/** Fechamentos diários do Ibovespa (^BVSP), como pregões AAAAMMDD. */
+export async function getIbovespaDaily(from: Date, to: Date): Promise<{ d: number[], p: number[] }> {
+  return cached(`yahoo:bvsp:${from.toISOString().slice(0, 10)}`, 12 * HOUR, async () => {
     const p1 = Math.floor(from.getTime() / 1000)
     const p2 = Math.floor(to.getTime() / 1000)
-    const j = await fetchJson<YahooChart>(
-      `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.SA?period1=${p1}&period2=${p2}&interval=1d`,
-      { gapMs: 300 }
-    )
+    const j = await fetchJson<YahooChart>(`${Q1}/v8/finance/chart/%5EBVSP?period1=${p1}&period2=${p2}&interval=1d`, { gapMs: GAP })
     const r = j.chart.result?.[0]
-    const out: Record<number, number> = {}
-    if (!r?.timestamp) return out
-    const close = r.indicators.quote[0]?.close ?? []
-    r.timestamp.forEach((ts, i) => {
+    const out = { d: [] as number[], p: [] as number[] }
+    const close = r?.indicators.quote[0]?.close ?? []
+    r?.timestamp?.forEach((ts, i) => {
       const c = close[i]
       if (c == null) return
-      // Os pregões da B3 começam às 10h de Brasília; +3h deixa a data em UTC no mesmo dia
       const d = new Date(ts * 1000 + 3 * 3600 * 1000)
-      const ym = d.getUTCFullYear() * 100 + d.getUTCMonth() + 1
-      if (out[ym] == null) out[ym] = c
+      const day = Number(d.toISOString().slice(0, 10).replaceAll('-', ''))
+      if (out.d.at(-1) === day) { out.p[out.p.length - 1] = c; return }
+      out.d.push(day)
+      out.p.push(c)
     })
+    if (out.d.length < 20) throw new Error('Yahoo devolveu a série do Ibovespa vazia')
     return out
   })
 }

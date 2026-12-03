@@ -42,7 +42,7 @@ export default defineNitroPlugin(() => {
         lastFundamentals = Date.now()
         await loadFundamentals()
         // Se o histórico de 10 anos já foi baixado antes, carrega do disco em segundo plano
-        if (hub.history.state === 'idle' && await useStorage('cache').hasItem('si:ibov:2016-11-01')) {
+        if (hub.history.state === 'idle' && await useStorage('cache').hasItem('cotahist:v1:A2016')) {
           void startHistoryLoad()
         }
       }

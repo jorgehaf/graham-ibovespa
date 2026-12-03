@@ -28,7 +28,8 @@ function validate(body: Partial<BacktestParams>): BacktestParams {
     minScore: n(body.minScore, 0, 6, 'Critérios mínimos'),
     rebalanceCount: n(body.rebalanceCount, 1, 40, 'Ações na carteira sem meta'),
     excludeRetail: Boolean(body.excludeRetail),
-    cashYieldsCdi: Boolean(body.cashYieldsCdi)
+    cashYieldsCdi: Boolean(body.cashYieldsCdi),
+    market: body.market === 'b3' ? 'b3' : 'ibov'
   }
 }
 
