@@ -10,8 +10,6 @@ const rows = computed(() => snapshot.value?.rows ?? [])
 
 const search = ref('')
 const outcome = ref<'todas' | Outcome>('todas')
-const sector = ref('Todos os setores')
-const hideRetail = ref(true)
 const onlyBelowFair = ref(false)
 
 const outcomeItems = [
@@ -20,20 +18,35 @@ const outcomeItems = [
   { label: 'Falham em 1', value: 'quase' },
   { label: 'Falham em 2 ou mais', value: 'reprovada' }
 ]
-const sectorItems = computed(() => ['Todos os setores', ...[...new Set(rows.value.map(r => r.sector).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'))])
+const NO_SECTOR = 'Sem setor'
+const sectorOf = (r: { sector: string }) => r.sector || NO_SECTOR
+const sectorItems = computed(() => [...new Set(rows.value.map(sectorOf))].sort((a, b) => a.localeCompare(b, 'pt-BR')))
+
+// Começa com todos os setores marcados; desmarque o que não quiser ver.
+// Setor que aparecer depois (nova cotação) entra marcado.
+const hiddenSectors = ref<string[]>([])
+const sectors = computed({
+  get: () => sectorItems.value.filter(s => !hiddenSectors.value.includes(s)),
+  set: (chosen: string[]) => { hiddenSectors.value = sectorItems.value.filter(s => !chosen.includes(s)) }
+})
+const sectorLabel = computed(() => {
+  const n = sectors.value.length
+  if (n === sectorItems.value.length) return 'Todos os setores'
+  if (n === 0) return 'Nenhum setor'
+  if (n === 1) return sectors.value[0]
+  return `${n} de ${sectorItems.value.length} setores`
+})
+
+const scope = computed(() => rows.value.filter(r => !hiddenSectors.value.includes(sectorOf(r))))
 
 const visible = computed(() => {
   const q = search.value.trim().toLowerCase()
-  return rows.value.filter(r =>
+  return scope.value.filter(r =>
     (!q || r.ticker.toLowerCase().includes(q) || r.name.toLowerCase().includes(q))
     && (outcome.value === 'todas' || r.outcome === outcome.value)
-    && (sector.value === 'Todos os setores' || r.sector === sector.value)
-    && (!hideRetail.value || !r.isRetailOrAirline)
     && (!onlyBelowFair.value || (r.upside ?? -1) > 0)
   )
 })
-
-const scope = computed(() => rows.value.filter(r => !hideRetail.value || !r.isRetailOrAirline))
 const complete = computed(() => scope.value.every(r => r.complete))
 const approved = computed(() => scope.value.filter(r => r.complete && r.outcome === 'aprovada'))
 const almost = computed(() => scope.value.filter(r => r.complete && r.outcome === 'quase'))
@@ -109,8 +122,22 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
     <div class="flex flex-wrap items-center gap-3 mb-4">
       <UInput v-model="search" icon="i-lucide-search" placeholder="Buscar ação ou empresa" class="w-56" aria-label="Buscar ação ou empresa" />
       <USelect v-model="outcome" :items="outcomeItems" value-key="value" class="w-48" aria-label="Filtrar por resultado" />
-      <USelect v-model="sector" :items="sectorItems" class="w-48" aria-label="Filtrar por setor" />
-      <USwitch v-model="hideRetail" label="Esconder varejo e aéreas" />
+      <USelectMenu
+        v-model="sectors"
+        :items="sectorItems"
+        multiple
+        :search-input="{ placeholder: 'Buscar setor' }"
+        class="w-56"
+        aria-label="Filtrar por setor"
+      >
+        <span class="truncate">{{ sectorLabel }}</span>
+        <template #content-top>
+          <div class="flex gap-3 px-2.5 py-1.5 text-sm border-b border-[var(--band-edge)]">
+            <button class="underline underline-offset-2" @click="hiddenSectors = []">Marcar todos</button>
+            <button class="underline underline-offset-2" @click="hiddenSectors = [...sectorItems]">Desmarcar todos</button>
+          </div>
+        </template>
+      </USelectMenu>
       <USwitch v-model="onlyBelowFair" label="Só abaixo do preço justo" />
       <span class="ml-auto text-sm text-[var(--ink-3)] num">{{ visible.length }} de {{ rows.length }} ações</span>
     </div>
