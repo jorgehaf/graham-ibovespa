@@ -238,4 +238,5 @@ html {
 
 .outcome.aprovada { color: var(--pass); background: var(--pass-bg); }
 .outcome.quase { color: var(--caveat); background: var(--caveat-bg); }
+.outcome.cara { color: var(--fail); background: var(--fail-bg); }
 .outcome.reprovada { color: var(--ink-2); background: transparent; box-shadow: inset 0 0 0 1px var(--band-edge); }

@@ -104,7 +104,7 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
             <span class="inline-block w-7 text-right mr-2" title="Posição na ordem atual da tabela">#</span><button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Ação{{ arrow('ticker') }}</button>
           </th>
           <th class="left" :aria-sort="ariaSort('default')">
-            <button class="hover:text-[var(--ink)]" title="Menos critérios reprovados primeiro" @click="setSort('default')">Resultado{{ arrow('default') }}</button>
+            <button class="hover:text-[var(--ink)]" title="Menos critérios reprovados primeiro" @click="setSort('default')">Graham{{ arrow('default') }}</button>
           </th>
           <th v-for="h in headers" :key="h.key" :aria-sort="ariaSort(h.key)">
             <button class="hover:text-[var(--ink)]" :title="h.title" @click="setSort(h.key)">{{ h.label }}{{ arrow(h.key) }}</button>

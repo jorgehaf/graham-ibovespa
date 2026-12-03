@@ -35,6 +35,11 @@ useHead({ title: 'Como funciona: Graham na B3' })
         É o mesmo que pedir P/L × P/VP de no máximo 22,5. O desconto mostra quanto o preço justo está acima do preço atual.
       </li>
       <li>
+        <strong class="text-[var(--ink)]">Hora de vender</strong> quando o preço passa do preço justo de Graham (P/L × P/VP acima
+        de 22,5). Graham comprava abaixo do valor e vendia quando o preço chegava nele; quem tem a ação já ganhou a margem
+        de segurança. Esse status vale mais que os outros: aparece mesmo que a ação passe nos demais critérios.
+      </li>
+      <li>
         <strong class="text-[var(--ink)]">P/VP abaixo de 1</strong> quer dizer pagar menos que o patrimônio contábil.
         Não é o mesmo que "abaixo do que vale": às vezes o mercado desconta um risco real.
       </li>
