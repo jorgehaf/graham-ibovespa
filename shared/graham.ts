@@ -187,7 +187,9 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
 
   const fp = fairPrice(input.lpa, input.vpa)
   const failures = criteria.filter(c => c.verdict === 'fail').length
-  const outcome: Outcome = failures === 0 ? 'aprovada' : failures === 1 ? 'quase' : 'reprovada'
+  // Acima do preço justo, Graham venderia, mesmo que o resto passe
+  const expensive = fp != null && input.price != null && input.price > fp
+  const outcome: Outcome = expensive ? 'cara' : failures === 0 ? 'aprovada' : failures === 1 ? 'quase' : 'reprovada'
 
   return {
     ticker: input.ticker,
@@ -215,8 +217,11 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
   }
 }
 
-/** Ordem padrão da triagem: menos falhas primeiro, depois maior desconto. */
+/** Ordem padrão da triagem: menos falhas primeiro, depois maior desconto; as caras no fim. */
 export function compareRows(a: ScreenerRow, b: ScreenerRow): number {
+  const ca = a.outcome === 'cara' ? 1 : 0
+  const cb = b.outcome === 'cara' ? 1 : 0
+  if (ca !== cb) return ca - cb
   if (a.failures !== b.failures) return a.failures - b.failures
   return (b.upside ?? -Infinity) - (a.upside ?? -Infinity)
 }

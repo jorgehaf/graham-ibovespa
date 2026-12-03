@@ -10,7 +10,8 @@ export interface Criterion {
   detail: string
 }
 
-export type Outcome = 'aprovada' | 'quase' | 'reprovada'
+/** 'cara' = preço acima do preço justo de Graham (P/L × P/VP acima de 22,5): hora de vender */
+export type Outcome = 'aprovada' | 'quase' | 'reprovada' | 'cara'
 
 /** Uma linha da triagem: uma ação do Ibovespa avaliada pelos 7 critérios. */
 export interface ScreenerRow {

@@ -29,6 +29,14 @@ describe('evaluateGraham', () => {
     expect(r.complete).toBe(true)
   })
 
+  it('hora de vender quando o preço passa do preço justo', () => {
+    const r = evaluateGraham({ ...bb, price: 50, pl: 20.2, pvp: 1.54 })
+    expect(r.outcome).toBe('cara')
+    expect(r.upside!).toBeLessThan(0)
+    // Prejuízo não tem preço justo: continua só reprovada
+    expect(evaluateGraham({ ...bb, lpa: -1, pl: -5 }).outcome).not.toBe('cara')
+  })
+
   it('reprova lucro de 10 anos quando há um ano de prejuízo', () => {
     const r = evaluateGraham({ ...bb, annualNetIncome: { ...bb.annualNetIncome!, 2020: -1e9 } })
     expect(r.criteria[2]!.verdict).toBe('fail')
