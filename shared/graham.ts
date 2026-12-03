@@ -127,13 +127,13 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
     let detail = 'Histórico de dividendos ainda não carregado'
     const dv = input.dividendsByYear
     if (dv) {
-      // A série de proventos começa em 2007; anos antes disso não contam contra a empresa.
-      const from = Math.max(input.year - 20, 2007)
+      // A série de proventos (Yahoo e fluxo de caixa da CVM) começa em 2008; anos antes não contam contra a empresa.
+      const from = Math.max(input.year - 20, 2008)
       const missing: number[] = []
       for (let y = from; y <= input.year - 1; y++) if (!((dv[y] ?? 0) > 0)) missing.push(y)
       const paid = input.year - from - missing.length
       if (missing.length === 0) { verdict = 'pass'; detail = `Pagou em todos os anos de ${from} a ${input.year - 1}` }
-      else if (missing.every(y => y <= 2008)) { verdict = 'caveat'; detail = `Falta ${missing.join(' e ')}, início da série de dados` }
+      else if (missing.every(y => y <= 2009)) { verdict = 'caveat'; detail = `Falta ${missing.join(' e ')}, início da série de dados` }
       else { verdict = 'fail'; detail = `Pagou em ${paid} de ${input.year - from} anos; faltou ${missing.slice(-3).join(', ')}` }
     }
     criteria.push({ id: 4, verdict, detail })

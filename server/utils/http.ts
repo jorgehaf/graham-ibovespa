@@ -37,6 +37,33 @@ export interface FetchOptions {
   headers?: Record<string, string>
 }
 
+/** Baixa um arquivo inteiro (os zips da CVM). 404 devolve null: o arquivo do ano ainda não existe. */
+export async function fetchBuffer(url: string, opts: FetchOptions = {}): Promise<Uint8Array | null> {
+  const host = new URL(url).host
+  const retries = opts.retries ?? 2
+  return inQueue(host, opts.gapMs ?? 0, async () => {
+    let lastError: unknown
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const res = await fetch(url, {
+          headers: { 'User-Agent': UA, ...opts.headers },
+          signal: AbortSignal.timeout(opts.timeoutMs ?? 180_000)
+        })
+        if (res.status === 404) return null
+        if (!res.ok) throw new SourceError(`${host} respondeu ${res.status}`, res.status)
+        return new Uint8Array(await res.arrayBuffer())
+      } catch (e) {
+        lastError = e
+        if (attempt < retries) await sleep(2000 * 2 ** attempt)
+      }
+    }
+    const cause = (lastError as { cause?: { code?: string } }).cause
+    throw lastError instanceof TypeError && cause
+      ? new SourceError(`sem conexão com ${host} (${cause.code ?? 'erro de rede'})`)
+      : lastError
+  })
+}
+
 export async function fetchJson<T>(url: string, opts: FetchOptions = {}): Promise<T> {
   const host = new URL(url).host
   const retries = opts.retries ?? 3

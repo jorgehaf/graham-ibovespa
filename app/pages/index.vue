@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Outcome, ScreenerSnapshot } from '#shared/types'
 
-useHead({ title: 'Triagem Graham do Ibovespa' })
+useHead({ title: 'Triagem Graham das ações da B3' })
 
 const { data: initial, error } = await useFetch<ScreenerSnapshot>('/api/screener')
 const live = useLive()
@@ -19,7 +19,8 @@ const outcomeItems = [
   { label: 'Falham em 2 ou mais', value: 'reprovada' }
 ]
 const NO_SECTOR = 'Sem setor'
-const sectorOf = (r: { sector: string }) => r.sector || NO_SECTOR
+// Subsetor da B3 (ex.: Comércio, Energia Elétrica): separa o varejo, que o setor junta com outros
+const sectorOf = (r: { sector: string, subsector: string }) => r.subsector || r.sector || NO_SECTOR
 const sectorItems = computed(() => [...new Set(rows.value.map(sectorOf))].sort((a, b) => a.localeCompare(b, 'pt-BR')))
 
 // Começa com todos os setores marcados; desmarque o que não quiser ver.
@@ -50,6 +51,8 @@ const visible = computed(() => {
 const complete = computed(() => scope.value.every(r => r.complete))
 const approved = computed(() => scope.value.filter(r => r.complete && r.outcome === 'aprovada'))
 const almost = computed(() => scope.value.filter(r => r.complete && r.outcome === 'quase'))
+// A demonstração é o retrato do Ibovespa; a versão ao vivo pega a bolsa inteira
+const universe = computed(() => (snapshot.value?.demo ? 'ações do Ibovespa' : 'ações da B3'))
 const loadingProgress = computed(() => live.status.value?.loading ? live.status.value.progress : null)
 const errorText = computed(() => (error.value?.data as { message?: string } | undefined)?.message ?? error.value?.message ?? '')
 </script>
@@ -59,7 +62,7 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
     <section class="pt-10 pb-8 max-w-4xl">
       <template v-if="snapshot && complete">
         <h1 class="text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.015em]">
-          {{ approved.length === 0 ? 'Nenhuma' : approved.length }} de {{ scope.length }} ações do Ibovespa
+          {{ approved.length === 0 ? 'Nenhuma' : approved.length }} de {{ scope.length }} {{ universe }}
           {{ approved.length === 1 ? 'passa' : 'passam' }} em todos os critérios de Graham {{ snapshot.demo ? `em ${fmtDate(snapshot.updatedAt)}` : 'agora' }}.
         </h1>
         <p class="mt-4 text-lg text-[var(--ink-2)] max-w-3xl">
@@ -76,7 +79,7 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
       </template>
       <template v-else-if="snapshot">
         <h1 class="text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.015em]">
-          Montando a triagem das {{ scope.length }} ações do Ibovespa.
+          Montando a triagem das {{ scope.length }} {{ universe }}.
         </h1>
         <p class="mt-4 text-lg text-[var(--ink-2)]">
           As cotações já chegaram. Falta o histórico de lucros e dividendos de cada empresa, que é baixado uma vez por dia
@@ -86,7 +89,7 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
       </template>
       <template v-else>
         <h1 class="text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.015em]">
-          Buscando as cotações do Ibovespa.
+          Buscando as cotações da B3.
         </h1>
       </template>
     </section>
@@ -149,7 +152,7 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
 
     <p class="mt-4 text-sm text-[var(--ink-3)] max-w-3xl">
       Clique numa linha para ver os números de cada critério. Bancos e seguradoras ficam com ressalva na liquidez corrente,
-      porque o balanço deles não tem esse formato. Cotações do Status Invest, com atraso de alguns minutos.
+      porque o balanço deles não tem esse formato. Cotações do Yahoo Finance, com atraso de alguns minutos; balanços da CVM.
     </p>
   </div>
 </template>

@@ -1,5 +1,52 @@
+import type { B3Issuer } from '#shared/cvm'
 import { fetchJson } from '../http'
-import { cached, HOUR } from '../cache'
+import { cached, DAY, HOUR } from '../cache'
+
+const LISTED = 'https://sistemaswebb3-listados.b3.com.br/listedCompaniesProxy/CompanyCall'
+
+interface RawIssuer { issuingCompany: string, codeCVM: string, cnpj: string, companyName: string, type: string, status: string }
+
+/** Todos os emissores de ações listados na B3 (a lista vem em páginas de 120). */
+export async function getListedIssuers(): Promise<B3Issuer[]> {
+  return cached('b3:issuers', 7 * DAY, async () => {
+    const all: RawIssuer[] = []
+    for (let page = 1; page <= 60; page++) {
+      const b64 = btoa(JSON.stringify({ language: 'pt-br', pageNumber: page, pageSize: 120 }))
+      const j = await fetchJson<{ page: { totalPages: number | null }, results?: RawIssuer[] }>(`${LISTED}/GetInitialCompanies/${b64}`, { gapMs: 350 })
+      all.push(...(j.results ?? []))
+      if (!j.results?.length || page >= (j.page.totalPages ?? 0)) break
+    }
+    // type 1 = ações; o resto é BDR, fundo, ETF, dívida
+    const issuers = all
+      .filter(r => r.type === '1' && r.status === 'A' && /^[A-Z0-9]{4}$/.test(r.issuingCompany?.trim() ?? ''))
+      .map(r => ({ issuer: r.issuingCompany.trim(), cvmCode: String(Number(r.codeCVM)), cnpj: r.cnpj, name: r.companyName.trim() }))
+    if (!issuers.length) throw new Error('B3 devolveu a lista de empresas vazia')
+    return issuers
+  })
+}
+
+export interface B3Classification {
+  sector: string
+  subsector: string
+  segment: string
+  /** Nome de pregão, ex.: "WEG" */
+  tradingName: string
+}
+
+// A B3 escreve "Tecidos. Vestuário e Calçados" com ponto no lugar da vírgula
+const tidy = (s: string) => s.replace(/\s*\.\s+/g, ', ').trim()
+
+/** Classificação setorial da B3 de uma empresa, pelo código CVM. */
+export async function getClassification(cvmCode: string): Promise<B3Classification | null> {
+  const c = await cached(`b3:class:${cvmCode}`, 30 * DAY, async () => {
+    const b64 = btoa(JSON.stringify({ codeCVM: cvmCode, language: 'pt-br' }))
+    const j = await fetchJson<{ industryClassification?: string, tradingName?: string } | null>(`${LISTED}/GetDetail/${b64}`, { gapMs: 350 })
+    const parts = (j?.industryClassification ?? '').split('/').map(s => s.trim()).filter(Boolean)
+    if (!parts.length) return null
+    return { sector: parts[0]!, subsector: parts[1] ?? parts[0]!, segment: parts[2] ?? '', tradingName: (j?.tradingName ?? '').trim() }
+  })
+  return c && { sector: tidy(c.sector), subsector: tidy(c.subsector), segment: tidy(c.segment), tradingName: c.tradingName }
+}
 
 export interface IbovMember {
   ticker: string
