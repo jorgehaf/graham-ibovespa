@@ -1,9 +1,84 @@
 /**
- * Yahoo Finance: fechamentos SEM ajuste por proventos (só desdobramentos).
- * São esses que dizem quanto a ação custava de verdade em cada mês, para o P/L e o P/VP.
+ * Yahoo Finance (endpoints não oficiais, os mesmos do site deles):
+ * - cotação atual em lotes de 20 ações (spark)
+ * - histórico de proventos por ação
+ * - fechamentos SEM ajuste por proventos (só desdobramentos), para o P/L e o P/VP do backteste
  */
-import { fetchJson } from '../http'
-import { cached, DAY } from '../cache'
+import { fetchJson, type SourceError } from '../http'
+import { cached, DAY, MINUTE } from '../cache'
+
+const Q1 = 'https://query1.finance.yahoo.com'
+const GAP = 300
+
+/** Chave curta para o cache de um lote de códigos. */
+function hash(s: string): string {
+  let h = 5381
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0
+  return `${h.toString(36)}${s.length}`
+}
+
+export interface YahooQuote {
+  price: number
+  /** Nome da empresa, ex.: "WEG S.A." */
+  name: string | null
+  /** Momento do último negócio (ms) */
+  time: number
+}
+
+interface SparkResponse {
+  spark: {
+    result: { symbol: string, response?: { meta?: { regularMarketPrice?: number, regularMarketTime?: number, longName?: string, shortName?: string } }[] }[] | null
+  }
+}
+
+/** Cotação de várias ações, 20 por pedido (o limite do Yahoo). */
+export async function getYahooQuotes(tickers: string[], maxAgeMs = 4 * MINUTE): Promise<Record<string, YahooQuote>> {
+  const sorted = [...new Set(tickers)].sort()
+  const out: Record<string, YahooQuote> = {}
+  for (let i = 0; i < sorted.length; i += 20) {
+    const batch = sorted.slice(i, i + 20)
+    const part = await cached(`yahoo:spark:${hash(batch.join(','))}`, maxAgeMs, async () => {
+      const symbols = batch.map(t => `${t}.SA`).join(',')
+      let j: SparkResponse
+      try {
+        j = await fetchJson<SparkResponse>(`${Q1}/v7/finance/spark?symbols=${symbols}&range=1d&interval=1d`, { gapMs: GAP })
+      } catch (e) {
+        // Lote só com códigos que não existem: o Yahoo responde 404
+        if ((e as SourceError).status === 404) return {}
+        throw e
+      }
+      const res: Record<string, YahooQuote> = {}
+      for (const r of j.spark.result ?? []) {
+        const m = r.response?.[0]?.meta
+        if (!m?.regularMarketPrice || !m.regularMarketTime) continue
+        res[r.symbol.replace(/\.SA$/, '')] = { price: m.regularMarketPrice, name: m.longName ?? m.shortName ?? null, time: m.regularMarketTime * 1000 }
+      }
+      return res
+    })
+    Object.assign(out, part)
+  }
+  return out
+}
+
+interface DividendChart {
+  chart: { result: { events?: { dividends?: Record<string, { amount: number, date: number }> } }[] | null }
+}
+
+/** Proventos por ação somados por ano da data ex (o Yahoo inclui JCP). */
+export async function getYahooDividends(ticker: string): Promise<Record<number, number>> {
+  // Com range=max ou intervalo mensal o Yahoo corta proventos recentes; período explícito e
+  // intervalo semanal devolvem a série inteira (começa em 2008 para a maioria das ações).
+  return cached(`yahoo:div2:${ticker}`, DAY, async () => {
+    const now = Math.floor(Date.now() / 1000)
+    const j = await fetchJson<DividendChart>(`${Q1}/v8/finance/chart/${ticker}.SA?period1=946684800&period2=${now}&interval=1wk&events=div`, { gapMs: GAP })
+    const out: Record<number, number> = {}
+    for (const d of Object.values(j.chart.result?.[0]?.events?.dividends ?? {})) {
+      const y = new Date(d.date * 1000).getUTCFullYear()
+      out[y] = (out[y] ?? 0) + d.amount
+    }
+    return out
+  })
+}
 
 interface YahooChart {
   chart: { result: { timestamp?: number[], indicators: { quote: { close: (number | null)[] }[] } }[] | null }

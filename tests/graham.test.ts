@@ -35,8 +35,8 @@ describe('evaluateGraham', () => {
     expect(r.outcome).toBe('quase')
   })
 
-  it('dá ressalva quando só faltam dividendos em 2007/2008 (começo da série)', () => {
-    const r = evaluateGraham({ ...bb, dividendsByYear: years(2009, 2025, () => 1) })
+  it('dá ressalva quando só faltam dividendos em 2008/2009 (começo da série)', () => {
+    const r = evaluateGraham({ ...bb, dividendsByYear: years(2010, 2025, () => 1) })
     expect(r.criteria[3]!.verdict).toBe('caveat')
   })
 

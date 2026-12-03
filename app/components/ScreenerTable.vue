@@ -24,7 +24,7 @@ const VERDICT_RANK: Record<Verdict, number> = { pass: 0, caveat: 1, fail: 2 }
 
 function sortValue(r: ScreenerRow, k: Exclude<SortKey, 'default'>): string | number | null {
   if (k === 'ticker') return r.ticker
-  if (k === 'sector') return r.sector || null
+  if (k === 'sector') return r.subsector || r.sector || null
   if (k.startsWith('c')) {
     const c = r.criteria.find(x => x.id === Number(k.slice(1)))
     return c ? VERDICT_RANK[c.verdict] : null
@@ -151,7 +151,7 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
               <VerdictIcon v-if="r.complete || c.id === 1 || c.id === 2 || c.id === 7" :verdict="c.verdict" />
               <span v-else class="text-[var(--ink-3)]">·</span>
             </td>
-            <td class="left text-[var(--ink-2)]">{{ r.sector }}</td>
+            <td class="left text-[var(--ink-2)]" :title="[r.sector, r.subsector, r.segment].filter(Boolean).join(' / ')">{{ r.subsector || r.sector }}</td>
           </tr>
           <tr v-if="open.has(r.ticker)" class="details">
             <td :colspan="16" class="!px-4 !py-4">

@@ -1,6 +1,6 @@
 # Graham na B3
 
-Triagem das ações do Ibovespa pelos 7 critérios do investidor defensivo de Benjamin Graham,
+Triagem de todas as ações da B3 pelos 7 critérios do investidor defensivo de Benjamin Graham,
 atualizando sozinha durante o pregão, e um backteste de 10 anos que compara a estratégia com
 Ibovespa, CDI e poupança.
 
@@ -20,9 +20,10 @@ npm run dev
 Abra http://localhost:3000. Se o `npm install` reclamar de um módulo nativo faltando, apague
 `node_modules` e `package-lock.json` e rode de novo.
 
-- **Triagem:** as cotações aparecem em segundos. O histórico de lucros e dividendos de cada empresa
-  (uns 150 pedidos ao Status Invest) leva 2 a 3 minutos na primeira vez e fica guardado na pasta
-  `.data/` por um dia.
+- **Triagem:** cerca de 400 ações. As cotações aparecem em segundos. Na primeira vez, o servidor
+  baixa os balanços da CVM desde 2010 (uns 250 MB em zips), o setor de cada empresa na B3 e os
+  proventos no Yahoo. Leva uns 5 minutos e fica guardado em disco (balanços antigos por 30 dias,
+  o resto por um dia).
 - **Ao vivo:** o servidor busca as cotações a cada 5 minutos durante o pregão e de hora em hora
   fora dele, e empurra as mudanças para a tela (Server-Sent Events). O preço que mudou pisca.
 - **Backteste:** na primeira vez, o botão baixa 10 anos de cerca de 75 empresas. Leva uns 6 minutos
@@ -46,9 +47,9 @@ Gera `.output/public`, um site estático com o modo demonstração. Na Vercel, N
 Pages, use `npm run generate:demo` como comando de build e `.output/public` como pasta de saída;
 depois aponte um CNAME (ex.: `graham.seudominio.com`) para o serviço.
 
-A versão ao vivo é para rodar localmente: ela usa endpoints não oficiais do Status Invest e do
-Yahoo Finance, que costumam bloquear IPs de servidores na nuvem, e publicar esses dados num site
-aberto pode ir contra os termos de uso deles.
+A versão ao vivo é para rodar localmente: ela usa endpoints não oficiais do Yahoo Finance (e do
+Status Invest no backteste), que costumam bloquear IPs de servidores na nuvem, e publicar esses
+dados num site aberto pode ir contra os termos de uso deles.
 
 ## Configuração
 
@@ -67,7 +68,7 @@ Copie `.env.example` para `.env` se quiser mudar algo:
 | 1 | Empresa grande | Receita anual ≥ R$ 3 bi ou valor de mercado ≥ R$ 10 bi |
 | 2 | Finanças sólidas | Liquidez corrente ≥ 2 (entre 1,5 e 2 é ressalva; bancos e seguradoras ficam com ressalva) |
 | 3 | Lucro 10 anos | Lucro em cada um dos últimos 10 anos fechados |
-| 4 | Dividendos 20 anos | Proventos em todos os últimos 20 anos (a série começa em 2007) |
+| 4 | Dividendos 20 anos | Proventos em todos os últimos 20 anos (a série começa em 2008) |
 | 5 | Lucro cresceu | Média dos últimos 3 anos pelo menos 1/3 maior que a de 10 anos atrás |
 | 6 | P/L médio ≤ 15 | Valor de mercado ≤ 15 × lucro médio dos últimos 3 anos |
 | 7 | P/VP ≤ 1,5 | Preço ≤ 1,5 × valor patrimonial |
@@ -111,9 +112,18 @@ npm run build       # build de produção (node .output/server/index.mjs)
 
 ## Fontes de dados
 
+Triagem:
+
+- B3: lista de empresas listadas e classificação setorial.
+- CVM (dados abertos, oficial): cadastro (FCA), demonstrações anuais (DFP) e trimestrais (ITR),
+  com lucro, receita, patrimônio, ativo e passivo circulante, número de ações e dividendos pagos.
+- Yahoo Finance: cotações e proventos por ação (não oficial).
+
+Backteste:
+
 - B3: carteira teórica do Ibovespa.
-- Status Invest: cotações, multiplicadores, lucros, patrimônio, proventos e preços ajustados
-  (endpoints não oficiais, podem mudar sem aviso).
+- Status Invest: lucros, patrimônio, proventos e preços ajustados (não oficial; hoje bloqueia
+  pedidos feitos fora do navegador, então o backteste ao vivo não consegue baixar o histórico).
 - Yahoo Finance: preços sem ajuste por proventos (não oficial).
 - Banco Central (SGS): CDI (série 12) e poupança (série 25).
 
