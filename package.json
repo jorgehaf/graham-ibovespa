@@ -1,0 +1,38 @@
+{
+  "name": "graham-b3",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Triagem de ações do Ibovespa pelos critérios de Benjamin Graham, atualizando ao vivo, com backteste de 10 anos.",
+  "scripts": {
+    "dev": "nuxt dev",
+    "demo": "cross-env NUXT_PUBLIC_DEMO=true nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "generate:demo": "cross-env NUXT_PUBLIC_DEMO=true nuxt generate",
+    "test": "vitest run",
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.0",
+    "@iconify-json/lucide": "^1.2.163",
+    "@nuxt/ui": "^4.13.1",
+    "chart.js": "^4.6.2",
+    "nuxt": "^4.7.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.46",
+    "vue-chartjs": "^5.3.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "cross-env": "^10.1.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

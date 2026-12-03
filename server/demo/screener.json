@@ -1,0 +1,4568 @@
+{
+ "updatedAt": "2026-11-30T18:31:00.000Z",
+ "fundamentalsAt": "2026-11-30T18:31:00.000Z",
+ "rows": [
+  {
+   "ticker": "BBAS3",
+   "name": "Banco do Brasil",
+   "sector": "Banco",
+   "subsector": "Banco",
+   "segment": "",
+   "weight": 1.948,
+   "price": 16.9,
+   "pl": 6.81,
+   "pvp": 0.52,
+   "plTimesPvp": 3.5412,
+   "lpa": 2.47,
+   "vpa": 32.48,
+   "fairPrice": 42.486185990272176,
+   "upside": 1.5139755023829693,
+   "marketCap": 96600000000.0,
+   "currentRatio": 8.8,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 319,5 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+151% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 3,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,52"
+    }
+   ],
+   "failures": 0,
+   "outcome": "aprovada",
+   "complete": true
+  },
+  {
+   "ticker": "LREN3",
+   "name": "Lojas Renner",
+   "sector": "Varejo",
+   "subsector": "Varejo",
+   "segment": "",
+   "weight": 0.411,
+   "price": 10.5,
+   "pl": 7.22,
+   "pvp": 1.03,
+   "plTimesPvp": 7.4366,
+   "lpa": 1.45,
+   "vpa": 10.14,
+   "fairPrice": 18.18838915352319,
+   "upside": 0.7322275384307799,
+   "marketCap": 10600000000.0,
+   "currentRatio": 1.67,
+   "isFinancial": false,
+   "isRetailOrAirline": true,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 15,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,67, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+53% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 8,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,03"
+    }
+   ],
+   "failures": 0,
+   "outcome": "aprovada",
+   "complete": true
+  },
+  {
+   "ticker": "AZZA3",
+   "name": "Azzas 2154",
+   "sector": "Varejo",
+   "subsector": "Varejo",
+   "segment": "",
+   "weight": 0.087,
+   "price": 16.49,
+   "pl": 10.09,
+   "pvp": 0.41,
+   "plTimesPvp": 4.1369,
+   "lpa": 1.63,
+   "vpa": 39.82,
+   "fairPrice": 38.215160604137196,
+   "upside": 1.3174748698688417,
+   "marketCap": 3400000000.0,
+   "currentRatio": 2.23,
+   "isFinancial": false,
+   "isRetailOrAirline": true,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 11,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,23"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+300% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 6,2× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,41"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "POMO4",
+   "name": "Marcopolo",
+   "sector": "Indústria",
+   "subsector": "Indústria",
+   "segment": "",
+   "weight": 0.112,
+   "price": 3.82,
+   "pl": 4.47,
+   "pvp": 1.12,
+   "plTimesPvp": 5.0064,
+   "lpa": 0.85,
+   "vpa": 3.41,
+   "fairPrice": 8.075657867938686,
+   "upside": 1.1140465622876143,
+   "marketCap": 4700000000.0,
+   "currentRatio": 1.85,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 9,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,85, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 19 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+577% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 4,3× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,12"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "BBDC3",
+   "name": "Bradesco ON",
+   "sector": "Banco",
+   "subsector": "Banco",
+   "segment": "",
+   "weight": 0.861,
+   "price": 14.49,
+   "pl": 6.12,
+   "pvp": 0.83,
+   "plTimesPvp": 5.0796,
+   "lpa": 2.36,
+   "vpa": 17.42,
+   "fairPrice": 30.413845531270788,
+   "upside": 1.098954142944844,
+   "marketCap": 169900000000.0,
+   "currentRatio": 10.43,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 270,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "+9% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,83"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "BBDC4",
+   "name": "Bradesco PN",
+   "sector": "Banco",
+   "subsector": "Banco",
+   "segment": "",
+   "weight": 3.323,
+   "price": 15.91,
+   "pl": 6.72,
+   "pvp": 0.91,
+   "plTimesPvp": 6.1152,
+   "lpa": 2.36,
+   "vpa": 17.42,
+   "fairPrice": 30.413845531270788,
+   "upside": 0.9116181980685598,
+   "marketCap": 169900000000.0,
+   "currentRatio": 10.43,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 270,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "+9% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,91"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "CMIG4",
+   "name": "Cemig",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 0.837,
+   "price": 11.42,
+   "pl": 5.92,
+   "pvp": 1.06,
+   "plTimesPvp": 6.2752,
+   "lpa": 1.93,
+   "vpa": 10.73,
+   "fairPrice": 21.5858808020428,
+   "upside": 0.8901822068338705,
+   "marketCap": 38600000000.0,
+   "currentRatio": 1.21,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 42,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,21"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+486% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 6,5× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,06"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "VAMO3",
+   "name": "Vamos",
+   "sector": "Locação",
+   "subsector": "Locação",
+   "segment": "",
+   "weight": 0.071,
+   "price": 3.44,
+   "pl": 10.04,
+   "pvp": 1.21,
+   "plTimesPvp": 12.148399999999999,
+   "lpa": 0.34,
+   "vpa": 2.83,
+   "fairPrice": 4.65290232005788,
+   "upside": 0.35258788373775585,
+   "marketCap": 4200000000.0,
+   "currentRatio": 1.52,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 5,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,52, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 5 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+570% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,21"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "UGPA3",
+   "name": "Ultrapar",
+   "sector": "Petróleo",
+   "subsector": "Petróleo",
+   "segment": "",
+   "weight": 1.406,
+   "price": 32.64,
+   "pl": 6.79,
+   "pvp": 1.88,
+   "plTimesPvp": 12.7652,
+   "lpa": 4.81,
+   "vpa": 17.34,
+   "fairPrice": 43.31998961218712,
+   "upside": 0.32720556409887,
+   "marketCap": 36400000000.0,
+   "currentRatio": 1.56,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 142,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,56, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+69% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 15,0× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,88"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "ITSA4",
+   "name": "Itaúsa",
+   "sector": "Holding",
+   "subsector": "Holding",
+   "segment": "",
+   "weight": 3.416,
+   "price": 14.28,
+   "pl": 8.46,
+   "pvp": 1.63,
+   "plTimesPvp": 13.7898,
+   "lpa": 1.69,
+   "vpa": 8.74,
+   "fairPrice": 18.23015359233158,
+   "upside": 0.2766214000232199,
+   "marketCap": 160400000000.0,
+   "currentRatio": 2.49,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 8,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+73% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 10,8× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,63"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "PSSA3",
+   "name": "Porto Seguro",
+   "sector": "Seguros",
+   "subsector": "Seguros",
+   "segment": "",
+   "weight": 0.316,
+   "price": 45.75,
+   "pl": 8.0,
+   "pvp": 1.77,
+   "plTimesPvp": 14.16,
+   "lpa": 5.71,
+   "vpa": 25.84,
+   "fairPrice": 57.617653544725336,
+   "upside": 0.2594022632726849,
+   "marketCap": 29600000000.0,
+   "currentRatio": 1.24,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 40,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+149% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 10,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,77"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "ALOS3",
+   "name": "Allos",
+   "sector": "Shoppings",
+   "subsector": "Shoppings",
+   "segment": "",
+   "weight": 0.56,
+   "price": 29.4,
+   "pl": 13.46,
+   "pvp": 1.16,
+   "plTimesPvp": 15.6136,
+   "lpa": 2.18,
+   "vpa": 25.22,
+   "fairPrice": 35.17159365169568,
+   "upside": 0.1963127092413497,
+   "marketCap": 14800000000.0,
+   "currentRatio": 3.43,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Valor de mercado: R$ 14,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 3,43"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+1.060% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,0× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,16"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "ITUB4",
+   "name": "Itaú Unibanco",
+   "sector": "Banco",
+   "subsector": "Banco",
+   "segment": "",
+   "weight": 9.247,
+   "price": 43.42,
+   "pl": 10.0,
+   "pvp": 2.08,
+   "plTimesPvp": 20.8,
+   "lpa": 4.33,
+   "vpa": 20.79,
+   "fairPrice": 45.00517470247171,
+   "upside": 0.03650793879483438,
+   "marketCap": 501800000000.0,
+   "currentRatio": 0.13,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 387,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+71% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 12,6× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,08"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "ENGI11",
+   "name": "Energisa",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 0.8,
+   "price": 55.81,
+   "pl": 15.54,
+   "pvp": 1.41,
+   "plTimesPvp": 21.911399999999997,
+   "lpa": 3.6,
+   "vpa": 39.65,
+   "fairPrice": 56.67142136915219,
+   "upside": 0.01543489283555255,
+   "marketCap": 28100000000.0,
+   "currentRatio": 1.55,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 35,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,55, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 14 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+324% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 10,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,41"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "MULT3",
+   "name": "Multiplan",
+   "sector": "Shoppings",
+   "subsector": "Shoppings",
+   "segment": "",
+   "weight": 0.393,
+   "price": 30.9,
+   "pl": 10.23,
+   "pvp": 2.27,
+   "plTimesPvp": 23.2221,
+   "lpa": 3.02,
+   "vpa": 13.57,
+   "fairPrice": 30.365794901500603,
+   "upside": -0.01728819088994804,
+   "marketCap": 15900000000.0,
+   "currentRatio": 1.96,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Valor de mercado: R$ 15,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,96, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 18 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+203% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 13,6× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,27"
+    }
+   ],
+   "failures": 1,
+   "outcome": "quase",
+   "complete": true
+  },
+  {
+   "ticker": "CYRE3",
+   "name": "Cyrela",
+   "sector": "Construção",
+   "subsector": "Construção",
+   "segment": "",
+   "weight": 0.232,
+   "price": 22.99,
+   "pl": 5.06,
+   "pvp": 0.84,
+   "plTimesPvp": 4.2504,
+   "lpa": 4.54,
+   "vpa": 27.33,
+   "fairPrice": 52.837103440669416,
+   "upside": 1.2982646124693091,
+   "marketCap": 9700000000.0,
+   "currentRatio": 3.13,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 9,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 3,13"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 6,3× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,84"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "ISAE4",
+   "name": "ISA Energia",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 0.499,
+   "price": 27.05,
+   "pl": 6.45,
+   "pvp": 0.8,
+   "plTimesPvp": 5.16,
+   "lpa": 4.19,
+   "vpa": 33.91,
+   "fairPrice": 56.54082816867825,
+   "upside": 1.0902339433892143,
+   "marketCap": 20900000000.0,
+   "currentRatio": 4.59,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 9,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 4,59"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 19 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "+7% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 7,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,80"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "SANB11",
+   "name": "Santander Brasil",
+   "sector": "Banco",
+   "subsector": "Banco",
+   "segment": "",
+   "weight": 0.4,
+   "price": 27.62,
+   "pl": 7.74,
+   "pvp": 0.81,
+   "plTimesPvp": 6.269400000000001,
+   "lpa": 3.56,
+   "vpa": 34.22,
+   "fairPrice": 52.354770556273095,
+   "upside": 0.8955383981271938,
+   "marketCap": 103600000000.0,
+   "currentRatio": 0.61,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 162,5 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 14 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "+24% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 8,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,81"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "TEND3",
+   "name": "Tenda",
+   "sector": "Construção",
+   "subsector": "Construção",
+   "segment": "",
+   "weight": 0.09,
+   "price": 18.3,
+   "pl": 4.27,
+   "pvp": 1.47,
+   "plTimesPvp": 6.2768999999999995,
+   "lpa": 4.28,
+   "vpa": 12.45,
+   "fairPrice": 34.62564078829445,
+   "upside": 0.8921115184860353,
+   "marketCap": 2200000000.0,
+   "currentRatio": 1.67,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 4,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,67, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 7 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 7 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+42% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 13,0× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,47"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "SUZB3",
+   "name": "Suzano",
+   "sector": "Papel e celulose",
+   "subsector": "Papel e celulose",
+   "segment": "",
+   "weight": 1.282,
+   "price": 53.11,
+   "pl": 8.07,
+   "pvp": 1.3,
+   "plTimesPvp": 10.491000000000001,
+   "lpa": 6.58,
+   "vpa": 40.84,
+   "fairPrice": 77.7583564641126,
+   "upside": 0.46410010288293346,
+   "marketCap": 67200000000.0,
+   "currentRatio": 2.54,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 50,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,54"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 7 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 16 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+435% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,9× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,30"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "HYPE3",
+   "name": "Hypera",
+   "sector": "Saúde",
+   "subsector": "Saúde",
+   "segment": "",
+   "weight": 0.293,
+   "price": 24.7,
+   "pl": 9.57,
+   "pvp": 1.17,
+   "plTimesPvp": 11.1969,
+   "lpa": 2.57,
+   "vpa": 20.98,
+   "fairPrice": 34.830568470813105,
+   "upside": 0.4101444725025549,
+   "marketCap": 17300000000.0,
+   "currentRatio": 1.73,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 7,7 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,73, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 13 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "+28% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 12,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,17"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "MOTV3",
+   "name": "Motiva (CCR)",
+   "sector": "Concessões",
+   "subsector": "Concessões",
+   "segment": "",
+   "weight": 0.723,
+   "price": 17.83,
+   "pl": 5.96,
+   "pvp": 1.92,
+   "plTimesPvp": 11.4432,
+   "lpa": 3.0,
+   "vpa": 9.32,
+   "fairPrice": 25.081865959294177,
+   "upside": 0.40672271224308343,
+   "marketCap": 36200000000.0,
+   "currentRatio": 2.15,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 18,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,15"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+45% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 17,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,92"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "RENT3",
+   "name": "Localiza",
+   "sector": "Locação",
+   "subsector": "Locação",
+   "segment": "",
+   "weight": 1.372,
+   "price": 34.97,
+   "pl": 9.15,
+   "pvp": 1.42,
+   "plTimesPvp": 12.993,
+   "lpa": 3.82,
+   "vpa": 24.51,
+   "fairPrice": 45.89808819547934,
+   "upside": 0.3124989475401585,
+   "marketCap": 39200000000.0,
+   "currentRatio": 1.24,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 41,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,24"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+249% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 21,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,42"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "TAEE11",
+   "name": "Taesa",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 0.366,
+   "price": 41.55,
+   "pl": 8.68,
+   "pvp": 1.74,
+   "plTimesPvp": 15.1032,
+   "lpa": 4.78,
+   "vpa": 23.87,
+   "fairPrice": 50.66772641435572,
+   "upside": 0.219439865568128,
+   "marketCap": 14300000000.0,
+   "currentRatio": 3.7,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 4,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 3,70"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+80% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,2× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,74"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "PRIO3",
+   "name": "PRIO",
+   "sector": "Petróleo",
+   "subsector": "Petróleo",
+   "segment": "",
+   "weight": 1.893,
+   "price": 63.0,
+   "pl": 8.92,
+   "pvp": 1.78,
+   "plTimesPvp": 15.8776,
+   "lpa": 7.06,
+   "vpa": 35.36,
+   "fairPrice": 74.94622071859261,
+   "upside": 0.18962255108877168,
+   "marketCap": 54800000000.0,
+   "currentRatio": 1.83,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 15,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,83, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 5 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+3.466% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,3× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,78"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "EGIE3",
+   "name": "Engie Brasil",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 0.475,
+   "price": 27.07,
+   "pl": 9.74,
+   "pvp": 1.8,
+   "plTimesPvp": 17.532,
+   "lpa": 2.78,
+   "vpa": 15.05,
+   "fairPrice": 30.681875757521738,
+   "upside": 0.13342725369492925,
+   "marketCap": 38300000000.0,
+   "currentRatio": 1.3,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 12,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,30"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+75% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 11,2× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,80"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "GGBR4",
+   "name": "Gerdau",
+   "sector": "Siderurgia",
+   "subsector": "Siderurgia",
+   "segment": "",
+   "weight": 1.306,
+   "price": 26.72,
+   "pl": 19.47,
+   "pvp": 0.97,
+   "plTimesPvp": 18.8859,
+   "lpa": 1.37,
+   "vpa": 27.64,
+   "fairPrice": 29.18909042776085,
+   "upside": 0.09240607888326546,
+   "marketCap": 49800000000.0,
+   "currentRatio": 2.9,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 69,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,90"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 11,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,97"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "YDUQ3",
+   "name": "Yduqs",
+   "sector": "Educação",
+   "subsector": "Educação",
+   "segment": "",
+   "weight": 0.119,
+   "price": 11.52,
+   "pl": 23.71,
+   "pvp": 1.04,
+   "plTimesPvp": 24.6584,
+   "lpa": 0.49,
+   "vpa": 11.08,
+   "fairPrice": 11.052465788230245,
+   "upside": -0.04058456699390234,
+   "marketCap": 3200000000.0,
+   "currentRatio": 2.31,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 5,5 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,31"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 9 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 18 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-53% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 14,0× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,04"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "BBSE3",
+   "name": "BB Seguridade",
+   "sector": "Seguros",
+   "subsector": "Seguros",
+   "segment": "",
+   "weight": 0.933,
+   "price": 37.96,
+   "pl": 8.02,
+   "pvp": 5.46,
+   "plTimesPvp": 43.789199999999994,
+   "lpa": 4.73,
+   "vpa": 6.94,
+   "fairPrice": 27.17700314604243,
+   "upside": -0.2840620878281762,
+   "marketCap": 73700000000.0,
+   "currentRatio": 1.83,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Valor de mercado: R$ 73,7 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 14 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+121% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 8,6× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 5,46"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "TOTS3",
+   "name": "Totvs",
+   "sector": "Tecnologia",
+   "subsector": "Tecnologia",
+   "segment": "",
+   "weight": 0.783,
+   "price": 37.36,
+   "pl": 15.22,
+   "pvp": 4.07,
+   "plTimesPvp": 61.94540000000001,
+   "lpa": 2.45,
+   "vpa": 9.17,
+   "fairPrice": 22.483243760632053,
+   "upside": -0.3982001134734461,
+   "marketCap": 21600000000.0,
+   "currentRatio": 1.91,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 5,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,91, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+668% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 27,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,07"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "VALE3",
+   "name": "Vale",
+   "sector": "Mineração",
+   "subsector": "Mineração",
+   "segment": "",
+   "weight": 8.549,
+   "price": 57.73,
+   "pl": 117.15,
+   "pvp": 1.32,
+   "plTimesPvp": 154.638,
+   "lpa": 0.49,
+   "vpa": 43.87,
+   "fairPrice": 21.992424832200744,
+   "upside": -0.6190468589606661,
+   "marketCap": 256399999999.99997,
+   "currentRatio": 1.1,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 213,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,10"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 9 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+51% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,0× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,32"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "WEGE3",
+   "name": "WEG",
+   "sector": "Indústria",
+   "subsector": "Indústria",
+   "segment": "",
+   "weight": 2.953,
+   "price": 49.88,
+   "pl": 33.35,
+   "pvp": 10.48,
+   "plTimesPvp": 349.50800000000004,
+   "lpa": 1.49,
+   "vpa": 4.75,
+   "fairPrice": 12.619181827678053,
+   "upside": -0.7470091854916188,
+   "marketCap": 209200000000.0,
+   "currentRatio": 1.54,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 40,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,54, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+404% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 34,6× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 10,48"
+    }
+   ],
+   "failures": 2,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "COGN3",
+   "name": "Cogna",
+   "sector": "Educação",
+   "subsector": "Educação",
+   "segment": "",
+   "weight": 0.153,
+   "price": 1.97,
+   "pl": 8.64,
+   "pvp": 0.3,
+   "plTimesPvp": 2.592,
+   "lpa": 0.23,
+   "vpa": 6.64,
+   "fairPrice": 5.861910951217188,
+   "upside": 1.975589315338674,
+   "marketCap": 4099999999.9999995,
+   "currentRatio": 1.82,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 7,0 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,82, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 6 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 10 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-80% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 12,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,30"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CEAB3",
+   "name": "C&A",
+   "sector": "Varejo",
+   "subsector": "Varejo",
+   "segment": "",
+   "weight": 0.074,
+   "price": 9.23,
+   "pl": 4.28,
+   "pvp": 0.72,
+   "plTimesPvp": 3.0816,
+   "lpa": 2.15,
+   "vpa": 12.78,
+   "fairPrice": 24.86428161037435,
+   "upside": 1.6938549957068632,
+   "marketCap": 2900000000.0,
+   "currentRatio": 1.44,
+   "isFinancial": false,
+   "isRetailOrAirline": true,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 8,0 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,44"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 3 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+706% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 8,2× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,72"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "PETR4",
+   "name": "Petrobras PN",
+   "sector": "Petróleo",
+   "subsector": "Petróleo",
+   "segment": "",
+   "weight": 7.535,
+   "price": 41.72,
+   "pl": 3.83,
+   "pvp": 1.06,
+   "plTimesPvp": 4.0598,
+   "lpa": 10.89,
+   "vpa": 39.16,
+   "fairPrice": 97.95498455923517,
+   "upside": 1.3479142991187723,
+   "marketCap": 574900000000.0,
+   "currentRatio": 0.9,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 497,5 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 0,90"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 17 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+2.482% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 6,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,06"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "PETR3",
+   "name": "Petrobras ON",
+   "sector": "Petróleo",
+   "subsector": "Petróleo",
+   "segment": "",
+   "weight": 4.707,
+   "price": 46.81,
+   "pl": 4.29,
+   "pvp": 1.19,
+   "plTimesPvp": 5.1051,
+   "lpa": 10.89,
+   "vpa": 39.16,
+   "fairPrice": 97.95498455923517,
+   "upside": 1.0926080871445238,
+   "marketCap": 574900000000.0,
+   "currentRatio": 0.9,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 497,5 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 0,90"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 17 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+2.482% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 6,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,19"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "AXIA3",
+   "name": "Axia (Eletrobras)",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 4.681,
+   "price": 51.23,
+   "pl": 7.55,
+   "pvp": 1.19,
+   "plTimesPvp": 8.984499999999999,
+   "lpa": 6.78,
+   "vpa": 43.08,
+   "fairPrice": 81.0669723130203,
+   "upside": 0.5824121083939158,
+   "marketCap": 142600000000.0,
+   "currentRatio": 2.13,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 41,3 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,13"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 9 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+44% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 19,9× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,19"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "VBBR3",
+   "name": "Vibra",
+   "sector": "Petróleo",
+   "subsector": "Petróleo",
+   "segment": "",
+   "weight": 1.654,
+   "price": 34.48,
+   "pl": 5.81,
+   "pvp": 1.63,
+   "plTimesPvp": 9.470299999999998,
+   "lpa": 5.93,
+   "vpa": 21.17,
+   "fairPrice": 53.14703425403905,
+   "upside": 0.5413873043514807,
+   "marketCap": 41300000000.0,
+   "currentRatio": 2.04,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 189,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,04"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 9 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 9 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+226% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,63"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "VIVA3",
+   "name": "Vivara",
+   "sector": "Varejo",
+   "subsector": "Varejo",
+   "segment": "",
+   "weight": 0.089,
+   "price": 17.89,
+   "pl": 8.14,
+   "pvp": 1.28,
+   "plTimesPvp": 10.419200000000002,
+   "lpa": 2.19,
+   "vpa": 13.92,
+   "fairPrice": 26.189845360368206,
+   "upside": 0.46393769482214675,
+   "marketCap": 4200000000.0,
+   "currentRatio": 4.36,
+   "isFinancial": false,
+   "isRetailOrAirline": true,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 3,0 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 4,36"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 7 anos de histórico, 7 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 7 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 7,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,28"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "GOAU4",
+   "name": "Metalúrgica Gerdau",
+   "sector": "Siderurgia",
+   "subsector": "Siderurgia",
+   "segment": "",
+   "weight": 0.39,
+   "price": 12.04,
+   "pl": 16.45,
+   "pvp": 0.81,
+   "plTimesPvp": 13.3245,
+   "lpa": 0.73,
+   "vpa": 14.86,
+   "fairPrice": 15.62291586100367,
+   "upside": 0.2975843738375141,
+   "marketCap": 15200000000.0,
+   "currentRatio": 2.9,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 69,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,90"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 19 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 10,0× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,81"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "BRAP4",
+   "name": "Bradespar",
+   "sector": "Holding",
+   "subsector": "Holding",
+   "segment": "",
+   "weight": 0.17,
+   "price": 16.84,
+   "pl": 21.36,
+   "pvp": 0.8,
+   "plTimesPvp": 17.088,
+   "lpa": 0.79,
+   "vpa": 20.95,
+   "fairPrice": 19.297311988979192,
+   "upside": 0.1459211394880755,
+   "marketCap": 6400000000.0,
+   "currentRatio": 6.12,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "fail",
+     "detail": "Receita R$ 0,0 bi, valor de mercado R$ 6,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 9 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-12% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 5,3× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,80"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CPFE3",
+   "name": "CPFL Energia",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 0.344,
+   "price": 45.31,
+   "pl": 8.85,
+   "pvp": 2.19,
+   "plTimesPvp": 19.3815,
+   "lpa": 5.13,
+   "vpa": 20.75,
+   "fairPrice": 48.939439616734475,
+   "upside": 0.08010239719122647,
+   "marketCap": 52300000000.0,
+   "currentRatio": 1.08,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 44,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,08"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 19 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+298% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,5× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,19"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CPLE3",
+   "name": "Copel",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 1.953,
+   "price": 16.35,
+   "pl": 14.19,
+   "pvp": 1.96,
+   "plTimesPvp": 27.8124,
+   "lpa": 1.15,
+   "vpa": 8.33,
+   "fairPrice": 14.68123802681504,
+   "upside": -0.10206495248837688,
+   "marketCap": 48800000000.0,
+   "currentRatio": 1.38,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 26,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,38"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "caveat",
+     "detail": "Pagou em 19 dos 20 anos; só falta o começo da série ou 2026"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+132% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 18,9× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,96"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "SBSP3",
+   "name": "Sabesp",
+   "sector": "Saneamento",
+   "subsector": "Saneamento",
+   "segment": "",
+   "weight": 4.279,
+   "price": 30.15,
+   "pl": 14.68,
+   "pvp": 2.28,
+   "plTimesPvp": 33.4704,
+   "lpa": 2.06,
+   "vpa": 13.22,
+   "fairPrice": 24.753726992111716,
+   "upside": -0.1789808626165268,
+   "marketCap": 106700000000.0,
+   "currentRatio": 1.22,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 38,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,22"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 19 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+160% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 14,8× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,28"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "BPAC11",
+   "name": "BTG Pactual",
+   "sector": "Banco",
+   "subsector": "Banco",
+   "segment": "",
+   "weight": 2.919,
+   "price": 61.44,
+   "pl": 12.52,
+   "pvp": 2.8,
+   "plTimesPvp": 35.056,
+   "lpa": 4.89,
+   "vpa": 21.89,
+   "fairPrice": 49.07593351124357,
+   "upside": -0.20123806134043665,
+   "marketCap": 238500000000.0,
+   "currentRatio": 0.01,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 28,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 9 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+355% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 19,5× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,80"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "FLRY3",
+   "name": "Fleury",
+   "sector": "Saúde",
+   "subsector": "Saúde",
+   "segment": "",
+   "weight": 0.438,
+   "price": 24.0,
+   "pl": 16.74,
+   "pvp": 2.4,
+   "plTimesPvp": 40.175999999999995,
+   "lpa": 1.43,
+   "vpa": 10.0,
+   "fairPrice": 17.937391114652097,
+   "upside": -0.2526087035561626,
+   "marketCap": 13100000000.0,
+   "currentRatio": 2.12,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 8,3 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,12"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 17 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+88% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 23,9× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,40"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CSMG3",
+   "name": "Copasa",
+   "sector": "Saneamento",
+   "subsector": "Saneamento",
+   "segment": "",
+   "weight": 0.967,
+   "price": 64.5,
+   "pl": 19.33,
+   "pvp": 2.7,
+   "plTimesPvp": 52.190999999999995,
+   "lpa": 3.33,
+   "vpa": 23.91,
+   "fairPrice": 42.32560395316291,
+   "upside": -0.34378908599747426,
+   "marketCap": 24500000000.0,
+   "currentRatio": 1.07,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 8,3 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,07"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "pass",
+     "detail": "Pagou em 20 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+161% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 17,9× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,70"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CXSE3",
+   "name": "Caixa Seguridade",
+   "sector": "Seguros",
+   "subsector": "Seguros",
+   "segment": "",
+   "weight": 0.499,
+   "price": 20.38,
+   "pl": 13.39,
+   "pvp": 4.36,
+   "plTimesPvp": 58.38040000000001,
+   "lpa": 1.52,
+   "vpa": 4.67,
+   "fairPrice": 12.637800441532537,
+   "upside": -0.37989202936543,
+   "marketCap": 61200000000.0,
+   "currentRatio": 1.41,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Valor de mercado: R$ 61,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 6 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+201% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 15,8× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,36"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "B3SA3",
+   "name": "B3",
+   "sector": "Financeiro",
+   "subsector": "Financeiro",
+   "segment": "",
+   "weight": 3.483,
+   "price": 17.17,
+   "pl": 15.19,
+   "pvp": 4.59,
+   "plTimesPvp": 69.7221,
+   "lpa": 1.13,
+   "vpa": 3.74,
+   "fairPrice": 9.75138451708269,
+   "upside": -0.4320684614395639,
+   "marketCap": 86600000000.0,
+   "currentRatio": 1.81,
+   "isFinancial": true,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 11,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Banco, seguradora ou holding: liquidez corrente não se aplica"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 11 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+175% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 19,6× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,59"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "EQTL3",
+   "name": "Equatorial",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 1.943,
+   "price": 38.86,
+   "pl": 39.25,
+   "pvp": 1.82,
+   "plTimesPvp": 71.435,
+   "lpa": 0.99,
+   "vpa": 21.36,
+   "fairPrice": 21.81270272112101,
+   "upside": -0.438684953136361,
+   "marketCap": 49000000000.0,
+   "currentRatio": 1.51,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 52,1 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,51, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 18 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+150% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 22,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,82"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "KLBN11",
+   "name": "Klabin",
+   "sector": "Papel e celulose",
+   "subsector": "Papel e celulose",
+   "segment": "",
+   "weight": 0.537,
+   "price": 16.98,
+   "pl": 44.47,
+   "pvp": 2.14,
+   "plTimesPvp": 95.1658,
+   "lpa": 0.38,
+   "vpa": 7.92,
+   "fairPrice": 8.228973204476972,
+   "upside": -0.5153726027987648,
+   "marketCap": 21200000000.0,
+   "currentRatio": 1.87,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 20,7 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,87, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 9 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 12 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+97% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 10,3× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,14"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "NATU3",
+   "name": "Natura",
+   "sector": "Consumo",
+   "subsector": "Consumo",
+   "segment": "",
+   "weight": 0.165,
+   "price": 4.74,
+   "pl": -9.52,
+   "pvp": 0.52,
+   "plTimesPvp": null,
+   "lpa": -0.5,
+   "vpa": 9.15,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 6500000000.0,
+   "currentRatio": 1.62,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 21,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,62, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 6 anos de histórico, 5 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 3 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 3,6× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,52"
+    }
+   ],
+   "failures": 3,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "USIM5",
+   "name": "Usiminas",
+   "sector": "Siderurgia",
+   "subsector": "Siderurgia",
+   "segment": "",
+   "weight": 0.104,
+   "price": 5.21,
+   "pl": 4.51,
+   "pvp": 0.31,
+   "plTimesPvp": 1.3981,
+   "lpa": 1.16,
+   "vpa": 16.8,
+   "fairPrice": 20.939914039938177,
+   "upside": 3.0191773589132778,
+   "marketCap": 6400000000.0,
+   "currentRatio": 5.17,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 26,3 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 5,17"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 7 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 14 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-733% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,31"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "DIRR3",
+   "name": "Direcional",
+   "sector": "Construção",
+   "subsector": "Construção",
+   "segment": "",
+   "weight": 0.137,
+   "price": 10.25,
+   "pl": 6.45,
+   "pvp": 2.12,
+   "plTimesPvp": 13.674000000000001,
+   "lpa": 1.59,
+   "vpa": 4.83,
+   "fairPrice": 13.145084632667832,
+   "upside": 0.282447281235886,
+   "marketCap": 5300000000.0,
+   "currentRatio": 3.86,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 4,3 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 3,86"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 7 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 9,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,12"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "IGTI11",
+   "name": "Iguatemi",
+   "sector": "Shoppings",
+   "subsector": "Shoppings",
+   "segment": "",
+   "weight": 0.222,
+   "price": 25.19,
+   "pl": 10.6,
+   "pvp": 1.88,
+   "plTimesPvp": 19.927999999999997,
+   "lpa": 2.37,
+   "vpa": 13.35,
+   "fairPrice": 26.68124341180523,
+   "upside": 0.05919981785649986,
+   "marketCap": 6600000000.0,
+   "currentRatio": 3.39,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "fail",
+     "detail": "Receita R$ 1,5 bi, valor de mercado R$ 6,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 3,39"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 5 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+513% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 15,5× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,88"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CURY3",
+   "name": "Cury",
+   "sector": "Construção",
+   "subsector": "Construção",
+   "segment": "",
+   "weight": 0.193,
+   "price": 29.11,
+   "pl": 7.75,
+   "pvp": 5.04,
+   "plTimesPvp": 39.06,
+   "lpa": 3.76,
+   "vpa": 5.77,
+   "fairPrice": 22.09393581958633,
+   "upside": -0.24101903745838782,
+   "marketCap": 8900000000.0,
+   "currentRatio": 1.64,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 5,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,64, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 9 anos de histórico, 9 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 6 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 12,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 5,04"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "ABEV3",
+   "name": "Ambev",
+   "sector": "Bebidas",
+   "subsector": "Bebidas",
+   "segment": "",
+   "weight": 2.665,
+   "price": 16.21,
+   "pl": 15.94,
+   "pvp": 2.76,
+   "plTimesPvp": 43.99439999999999,
+   "lpa": 1.02,
+   "vpa": 5.87,
+   "fairPrice": 11.606743729401455,
+   "upside": -0.28397632761249514,
+   "marketCap": 251600000000.0,
+   "currentRatio": 1.06,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 88,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,06"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 13 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+44% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 17,0× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,76"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "RADL3",
+   "name": "Raia Drogasil",
+   "sector": "Varejo",
+   "subsector": "Varejo",
+   "segment": "",
+   "weight": 0.904,
+   "price": 17.64,
+   "pl": 23.81,
+   "pvp": 4.09,
+   "plTimesPvp": 97.38289999999999,
+   "lpa": 0.74,
+   "vpa": 4.31,
+   "fairPrice": 8.471215969387156,
+   "upside": -0.519772337336329,
+   "marketCap": 30900000000.0,
+   "currentRatio": 1.4,
+   "isFinancial": false,
+   "isRetailOrAirline": true,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 44,3 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,40"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 16 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+143% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 26,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,09"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "ENEV3",
+   "name": "Eneva",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 2.283,
+   "price": 29.95,
+   "pl": 65.73,
+   "pvp": 2.81,
+   "plTimesPvp": 184.7013,
+   "lpa": 0.46,
+   "vpa": 10.65,
+   "fairPrice": 10.49892851675827,
+   "upside": -0.6494514685556505,
+   "marketCap": 58200000000.0,
+   "currentRatio": 2.12,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 18,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,12"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 9 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 1 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+62% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 123,2× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,81"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "MRVE3",
+   "name": "MRV",
+   "sector": "Construção",
+   "subsector": "Construção",
+   "segment": "",
+   "weight": 0.09,
+   "price": 5.78,
+   "pl": -6.34,
+   "pvp": 0.69,
+   "plTimesPvp": null,
+   "lpa": -0.91,
+   "vpa": 8.29,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 3200000000.0,
+   "currentRatio": 1.9,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 10,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,90, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 6 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-183% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,69"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "HAPV3",
+   "name": "Hapvida",
+   "sector": "Saúde",
+   "subsector": "Saúde",
+   "segment": "",
+   "weight": 0.08,
+   "price": 7.35,
+   "pl": -23.14,
+   "pvp": 0.08,
+   "plTimesPvp": null,
+   "lpa": -0.32,
+   "vpa": 95.98,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 3700000000.0,
+   "currentRatio": 1.79,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 31,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,79, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 6 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 4 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-182% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,08"
+    }
+   ],
+   "failures": 4,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "VIVT3",
+   "name": "Vivo (Telefônica)",
+   "sector": "Telecom",
+   "subsector": "Telecom",
+   "segment": "",
+   "weight": 1.003,
+   "price": 35.4,
+   "pl": 15.92,
+   "pvp": 1.71,
+   "plTimesPvp": 27.2232,
+   "lpa": 2.22,
+   "vpa": 20.69,
+   "fairPrice": 32.147558227647714,
+   "upside": -0.09187688622464085,
+   "marketCap": 114300000000.0,
+   "currentRatio": 0.94,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 59,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 0,94"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 16 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-5% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 20,5× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 1,71"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "SMFT3",
+   "name": "Smart Fit",
+   "sector": "Consumo",
+   "subsector": "Consumo",
+   "segment": "",
+   "weight": 0.474,
+   "price": 21.41,
+   "pl": 17.45,
+   "pvp": 2.16,
+   "plTimesPvp": 37.692,
+   "lpa": 1.22,
+   "vpa": 9.88,
+   "fairPrice": 16.46833324899639,
+   "upside": -0.23081115137802943,
+   "marketCap": 13200000000.0,
+   "currentRatio": 1.38,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 7,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,38"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 4 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 4 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+572% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 18,8× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,16"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "RDOR3",
+   "name": "Rede D'Or",
+   "sector": "Saúde",
+   "subsector": "Saúde",
+   "segment": "",
+   "weight": 1.652,
+   "price": 39.58,
+   "pl": 19.15,
+   "pvp": 4.15,
+   "plTimesPvp": 79.4725,
+   "lpa": 2.06,
+   "vpa": 9.53,
+   "fairPrice": 21.017028809991196,
+   "upside": -0.4689987668016373,
+   "marketCap": 88900000000.0,
+   "currentRatio": 2.43,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 55,7 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "pass",
+     "detail": "Liquidez corrente 2,43"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 8 anos de histórico, 8 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 6 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 25,2× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,15"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CMIN3",
+   "name": "CSN Mineração",
+   "sector": "Mineração",
+   "subsector": "Mineração",
+   "segment": "",
+   "weight": 0.332,
+   "price": 5.22,
+   "pl": 22.11,
+   "pvp": 4.25,
+   "plTimesPvp": 93.9675,
+   "lpa": 0.24,
+   "vpa": 1.22,
+   "fairPrice": 2.5667099563448925,
+   "upside": -0.5082931118113232,
+   "marketCap": 28300000000.0,
+   "currentRatio": 0.84,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 18,0 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 0,84"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 9 anos de histórico, 9 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 6 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "pass",
+     "detail": "Preço a 8,7× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,25"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "TIMS3",
+   "name": "TIM",
+   "sector": "Telecom",
+   "subsector": "Telecom",
+   "segment": "",
+   "weight": 0.691,
+   "price": 22.45,
+   "pl": 26.92,
+   "pvp": 4.21,
+   "plTimesPvp": 113.3332,
+   "lpa": 0.83,
+   "vpa": 5.33,
+   "fairPrice": 9.9768607287062,
+   "upside": -0.555596404066539,
+   "marketCap": 53500000000.0,
+   "currentRatio": 0.9,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 26,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 0,90"
+    },
+    {
+     "id": 3,
+     "verdict": "pass",
+     "detail": "Lucro em 10 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 14 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "+6% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 33,3× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,21"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "MBRF3",
+   "name": "MBRF (Marfrig+BRF)",
+   "sector": "Alimentos",
+   "subsector": "Alimentos",
+   "segment": "",
+   "weight": 0.546,
+   "price": 19.15,
+   "pl": 54.96,
+   "pvp": 2.32,
+   "plTimesPvp": 127.5072,
+   "lpa": 0.35,
+   "vpa": 8.25,
+   "fairPrice": 8.060319472576753,
+   "upside": -0.5790955888993863,
+   "marketCap": 26400000000.0,
+   "currentRatio": 1.03,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 164,0 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,03"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 7 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 8 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+603% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 48,5× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,32"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "EMBJ3",
+   "name": "Embraer",
+   "sector": "Indústria",
+   "subsector": "Indústria",
+   "segment": "",
+   "weight": 2.941,
+   "price": 107.95,
+   "pl": 38.49,
+   "pvp": 4.41,
+   "plTimesPvp": 169.7409,
+   "lpa": 2.8,
+   "vpa": 24.44,
+   "fairPrice": 39.23926604818189,
+   "upside": -0.6365051778769626,
+   "marketCap": 79800000000.0,
+   "currentRatio": 1.31,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 41,9 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,31"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 5 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "pass",
+     "detail": "+507% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 51,4× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 4,41"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "BRAV3",
+   "name": "Brava Energia",
+   "sector": "Petróleo",
+   "subsector": "Petróleo",
+   "segment": "",
+   "weight": 0.151,
+   "price": 13.17,
+   "pl": -27.53,
+   "pvp": 0.5,
+   "plTimesPvp": null,
+   "lpa": -0.48,
+   "vpa": 26.12,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 6100000000.0,
+   "currentRatio": 1.07,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 11,6 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,07"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 9 anos de histórico, 3 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 2 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 20,2× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,50"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CSAN3",
+   "name": "Cosan",
+   "sector": "Holding",
+   "subsector": "Holding",
+   "segment": "",
+   "weight": 0.356,
+   "price": 3.91,
+   "pl": -2.06,
+   "pvp": 2.99,
+   "plTimesPvp": null,
+   "lpa": -1.9,
+   "vpa": 1.3,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 15500000000.0,
+   "currentRatio": 1.69,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 40,4 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "caveat",
+     "detail": "Liquidez corrente 1,69, abaixo de 2"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 15 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-551% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,99"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "CSNA3",
+   "name": "CSN",
+   "sector": "Siderurgia",
+   "subsector": "Siderurgia",
+   "segment": "",
+   "weight": 0.115,
+   "price": 4.08,
+   "pl": -1.5,
+   "pvp": 0.5,
+   "plTimesPvp": null,
+   "lpa": -2.72,
+   "vpa": 8.13,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 5400000000.0,
+   "currentRatio": 0.9,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 44,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 0,90"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 6 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 14 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-218% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,50"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "MGLU3",
+   "name": "Magazine Luiza",
+   "sector": "Varejo",
+   "subsector": "Varejo",
+   "segment": "",
+   "weight": 0.167,
+   "price": 11.77,
+   "pl": -1341.9,
+   "pvp": 0.81,
+   "plTimesPvp": null,
+   "lpa": -0.01,
+   "vpa": 14.4,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 9100000000.0,
+   "currentRatio": 1.09,
+   "isFinancial": false,
+   "isRetailOrAirline": true,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 38,7 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,09"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 8 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 10 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "-130% (média 2023–25 vs 2016–18)"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 0,81"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "AURE3",
+   "name": "Auren",
+   "sector": "Energia",
+   "subsector": "Energia",
+   "segment": "",
+   "weight": 0.17,
+   "price": 13.3,
+   "pl": -21.35,
+   "pvp": 1.21,
+   "plTimesPvp": null,
+   "lpa": -0.62,
+   "vpa": 11.0,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 13900000000.0,
+   "currentRatio": 1.19,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 13,2 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,19"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 6 anos de histórico, 4 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 4 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "pass",
+     "detail": "P/VP 1,21"
+    }
+   ],
+   "failures": 5,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "ASAI3",
+   "name": "Assaí",
+   "sector": "Varejo",
+   "subsector": "Varejo",
+   "segment": "",
+   "weight": 0.603,
+   "price": 11.3,
+   "pl": 12.76,
+   "pvp": 2.29,
+   "plTimesPvp": 29.2204,
+   "lpa": 0.88,
+   "vpa": 4.93,
+   "fairPrice": 9.879979757064282,
+   "upside": -0.12566550822439992,
+   "marketCap": 15300000000.0,
+   "currentRatio": 1.04,
+   "isFinancial": false,
+   "isRetailOrAirline": true,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 77,3 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,04"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Só 7 anos de histórico, 7 com lucro"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 5 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 23,3× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,29"
+    }
+   ],
+   "failures": 6,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "RAIL3",
+   "name": "Rumo",
+   "sector": "Logística",
+   "subsector": "Logística",
+   "segment": "",
+   "weight": 1.015,
+   "price": 17.9,
+   "pl": 26.65,
+   "pvp": 2.23,
+   "plTimesPvp": 59.4295,
+   "lpa": 0.67,
+   "vpa": 8.01,
+   "fairPrice": 10.988664614046604,
+   "upside": -0.38610812212030143,
+   "marketCap": 33200000000.000004,
+   "currentRatio": 1.34,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 13,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,34"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 7 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 13 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Preço a 164,1× o lucro médio 2023–25"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 2,23"
+    }
+   ],
+   "failures": 6,
+   "outcome": "reprovada",
+   "complete": true
+  },
+  {
+   "ticker": "BEEF3",
+   "name": "Minerva",
+   "sector": "Alimentos",
+   "subsector": "Alimentos",
+   "segment": "",
+   "weight": 0.07,
+   "price": 4.01,
+   "pl": -9.66,
+   "pvp": 5.06,
+   "plTimesPvp": null,
+   "lpa": -0.41,
+   "vpa": 0.79,
+   "fairPrice": null,
+   "upside": null,
+   "marketCap": 3600000000.0,
+   "currentRatio": 1.46,
+   "isFinancial": false,
+   "isRetailOrAirline": false,
+   "criteria": [
+    {
+     "id": 1,
+     "verdict": "pass",
+     "detail": "Receita 2025: R$ 54,8 bi"
+    },
+    {
+     "id": 2,
+     "verdict": "fail",
+     "detail": "Liquidez corrente 1,46"
+    },
+    {
+     "id": 3,
+     "verdict": "fail",
+     "detail": "Lucro em 7 dos 10 anos (2016–2025)"
+    },
+    {
+     "id": 4,
+     "verdict": "fail",
+     "detail": "Pagou em 10 dos 20 anos (2007–2026)"
+    },
+    {
+     "id": 5,
+     "verdict": "fail",
+     "detail": "Lucro de 10 anos atrás negativo ou sem dados"
+    },
+    {
+     "id": 6,
+     "verdict": "fail",
+     "detail": "Lucro médio de 3 anos negativo"
+    },
+    {
+     "id": 7,
+     "verdict": "fail",
+     "detail": "P/VP 5,06"
+    }
+   ],
+   "failures": 6,
+   "outcome": "reprovada",
+   "complete": true
+  }
+ ],
+ "warnings": [],
+ "demo": true
+}
