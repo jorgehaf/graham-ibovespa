@@ -9,7 +9,8 @@ const reasonText: Record<Trade['reason'], string> = {
   'ranking': 'Entrou no ranking',
   'meta': 'Bateu a meta',
   'saiu do ranking': 'Saiu do ranking',
-  'rebalanceamento': 'Rebalanceamento'
+  'rebalanceamento': 'Rebalanceamento',
+  'saiu da bolsa': 'Saiu da bolsa'
 }
 </script>
 

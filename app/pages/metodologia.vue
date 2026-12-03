@@ -57,10 +57,13 @@ useHead({ title: 'Como funciona: Graham na B3' })
 
     <h2 class="mt-10 text-xl font-semibold">Backteste</h2>
     <p class="mt-3 text-[var(--ink-2)]">
-      No primeiro pregão de cada mês, o teste refaz a triagem só com o que já era público naquele dia: resultados
-      trimestrais contam 45 dias depois do fim do trimestre e o balanço anual a partir de 31 de março. Usa o preço sem
-      ajuste por dividendos para o P/L e o P/VP, e o preço ajustado para medir o ganho, então os dividendos entram no
-      resultado. Compara três jeitos de investir:
+      No primeiro pregão de cada mês, o teste refaz a triagem só com o que já era público naquele dia. Cada balanço
+      conta a partir do dia seguinte à entrega na CVM, e o valor de mercado usa o preço oficial do dia (COTAHIST da B3)
+      com o número de ações da época (antes de 2020, pelo Formulário de Referência). Em "Toda a B3" entram as 150
+      empresas mais negociadas nos 12 meses anteriores; em "Só Ibovespa", as que estariam na carteira do índice naquela
+      época, refeita pela regra da B3 (troca em janeiro, maio e setembro, negócio em 95% dos pregões, preço de R$ 1 ou
+      mais, das mais negociadas até somar 85% do volume). Nos dois casos entram as que depois quebraram, foram compradas
+      ou fecharam o capital; quem para de negociar é vendido pelo último preço. O ganho soma os proventos em dinheiro e os desdobramentos informados à B3. Compara três jeitos de investir:
     </p>
     <ul class="mt-3 space-y-2 text-[var(--ink-2)] list-disc pl-5">
       <li><strong class="text-[var(--ink)]">Suas regras:</strong> compra um valor fixo de cada uma das melhores, vende quando bate a meta e guarda o dinheiro para o mês seguinte.</li>
@@ -70,10 +73,13 @@ useHead({ title: 'Como funciona: Graham na B3' })
 
     <h2 class="mt-10 text-xl font-semibold">Limitações</h2>
     <ul class="mt-3 space-y-2 text-[var(--ink-2)] list-disc pl-5">
-      <li>O backteste ainda usa o Status Invest e as empresas que estão no Ibovespa hoje. Quem quebrou ou saiu do índice não entra, e isso infla os resultados.</li>
-      <li>O número de ações de cada empresa é o atual. Fusões e grandes emissões (Eletrobras, Marfrig/BRF) distorcem o passado dessas empresas.</li>
+      <li>Quem é vendido por ter saído da bolsa sai pelo último preço. Numa incorporação o acionista recebe ações da compradora, que o teste não acompanha.</li>
+      <li>Cisões e reduções de capital com entrega de ações aparecem como queda de preço. Proventos entram brutos, sem o IR do JCP.</li>
+      <li>Os números de cada balanço são os da versão mais recente entregue à CVM, mas só valem a partir da primeira entrega. Uma reapresentação pode corrigir o passado com informação que o mercado só teve depois.</li>
       <li>Liquidez corrente histórica não entra no backteste, que usa 6 dos 7 critérios.</li>
-      <li>Yahoo Finance e Status Invest não têm API oficial; os endereços podem mudar e quebrar a busca. CVM e B3 são fontes oficiais.</li>
+      <li>A carteira antiga do Ibovespa é uma aproximação: a B3 também pesa o número de negócios, e aqui conta só o volume. Na triagem ao vivo, o filtro usa a carteira oficial do dia.</li>
+      <li>Alguns papéis que saíram da bolsa antes de 2018 não têm o dono identificado nos dados abertos e ficam de fora (KROT3, PARC3, BRIN3, VAGR3, MLFT4, DMMO3 e CCPR3).</li>
+      <li>As cotações ao vivo e a série do Ibovespa vêm do Yahoo Finance, que não tem API oficial; o endereço pode mudar e quebrar a busca. CVM e B3 são fontes oficiais.</li>
       <li>Erros de preenchimento nos balanços entregues à CVM passam para a triagem. Os mais comuns (lucro dos controladores zerado, número de ações em milhares) são corrigidos.</li>
       <li>Não é recomendação de investimento.</li>
     </ul>

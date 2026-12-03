@@ -38,7 +38,16 @@ const sectorLabel = computed(() => {
   return `${n} de ${sectorItems.value.length} setores`
 })
 
-const scope = computed(() => rows.value.filter(r => !hiddenSectors.value.includes(sectorOf(r))))
+// Ibovespa = está na carteira do dia da B3 (tem peso). Sem a carteira, mostra a bolsa toda.
+const market = ref<'ibov' | 'b3'>('ibov')
+const marketItems = [
+  { label: 'Só Ibovespa', value: 'ibov' },
+  { label: 'Toda a B3', value: 'b3' }
+]
+const hasIbov = computed(() => rows.value.some(r => r.weight != null))
+const inMarket = computed(() => (market.value === 'ibov' && hasIbov.value ? rows.value.filter(r => r.weight != null) : rows.value))
+
+const scope = computed(() => inMarket.value.filter(r => !hiddenSectors.value.includes(sectorOf(r))))
 
 const visible = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -49,50 +58,20 @@ const visible = computed(() => {
   )
 })
 const complete = computed(() => scope.value.every(r => r.complete))
-const approved = computed(() => scope.value.filter(r => r.complete && r.outcome === 'aprovada'))
-const almost = computed(() => scope.value.filter(r => r.complete && r.outcome === 'quase'))
-// A demonstração é o retrato do Ibovespa; a versão ao vivo pega a bolsa inteira
-const universe = computed(() => (snapshot.value?.demo ? 'ações do Ibovespa' : 'ações da B3'))
 const loadingProgress = computed(() => live.status.value?.loading ? live.status.value.progress : null)
 const errorText = computed(() => (error.value?.data as { message?: string } | undefined)?.message ?? error.value?.message ?? '')
 </script>
 
 <template>
   <div>
-    <section class="pt-10 pb-8 max-w-4xl">
-      <template v-if="snapshot && complete">
-        <h1 class="text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.015em]">
-          {{ approved.length === 0 ? 'Nenhuma' : approved.length }} de {{ scope.length }} {{ universe }}
-          {{ approved.length === 1 ? 'passa' : 'passam' }} em todos os critérios de Graham {{ snapshot.demo ? `em ${fmtDate(snapshot.updatedAt)}` : 'agora' }}.
-        </h1>
-        <p class="mt-4 text-lg text-[var(--ink-2)] max-w-3xl">
-          <template v-if="approved.length">
-            <span
-              v-for="(r, i) in approved"
-              :key="r.ticker"
-              class="text-[var(--ink)] font-medium"
-            >{{ r.ticker }}<span class="text-[var(--pass)]"> ({{ fmtPct(r.upside, 0, true) }})</span>{{ i < approved.length - 1 ? ', ' : '' }}</span>.
-          </template>
-          {{ almost.length }} {{ almost.length === 1 ? 'fica de fora' : 'ficam de fora' }} por um critério só.
-          O número entre parênteses é o desconto em relação ao preço justo de Graham.
-        </p>
-      </template>
-      <template v-else-if="snapshot">
-        <h1 class="text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.015em]">
-          Montando a triagem das {{ scope.length }} {{ universe }}.
-        </h1>
-        <p class="mt-4 text-lg text-[var(--ink-2)]">
-          As cotações já chegaram. Falta o histórico de lucros e dividendos de cada empresa, que é baixado uma vez por dia
-          <template v-if="loadingProgress">({{ loadingProgress.done }} de {{ loadingProgress.total }})</template>.
-        </p>
-        <UProgress v-if="loadingProgress" class="mt-4 max-w-md" :model-value="loadingProgress.done" :max="loadingProgress.total" />
-      </template>
-      <template v-else>
-        <h1 class="text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.015em]">
-          Buscando as cotações da B3.
-        </h1>
-      </template>
-    </section>
+    <h1 class="sr-only">Triagem Graham das ações da B3</h1>
+    <div class="pt-6" />
+    <div v-if="!snapshot" class="mb-6 text-[var(--ink-2)]">Buscando as cotações da B3…</div>
+    <div v-else-if="!complete" class="mb-6 max-w-md text-sm text-[var(--ink-2)]">
+      Baixando o histórico de lucros e dividendos de cada empresa, uma vez por dia
+      <template v-if="loadingProgress">({{ loadingProgress.done }} de {{ loadingProgress.total }})</template>.
+      <UProgress v-if="loadingProgress" class="mt-2" :model-value="loadingProgress.done" :max="loadingProgress.total" />
+    </div>
 
     <UAlert
       v-if="error && !snapshot"
@@ -124,6 +103,7 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
 
     <div class="flex flex-wrap items-center gap-3 mb-4">
       <UInput v-model="search" icon="i-lucide-search" placeholder="Buscar ação ou empresa" class="w-56" aria-label="Buscar ação ou empresa" />
+      <USelect v-model="market" :items="marketItems" value-key="value" class="w-36" aria-label="Ibovespa ou toda a B3" />
       <USelect v-model="outcome" :items="outcomeItems" value-key="value" class="w-48" aria-label="Filtrar por resultado" />
       <USelectMenu
         v-model="sectors"
@@ -142,7 +122,7 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
         </template>
       </USelectMenu>
       <USwitch v-model="onlyBelowFair" label="Só abaixo do preço justo" />
-      <span class="ml-auto text-sm text-[var(--ink-3)] num">{{ visible.length }} de {{ rows.length }} ações</span>
+      <span class="ml-auto text-sm text-[var(--ink-3)] num">{{ visible.length }} de {{ inMarket.length }} ações</span>
     </div>
 
     <ScreenerTable v-if="visible.length" :rows="visible" />

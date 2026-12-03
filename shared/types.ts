@@ -86,6 +86,8 @@ export interface BacktestParams {
   rebalanceCount: number
   excludeRetail: boolean
   cashYieldsCdi: boolean
+  /** Só ações do Ibovespa (carteira aproximada de cada época) ou as mais negociadas da B3 */
+  market?: 'ibov' | 'b3'
 }
 
 export interface CurvePoint {
@@ -103,7 +105,7 @@ export interface Trade {
   /** lucro/prejuízo da venda em R$ (antes do IR) */
   pnl: number | null
   pnlPct: number | null
-  reason: 'ranking' | 'meta' | 'saiu do ranking' | 'rebalanceamento'
+  reason: 'ranking' | 'meta' | 'saiu do ranking' | 'rebalanceamento' | 'saiu da bolsa'
 }
 
 export interface OpenPosition {
@@ -146,8 +148,8 @@ export interface BacktestResult {
   period: { start: string, end: string }
   strategies: StrategyResult[]
   benchmarks: BenchmarkResult[]
-  /** Quantas avaliações mensais usaram preço ajustado no lugar do preço sem ajuste */
-  valuationFallbacks: number
+  /** Retratos antigos: avaliações que usaram preço ajustado no lugar do preço sem ajuste */
+  valuationFallbacks?: number
   notes: string[]
   demo: boolean
 }

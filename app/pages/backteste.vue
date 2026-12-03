@@ -21,7 +21,8 @@ const params = reactive<BacktestParams>({
   minScore: 4,
   rebalanceCount: 10,
   excludeRetail: true,
-  cashYieldsCdi: true
+  cashYieldsCdi: true,
+  market: 'ibov'
 })
 
 const result = ref<BacktestResult | null>(null)
@@ -131,6 +132,9 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
         <UFormField label="Meta de venda">
           <UInputNumber v-model="params.target" :min="0.01" :max="5" :step="0.01" :format-options="{ style: 'percent', maximumFractionDigits: 0 }" class="w-full" />
         </UFormField>
+        <UFormField label="Ações" help="Ibovespa de cada época ou as 150 mais negociadas">
+          <USelect v-model="params.market" :items="[{ label: 'Só Ibovespa', value: 'ibov' }, { label: 'Toda a B3', value: 'b3' }]" value-key="value" class="w-full" />
+        </UFormField>
         <UFormField label="Critérios mínimos" help="Dos 6 que dá para checar no passado">
           <USelect v-model="params.minScore" :items="scoreItems" value-key="value" class="w-full" />
         </UFormField>
@@ -228,8 +232,9 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
         <h2 class="text-base font-semibold text-[var(--ink)]">Antes de levar a sério</h2>
         <p v-for="n in result.notes" :key="n">{{ n }}</p>
         <p>
-          O teste usa as empresas que estão no Ibovespa hoje. Quem quebrou ou saiu do índice no caminho não entra, e isso
-          deixa todos os resultados mais bonitos do que seriam. Compare as estratégias entre si, mais do que o valor final.
+          Cada mês usa as empresas daquela época, inclusive as que depois quebraram ou saíram da bolsa. A carteira do
+          Ibovespa de cada época é refeita pela regra do índice, porque a B3 não publica as antigas. Compare as estratégias
+          entre si, mais do que o valor final.
         </p>
         <p>Liquidez corrente histórica não entra no teste: são 6 dos 7 critérios. Passado não garante futuro.</p>
       </section>

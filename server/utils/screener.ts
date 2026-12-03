@@ -11,7 +11,7 @@ import { currentYearBR, marketPhase } from '#shared/market'
 import { assembleCompany, fixShareScale, marketCapOf, mergeUniverse, type CompanyFundamentals, type ListedCompany } from '#shared/cvm'
 import { getListedCompanies, getStatements, type FinancialsByCnpj } from './sources/cvm'
 import { getYahooDividends, getYahooQuotes, type YahooQuote } from './sources/yahoo'
-import { getClassification, getListedIssuers, type B3Classification } from './sources/b3'
+import { getClassification, getIbovespaPortfolio, getListedIssuers, type B3Classification } from './sources/b3'
 import { DAY } from './cache'
 import { hub } from './hub'
 
@@ -23,6 +23,8 @@ interface State {
   /** Quando o universo (empresas e códigos com cotação) foi montado */
   universeAt?: number
   universeWarnings?: string[]
+  /** Carteira do Ibovespa: código e peso em % */
+  ibov?: Map<string, number>
   quotes: Record<string, YahooQuote>
   fundamentals: Map<string, CompanyFundamentals>
   classes: Map<string, B3Classification | null>
@@ -97,7 +99,7 @@ function buildRows(): ScreenerRow[] {
         sector: cls?.sector ?? c.cvmSector,
         subsector: cls?.subsector ?? c.cvmSector,
         segment: cls?.segment ?? '',
-        weight: null,
+        weight: s.ibov?.get(t.ticker) ?? null,
         price: q.price,
         pl,
         pvp,
@@ -153,6 +155,10 @@ async function buildUniverse(): Promise<void> {
   s.companies = candidates
     .map(c => ({ ...c, tickers: c.tickers.filter(t => isLive(quotes[t.ticker])) }))
     .filter(c => c.tickers.length)
+  s.ibov = await getIbovespaPortfolio().catch((e: Error) => {
+    warnings.push(`A B3 não devolveu a carteira do Ibovespa (${e.message}); o filtro do Ibovespa pode ficar desatualizado.`)
+    return s.ibov
+  })
   s.universeAt = Date.now()
   s.universeWarnings = warnings
 }
@@ -162,6 +168,8 @@ export async function refreshQuotes(force = false): Promise<void> {
   hub.setStatus({ loading: true, message: 'Atualizando cotações…', phase: marketPhase(), error: null })
   try {
     if (!s.companies.length || Date.now() - (s.universeAt ?? 0) > DAY) await buildUniverse()
+    // A carteira do Ibovespa muda a cada quatro meses; o cache dela vale 12 horas
+    s.ibov = await getIbovespaPortfolio().catch(() => s.ibov)
     const tickers = s.companies.flatMap(c => c.tickers.map(t => t.ticker))
     s.quotes = await getYahooQuotes(tickers, force ? 0 : undefined)
     if (!Object.keys(s.quotes).length) throw new Error('o Yahoo não devolveu nenhuma cotação')

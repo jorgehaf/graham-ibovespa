@@ -176,6 +176,12 @@ html {
   background: var(--paper);
 }
 
+/* Canto do cabeçalho: fica por cima das linhas e da coluna fixa ao rolar */
+.ledger thead th.sticky-col {
+  z-index: 3;
+  background: var(--paper);
+}
+
 .ledger tbody tr:nth-child(6n + 1 of .row) .sticky-col,
 .ledger tbody tr:nth-child(6n + 2 of .row) .sticky-col,
 .ledger tbody tr:nth-child(6n + 3 of .row) .sticky-col {

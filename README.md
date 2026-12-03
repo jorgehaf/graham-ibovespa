@@ -1,6 +1,6 @@
 # Graham na B3
 
-Triagem de todas as ações da B3 pelos 7 critérios do investidor defensivo de Benjamin Graham,
+Triagem das ações da B3 (todas ou só as do Ibovespa) pelos 7 critérios do investidor defensivo de Benjamin Graham,
 atualizando sozinha durante o pregão, e um backteste de 10 anos que compara a estratégia com
 Ibovespa, CDI e poupança.
 
@@ -26,8 +26,9 @@ Abra http://localhost:3000. Se o `npm install` reclamar de um módulo nativo fal
   o resto por um dia).
 - **Ao vivo:** o servidor busca as cotações a cada 5 minutos durante o pregão e de hora em hora
   fora dele, e empurra as mudanças para a tela (Server-Sent Events). O preço que mudou pisca.
-- **Backteste:** na primeira vez, o botão baixa 10 anos de cerca de 75 empresas. Leva uns 6 minutos
-  e também fica em `.data/`. Depois, cada teste roda na hora.
+- **Backteste:** na primeira vez, o botão baixa 10 anos de cotações oficiais da B3 (COTAHIST),
+  balanços da CVM e proventos de cerca de 250 empresas: perto de 1 GB e alguns minutos. O que foi
+  extraído fica no cache em disco; depois, cada teste roda na hora.
 
 ### Modo demonstração
 
@@ -47,8 +48,7 @@ Gera `.output/public`, um site estático com o modo demonstração. Na Vercel, N
 Pages, use `npm run generate:demo` como comando de build e `.output/public` como pasta de saída;
 depois aponte um CNAME (ex.: `graham.seudominio.com`) para o serviço.
 
-A versão ao vivo é para rodar localmente: ela usa endpoints não oficiais do Yahoo Finance (e do
-Status Invest no backteste), que costumam bloquear IPs de servidores na nuvem, e publicar esses
+A versão ao vivo é para rodar localmente: ela usa endpoints não oficiais do Yahoo Finance, que costumam bloquear IPs de servidores na nuvem, e publicar esses
 dados num site aberto pode ir contra os termos de uso deles.
 
 ## Configuração
@@ -77,21 +77,29 @@ Preço justo de Graham: √(22,5 × LPA × VPA).
 
 ## Backteste
 
-No primeiro pregão de cada mês, o teste refaz a triagem só com o que já era público naquele dia
-(trimestre conta 45 dias depois de fechar; balanço anual, a partir de 31 de março) e compara:
+No primeiro pregão de cada mês, o teste refaz a triagem só com o que já era público naquele dia:
+cada balanço vale a partir do dia seguinte à entrega na CVM, e o valor de mercado usa o preço
+oficial do dia com o número de ações da época (antes de 2020, pelo Formulário de Referência).
+O universo de cada mês tem duas opções: **Só Ibovespa**, a carteira do índice naquela época,
+refeita pela regra da B3 (a B3 não publica as carteiras antigas), ou **Toda a B3**, as 150
+empresas mais negociadas nos 12 meses anteriores (uma classe por empresa). Nos dois casos entram
+as que depois quebraram, foram compradas ou fecharam o capital. Compara:
 
 - **Suas regras:** compra um valor fixo de cada uma das melhores, vende quando bate a meta
   (padrão +10%) e guarda o dinheiro para o mês seguinte.
 - **Graham sem meta:** fica com as 10 melhores em partes iguais e só vende quem sai do ranking.
 - **Segurar:** compra as primeiras do ranking no começo e nunca vende.
 
-Desconta 15% de IR nos meses com vendas acima de R$ 20 mil e 0,05% por operação. O P/L e o P/VP
-de cada mês usam o preço sem ajuste por dividendos (Yahoo); o ganho usa o preço ajustado, então os
-dividendos entram no resultado.
+Desconta 15% de IR nos meses com vendas acima de R$ 20 mil e 0,05% por operação. O ganho é o
+retorno total: preço oficial mais proventos em dinheiro reinvestidos no dia ex, corrigido pelos
+desdobramentos, grupamentos e bonificações informados à B3 (um evento só vale se o preço confirmar;
+um salto sem evento vale como desdobramento se a quantidade de ações na CVM confirmar). Ação que
+para de negociar por um mês é vendida pelo último preço.
 
-Limitações: as empresas são as que estão no Ibovespa hoje (quem quebrou ou saiu do índice não entra,
-o que infla os resultados); o número de ações é o atual; liquidez corrente histórica não entra
-(são 6 dos 7 critérios).
+Limitações: numa incorporação o teste vende pelo último preço em vez de acompanhar as ações da
+compradora; cisões aparecem como queda; proventos entram brutos; os números de cada balanço são os
+da versão mais recente, valendo da primeira entrega; liquidez corrente histórica não entra (são 6
+dos 7 critérios).
 
 ## Estrutura
 
@@ -121,10 +129,10 @@ Triagem:
 
 Backteste:
 
-- B3: carteira teórica do Ibovespa.
-- Status Invest: lucros, patrimônio, proventos e preços ajustados (não oficial; hoje bloqueia
-  pedidos feitos fora do navegador, então o backteste ao vivo não consegue baixar o histórico).
-- Yahoo Finance: preços sem ajuste por proventos (não oficial).
+- B3 (oficial): série histórica de cotações (COTAHIST), desdobramentos, grupamentos,
+  bonificações e proventos em dinheiro de cada empresa, inclusive as que saíram da bolsa.
+- CVM (dados abertos, oficial): demonstrações anuais e trimestrais com a data de entrega.
+- Yahoo Finance: série do Ibovespa (não oficial).
 - Banco Central (SGS): CDI (série 12) e poupança (série 25).
 
 Estudo pessoal. Não é recomendação de investimento.
