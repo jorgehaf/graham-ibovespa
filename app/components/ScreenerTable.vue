@@ -101,7 +101,7 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
       <thead>
         <tr>
           <th class="left sticky-col !z-3" :aria-sort="ariaSort('ticker')">
-            <button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Ação{{ arrow('ticker') }}</button>
+            <span class="inline-block w-7 text-right mr-2" title="Posição na ordem atual da tabela">#</span><button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Ação{{ arrow('ticker') }}</button>
           </th>
           <th class="left" :aria-sort="ariaSort('default')">
             <button class="hover:text-[var(--ink)]" title="Menos critérios reprovados primeiro" @click="setSort('default')">Resultado{{ arrow('default') }}</button>
@@ -120,7 +120,7 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
         </tr>
       </thead>
       <tbody>
-        <template v-for="r in sorted" :key="r.ticker">
+        <template v-for="(r, pos) in sorted" :key="r.ticker">
           <tr
             class="row"
             tabindex="0"
@@ -130,8 +130,13 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
             @keydown.space.prevent="toggle(r.ticker)"
           >
             <td class="left sticky-col">
-              <div class="font-semibold text-[var(--ink)]">{{ r.ticker }}</div>
-              <div class="text-xs text-[var(--ink-3)] max-w-[11rem] truncate">{{ r.name }}</div>
+              <div class="flex items-baseline">
+                <span class="w-7 mr-2 shrink-0 text-right text-xs text-[var(--ink-3)] num">{{ pos + 1 }}</span>
+                <div>
+                  <div class="font-semibold text-[var(--ink)]">{{ r.ticker }}</div>
+                  <div class="text-xs text-[var(--ink-3)] max-w-[11rem] truncate">{{ r.name }}</div>
+                </div>
+              </div>
             </td>
             <td class="left">
               <OutcomeBadge v-if="r.complete" :outcome="r.outcome" :failures="r.failures" />
