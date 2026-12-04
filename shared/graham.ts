@@ -187,7 +187,7 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
 
   const fp = fairPrice(input.lpa, input.vpa)
   const failures = criteria.filter(c => c.verdict === 'fail').length
-  // Acima do preço justo, Graham venderia, mesmo que o resto passe
+  // Acima do preço justo: superestimada, mesmo que o resto passe
   const expensive = fp != null && input.price != null && input.price > fp
   const outcome: Outcome = expensive ? 'cara' : failures === 0 ? 'aprovada' : failures === 1 ? 'quase' : 'reprovada'
 
