@@ -29,7 +29,7 @@ describe('evaluateGraham', () => {
     expect(r.complete).toBe(true)
   })
 
-  it('hora de vender quando o preço passa do preço justo', () => {
+  it('superestimada quando o preço passa do preço justo', () => {
     const r = evaluateGraham({ ...bb, price: 50, pl: 20.2, pvp: 1.54 })
     expect(r.outcome).toBe('cara')
     expect(r.upside!).toBeLessThan(0)

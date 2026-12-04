@@ -17,7 +17,7 @@ const outcomeItems = [
   { label: 'Passam em tudo', value: 'aprovada' },
   { label: 'Falham em 1', value: 'quase' },
   { label: 'Falham em 2 ou mais', value: 'reprovada' },
-  { label: 'Hora de vender', value: 'cara' }
+  { label: 'Superestimadas', value: 'cara' }
 ]
 const NO_SECTOR = 'Sem setor'
 // Subsetor da B3 (ex.: Comércio, Energia Elétrica): separa o varejo, que o setor junta com outros

@@ -10,7 +10,7 @@ export interface Criterion {
   detail: string
 }
 
-/** 'cara' = preço acima do preço justo de Graham (P/L × P/VP acima de 22,5): hora de vender */
+/** 'cara' = superestimada: preço acima do preço justo de Graham (P/L × P/VP acima de 22,5) */
 export type Outcome = 'aprovada' | 'quase' | 'reprovada' | 'cara'
 
 /** Uma linha da triagem: uma ação do Ibovespa avaliada pelos 7 critérios. */
