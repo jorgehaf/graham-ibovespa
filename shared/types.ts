@@ -93,6 +93,11 @@ export interface BacktestParams {
   cashYieldsCdi: boolean
   /** Só ações do Ibovespa (carteira aproximada de cada época) ou as mais negociadas da B3 */
   market?: 'ibov' | 'b3'
+  /**
+   * 'meta': vende só quando bate a meta. 'graham': regra de Graham (1976), vende quando bate a meta
+   * (50% a 100%) ou quando completa 2 anos na carteira, no lucro ou no prejuízo.
+   */
+  sellRule?: 'meta' | 'graham'
 }
 
 export interface CurvePoint {
@@ -110,7 +115,7 @@ export interface Trade {
   /** lucro/prejuízo da venda em R$ (antes do IR) */
   pnl: number | null
   pnlPct: number | null
-  reason: 'ranking' | 'meta' | 'saiu do ranking' | 'rebalanceamento' | 'saiu da bolsa'
+  reason: 'ranking' | 'meta' | 'prazo' | 'saiu do ranking' | 'rebalanceamento' | 'saiu da bolsa'
 }
 
 export interface OpenPosition {

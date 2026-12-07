@@ -19,19 +19,19 @@ const n = calendar.length
 /** Prazos da CVM: trimestre 45 dias depois, ano até 31/3 */
 const quarterAvail = (y: number, q: number) => (q === 4 ? (y + 1) * 10000 + 331 : y * 10000 + [515, 815, 1115][q - 1]!)
 
-function ticker(name: string, pricePath: (i: number) => number): BtTicker {
-  const adj = calendar.map((_, i) => pricePath(i))
+function ticker(name: string, pricePath: (i: number) => number, cal = calendar): BtTicker {
+  const adj = cal.map((_, i) => pricePath(i))
   const marketCap: Record<number, number> = {}
   // 1 bi de ações: preço 10 → valor de mercado 10 bi, lucro 4 bi/ano → P/L 2,5
-  calendar.forEach((d, i) => { const ym = Math.floor(d / 100); if (marketCap[ym] == null) marketCap[ym] = adj[i]! * 1e9 })
+  cal.forEach((d, i) => { const ym = Math.floor(d / 100); if (marketCap[ym] == null) marketCap[ym] = adj[i]! * 1e9 })
   const ttm = []
-  for (let y = 2010; y <= 2023; y++) for (let q = 1; q <= 4; q++) ttm.push({ avail: quarterAvail(y, q), value: 4e9 })
+  for (let y = 2010; y <= 2024; y++) for (let q = 1; q <= 4; q++) ttm.push({ avail: quarterAvail(y, q), value: 4e9 })
   const annual = Array.from({ length: 16 }, (_, k) => ({ fy: 2008 + k, avail: (2009 + k) * 10000 + 331, netIncome: 2e9 + k * 2e8, revenue: 20e9 }))
   return {
     ticker: name,
     retail: false,
     adj,
-    lastIdx: calendar.length - 1,
+    lastIdx: cal.length - 1,
     marketCap,
     ttm,
     equity: annual.map(a => ({ avail: a.avail, value: 20e9 })), // P/VP 0,5
@@ -150,5 +150,33 @@ describe('runBacktest', () => {
   it('a curva começa no capital e termina no valor final', () => {
     expect(target.curve[0]!.date).toBe('2022-01-03')
     expect(target.curve.at(-1)!.value).toBeCloseTo(target.finalValue, 6)
+  })
+})
+
+describe('regra de venda do Graham (meta ou 2 anos)', () => {
+  const cal = weekdays('2022-01-03', '2024-06-28')
+  const months = [...new Set(cal.map(d => Math.floor(d / 100)))]
+  const mkt: BtMarket = {
+    calendar: cal,
+    ibov: cal.map(() => 100_000),
+    cdi: Object.fromEntries(months.map(ym => [ym, 1])),
+    poupanca: Object.fromEntries(months.map(ym => [ym, 0.5]))
+  }
+  // Cai devagar: nunca bate a meta
+  const falling = ticker('CAI3', i => 10 * Math.pow(0.9998, i), cal)
+  const p: BacktestParams = { ...base, end: '2024-06', target: 0.5, sellRule: 'graham' }
+
+  it('vende com 2 anos na carteira, mesmo no prejuízo', () => {
+    const t = runBacktest([falling], mkt, p).strategies.find(s => s.key === 'target')!
+    const sale = t.trades.find(x => x.side === 'venda')!
+    expect(sale.reason).toBe('prazo')
+    expect(sale.date).toBe('2024-01-03')
+    expect(sale.pnlPct!).toBeLessThan(0)
+    expect(t.label).toContain('2 anos')
+  })
+
+  it('só com a meta, segura até o fim', () => {
+    const t = runBacktest([falling], mkt, { ...p, sellRule: 'meta' }).strategies.find(s => s.key === 'target')!
+    expect(t.trades.some(x => x.side === 'venda')).toBe(false)
   })
 })

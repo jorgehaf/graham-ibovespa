@@ -22,7 +22,17 @@ const params = reactive<BacktestParams>({
   rebalanceCount: 10,
   excludeRetail: true,
   cashYieldsCdi: true,
-  market: 'ibov'
+  market: 'ibov',
+  sellRule: 'meta'
+})
+
+// Regra do Graham: meta entre 50% e 100%, com saída em 2 anos
+const sellRuleItems = [
+  { label: 'Meta de venda', value: 'meta' },
+  { label: 'Graham: meta ou 2 anos', value: 'graham' }
+]
+watch(() => params.sellRule, (r) => {
+  if (r === 'graham') params.target = Math.min(1, Math.max(0.5, params.target))
 })
 
 const result = ref<BacktestResult | null>(null)
@@ -129,8 +139,18 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
         <UFormField label="Valor por ação">
           <UInputNumber v-model="params.positionSize" :min="100" :step="500" :format-options="{ style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }" class="w-full" />
         </UFormField>
-        <UFormField label="Meta de venda">
-          <UInputNumber v-model="params.target" :min="0.01" :max="5" :step="0.01" :format-options="{ style: 'percent', maximumFractionDigits: 0 }" class="w-full" />
+        <UFormField label="Regra de venda" :help="params.sellRule === 'graham' ? 'Vende na meta ou com 2 anos, no lucro ou no prejuízo' : 'Vende só quando bate a meta'">
+          <USelect v-model="params.sellRule" :items="sellRuleItems" value-key="value" class="w-full" />
+        </UFormField>
+        <UFormField label="Meta de venda" :help="params.sellRule === 'graham' ? 'De 50% a 100%' : undefined">
+          <UInputNumber
+            v-model="params.target"
+            :min="params.sellRule === 'graham' ? 0.5 : 0.01"
+            :max="params.sellRule === 'graham' ? 1 : 5"
+            :step="params.sellRule === 'graham' ? 0.05 : 0.01"
+            :format-options="{ style: 'percent', maximumFractionDigits: 0 }"
+            class="w-full"
+          />
         </UFormField>
         <UFormField label="Ações" help="Ibovespa de cada época ou as 150 mais negociadas">
           <USelect v-model="params.market" :items="[{ label: 'Só Ibovespa', value: 'ibov' }, { label: 'Toda a B3', value: 'b3' }]" value-key="value" class="w-full" />
@@ -190,7 +210,7 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
         <div>
           <h2 class="text-xl font-semibold mb-3">Como foi a sua regra</h2>
           <ul class="space-y-2 text-[var(--ink-2)]">
-            <li><strong class="text-[var(--ink)] num">{{ target.buys }}</strong> compras e <strong class="text-[var(--ink)] num">{{ target.sells }}</strong> vendas na meta.</li>
+            <li><strong class="text-[var(--ink)] num">{{ target.buys }}</strong> compras e <strong class="text-[var(--ink)] num">{{ target.sells }}</strong> vendas.</li>
             <li v-if="target.avgHoldDays">Em média, <strong class="text-[var(--ink)] num">{{ fmtNum(target.avgHoldDays / 21, 1) }} meses</strong> até bater a meta.</li>
             <li><strong class="text-[var(--ink)] num">{{ fmtPct(target.avgCashPct) }}</strong> do dinheiro ficou em caixa, em média, esperando a próxima compra.</li>
             <li v-if="hold">Comprar as primeiras e nunca vender daria {{ fmtMoneyShort(hold.finalValue) }}.</li>
