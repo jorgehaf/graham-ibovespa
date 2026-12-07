@@ -73,7 +73,7 @@ export interface LiveStatus {
 
 /* ---------------------------------- Backteste ---------------------------------- */
 
-export type StrategyKey = 'target' | 'rebalance' | 'hold'
+export type StrategyKey = 'target'
 
 export interface BacktestParams {
   /** Mês de início, AAAA-MM */
@@ -87,8 +87,6 @@ export interface BacktestParams {
   target: number
   /** Mínimo de critérios (de 6 testáveis no passado) para comprar */
   minScore: number
-  /** Quantas ações a carteira "sem meta" mantém */
-  rebalanceCount: number
   excludeRetail: boolean
   cashYieldsCdi: boolean
   /** Só ações do Ibovespa (carteira aproximada de cada época) ou as mais negociadas da B3 */
@@ -115,7 +113,7 @@ export interface Trade {
   /** lucro/prejuízo da venda em R$ (antes do IR) */
   pnl: number | null
   pnlPct: number | null
-  reason: 'ranking' | 'meta' | 'prazo' | 'saiu do ranking' | 'rebalanceamento' | 'saiu da bolsa'
+  reason: 'ranking' | 'meta' | 'prazo' | 'saiu da bolsa'
 }
 
 export interface OpenPosition {

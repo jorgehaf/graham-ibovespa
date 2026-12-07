@@ -5,7 +5,7 @@ import type { BenchmarkResult, StrategyResult } from '#shared/types'
 const props = defineProps<{ strategies: StrategyResult[], benchmarks: BenchmarkResult[] }>()
 
 const columns = computed(() => [
-  ...props.strategies.filter(s => s.curve.length).map(s => ({ key: s.key, label: s.key === 'target' ? 'Suas regras' : s.key === 'rebalance' ? 'Sem meta' : 'Segurar', curve: s.curve })),
+  ...props.strategies.filter(s => s.curve.length).map(s => ({ key: s.key, label: 'Suas regras', curve: s.curve })),
   ...props.benchmarks.map(b => ({ key: b.key, label: b.label, curve: b.curve }))
 ])
 

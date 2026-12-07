@@ -52,7 +52,7 @@ const market: BtMarket = {
 
 const base: BacktestParams = {
   start: '2022-01', end: '2023-12', capital: 100_000, positionSize: 10_000, target: 0.1,
-  minScore: 4, rebalanceCount: 10, excludeRetail: true, cashYieldsCdi: true
+  minScore: 4, excludeRetail: true, cashYieldsCdi: true
 }
 
 describe('screenAt', () => {
@@ -92,7 +92,6 @@ describe('screenAt', () => {
 describe('runBacktest', () => {
   const r = runBacktest([rising, flat], market, base)
   const target = r.strategies.find(s => s.key === 'target')!
-  const hold = r.strategies.find(s => s.key === 'hold')!
 
   it('vende a ação que sobe ao bater +10% e recompra no mês seguinte', () => {
     const sells = target.trades.filter(t => t.side === 'venda' && t.ticker === 'SOBE3')
@@ -108,13 +107,9 @@ describe('runBacktest', () => {
     expect(target.finalValue).toBeGreaterThan(t2.finalValue + 15_000)
   })
 
-  it('segurar mantém as duas ações até o fim, sem vendas', () => {
-    expect(hold.sells).toBe(0)
-    expect(hold.open).toHaveLength(2)
-    const expected = 10_000 * (1 - 0.0005) * (rising.adj[n - 1]! / rising.adj[0]!) + 10_000 * (1 - 0.0005)
-    const cash = 80_000 * Math.pow(1.01, 24)
-    expect(hold.finalValue).toBeGreaterThan(expected + cash * 0.97)
-    expect(hold.finalValue).toBeLessThan(expected + cash * 1.03)
+  it('só roda a carteira da regra de venda, sem troca mensal', () => {
+    expect(r.strategies.map(s => s.key)).toEqual(['target'])
+    expect(target.trades.every(t => t.side === 'compra' || t.reason === 'meta' || t.reason === 'saiu da bolsa')).toBe(true)
   })
 
   it('cobra 15% de IR quando as vendas do mês passam de R$ 20 mil', () => {

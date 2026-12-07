@@ -202,9 +202,7 @@ function isFirstOfMonth(calendar: number[], i: number, start: number): boolean {
 const LABELS: Record<StrategyKey, (p: BacktestParams) => string> = {
   target: p => p.sellRule === 'graham'
     ? `Regra do Graham: vende com +${Math.round(p.target * 100)}% ou em 2 anos`
-    : `Suas regras: vende com +${Math.round(p.target * 100)}%`,
-  rebalance: p => `Graham sem meta: as ${p.rebalanceCount} melhores, trocando todo mês`,
-  hold: () => 'Compra as primeiras e nunca vende'
+    : `Suas regras: vende com +${Math.round(p.target * 100)}%`
 }
 
 export function runStrategy(
@@ -306,42 +304,20 @@ export function runStrategy(
     }
 
     // Regra da meta: vende quando o preço (com dividendos) sobe a meta desde a compra
-    if (key === 'target') {
-      for (const [tk, p] of [...pos]) {
-        const px = price(tk, i)
-        if (px != null && i > p.entryIdx && px >= p.entry * (1 + params.target)) sell(tk, 1, i, 'meta')
-        // Regra de Graham: 2 anos na carteira e sai, mesmo no prejuízo
-        else if (params.sellRule === 'graham' && calendar[i]! >= p.entryDate + 20000) sell(tk, 1, i, 'prazo')
-      }
+    for (const [tk, p] of [...pos]) {
+      const px = price(tk, i)
+      if (px != null && i > p.entryIdx && px >= p.entry * (1 + params.target)) sell(tk, 1, i, 'meta')
+      // Regra de Graham: 2 anos na carteira e sai, mesmo no prejuízo
+      else if (params.sellRule === 'graham' && calendar[i]! >= p.entryDate + 20000) sell(tk, 1, i, 'prazo')
     }
 
+    // Todo mês compra as melhores que ainda não estão na carteira; só vende pela regra acima
     const monthStart = isFirstOfMonth(calendar, i, range.start)
-    if (monthStart && !(key === 'hold' && i > range.start)) {
-      const top = screen(i)
-      if (key === 'rebalance') {
-        const names = top.slice(0, params.rebalanceCount).map(c => c.ticker)
-        for (const tk of [...pos.keys()]) if (!names.includes(tk)) sell(tk, 1, i, 'saiu do ranking')
-        let total = cash
-        for (const [tk, p] of pos) total += p.shares * (price(tk, i) ?? 0)
-        const weight = names.length ? total / names.length : 0
-        for (const tk of names) {
-          const p = pos.get(tk)
-          if (!p) continue
-          const v = p.shares * (price(tk, i) ?? 0)
-          if (v > weight * 1.0001) sell(tk, (v - weight) / v, i, 'rebalanceamento')
-        }
-        for (const tk of names) {
-          const p = pos.get(tk)
-          const v = p ? p.shares * (price(tk, i) ?? 0) : 0
-          const need = Math.min(weight - v, cash)
-          if (need > 1) buy(tk, need, i, p ? 'rebalanceamento' : 'ranking')
-        }
-      } else {
-        for (const c of top) {
-          if (pos.has(c.ticker)) continue
-          if (cash < params.positionSize) break
-          buy(c.ticker, params.positionSize, i, 'ranking')
-        }
+    if (monthStart) {
+      for (const c of screen(i)) {
+        if (pos.has(c.ticker)) continue
+        if (cash < params.positionSize) break
+        buy(c.ticker, params.positionSize, i, 'ranking')
       }
     }
 
@@ -440,7 +416,7 @@ export function runBacktest(tickers: BtTicker[], market: BtMarket, params: Backt
     return c
   }
   const range = { start, end }
-  const strategies = (['target', 'rebalance', 'hold'] as const).map(k => runStrategy(k, tickers, market, params, range, screen))
+  const strategies = (['target'] as const).map(k => runStrategy(k, tickers, market, params, range, screen))
   const benchmarks = runBenchmarks(market, params.capital, range)
 
   const notes: string[] = []

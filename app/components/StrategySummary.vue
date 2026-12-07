@@ -4,7 +4,7 @@ import type { BenchmarkResult, StrategyResult } from '#shared/types'
 const props = defineProps<{ strategies: StrategyResult[], benchmarks: BenchmarkResult[], capital: number, years: number }>()
 
 const colorOf: Record<string, string | null> = {
-  target: '--series-1', rebalance: '--series-2', hold: null, ibov: '--series-3', cdi: '--series-4', poupanca: '--series-5'
+  target: '--series-1', ibov: '--series-3', cdi: '--series-4', poupanca: '--series-5'
 }
 
 const rows = computed(() => [

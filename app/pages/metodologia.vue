@@ -68,12 +68,12 @@ useHead({ title: 'Como funciona: Graham na B3' })
       empresas mais negociadas nos 12 meses anteriores; em "Só Ibovespa", as que estariam na carteira do índice naquela
       época, refeita pela regra da B3 (troca em janeiro, maio e setembro, negócio em 95% dos pregões, preço de R$ 1 ou
       mais, das mais negociadas até somar 85% do volume). Nos dois casos entram as que depois quebraram, foram compradas
-      ou fecharam o capital; quem para de negociar é vendido pelo último preço. O ganho soma os proventos em dinheiro e os desdobramentos informados à B3. Compara três jeitos de investir:
+      ou fecharam o capital; quem para de negociar é vendido pelo último preço. O ganho soma os proventos em dinheiro e os desdobramentos informados à B3. Todo mês compra um valor fixo de cada uma das melhores que ainda não estão na carteira. Só vende pela regra escolhida, nunca porque a ação saiu do ranking:
     </p>
     <ul class="mt-3 space-y-2 text-[var(--ink-2)] list-disc pl-5">
-      <li><strong class="text-[var(--ink)]">Suas regras:</strong> compra um valor fixo de cada uma das melhores, vende quando bate a meta e guarda o dinheiro para o mês seguinte.</li>
-      <li><strong class="text-[var(--ink)]">Graham sem meta:</strong> fica com as melhores do ranking em partes iguais e só vende quando a ação sai do ranking.</li>
-      <li><strong class="text-[var(--ink)]">Segurar:</strong> compra as primeiras do ranking no começo e nunca vende.</li>
+      <li><strong class="text-[var(--ink)]">Meta de venda:</strong> vende quando a ação sobe a meta desde a compra.</li>
+      <li><strong class="text-[var(--ink)]">Regra do Graham:</strong> vende quando sobe a meta (de 50% a 100%) ou quando completa 2 anos na carteira, no lucro ou no prejuízo.</li>
+      <li>O dinheiro da venda fica em caixa até a compra do mês seguinte. O resultado é comparado com Ibovespa, CDI e poupança.</li>
     </ul>
 
     <h2 class="mt-10 text-xl font-semibold">Limitações</h2>
