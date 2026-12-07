@@ -19,7 +19,6 @@ const params = reactive<BacktestParams>({
   positionSize: 10_000,
   target: 0.10,
   minScore: 4,
-  rebalanceCount: 10,
   excludeRetail: true,
   cashYieldsCdi: true,
   market: 'ibov',
@@ -79,8 +78,6 @@ async function run() {
 const scoreItems = [0, 1, 2, 3, 4, 5, 6].map(n => ({ label: n === 0 ? 'Qualquer um' : `${n} de 6`, value: n }))
 
 const target = computed(() => result.value?.strategies.find(s => s.key === 'target') ?? null)
-const rebalance = computed(() => result.value?.strategies.find(s => s.key === 'rebalance') ?? null)
-const hold = computed(() => result.value?.strategies.find(s => s.key === 'hold') ?? null)
 const bench = (k: string) => result.value?.benchmarks.find(b => b.key === k) ?? null
 const startLabel = computed(() => result.value ? monthLabelLong(result.value.period.start.slice(0, 7)) : '')
 const endLabel = computed(() => result.value ? monthLabelLong(result.value.period.end.slice(0, 7)) : '')
@@ -104,9 +101,6 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
         <template v-if="result">
           No mesmo período, o Ibovespa virou {{ fmtMoneyShort(bench('ibov')?.finalValue) }}, o CDI {{ fmtMoneyShort(bench('cdi')?.finalValue) }}
           e a poupança {{ fmtMoneyShort(bench('poupanca')?.finalValue) }}.
-          <template v-if="rebalance && rebalance.finalValue > (target?.finalValue ?? 0)">
-            Sem a meta de venda, trocando a carteira todo mês, seria {{ fmtMoneyShort(rebalance.finalValue) }}.
-          </template>
         </template>
         <template v-else>
           Todo mês o teste refaz a triagem só com os balanços que já tinham saído, compra as melhores, vende quando batem a meta
@@ -158,9 +152,6 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
         <UFormField label="Critérios mínimos" help="Dos 6 que dá para checar no passado">
           <USelect v-model="params.minScore" :items="scoreItems" value-key="value" class="w-full" />
         </UFormField>
-        <UFormField label="Ações sem meta" help="Na carteira que troca todo mês">
-          <UInputNumber v-model="params.rebalanceCount" :min="1" :max="40" class="w-full" />
-        </UFormField>
         <div class="flex flex-col gap-3 pt-1 sm:pt-6">
           <USwitch v-model="params.excludeRetail" label="Sem varejo e aéreas" />
           <USwitch v-model="params.cashYieldsCdi" label="Caixa rende CDI" />
@@ -194,11 +185,11 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
       </section>
 
       <section class="mb-10">
-        <h2 class="text-xl font-semibold mb-3">Resultado de cada jeito de investir</h2>
+        <h2 class="text-xl font-semibold mb-3">Resultado contra Ibovespa, CDI e poupança</h2>
         <StrategySummary :strategies="result.strategies" :benchmarks="result.benchmarks" :capital="result.params.capital" :years="years" />
         <p class="mt-3 text-sm text-[var(--ink-3)] max-w-3xl">
           As estratégias já descontam IR (15% nos meses com vendas acima de R$ 20 mil) e 0,05% de custo por operação.
-          Ibovespa e CDI aparecem sem imposto. "Segurar" compra as primeiras da lista no começo e nunca vende.
+          Ibovespa e CDI aparecem sem imposto.
         </p>
         <details class="mt-4">
           <summary class="cursor-pointer text-sm font-medium">Ver os valores ano a ano</summary>
@@ -213,7 +204,6 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
             <li><strong class="text-[var(--ink)] num">{{ target.buys }}</strong> compras e <strong class="text-[var(--ink)] num">{{ target.sells }}</strong> vendas.</li>
             <li v-if="target.avgHoldDays">Em média, <strong class="text-[var(--ink)] num">{{ fmtNum(target.avgHoldDays / 21, 1) }} meses</strong> até bater a meta.</li>
             <li><strong class="text-[var(--ink)] num">{{ fmtPct(target.avgCashPct) }}</strong> do dinheiro ficou em caixa, em média, esperando a próxima compra.</li>
-            <li v-if="hold">Comprar as primeiras e nunca vender daria {{ fmtMoneyShort(hold.finalValue) }}.</li>
           </ul>
           <h3 v-if="target.mostBought.length" class="font-semibold mt-6 mb-2">Mais compradas</h3>
           <p v-if="target.mostBought.length" class="text-[var(--ink-2)]">
@@ -253,8 +243,8 @@ const progressPct = computed(() => history.value && history.value.total ? Math.r
         <p v-for="n in result.notes" :key="n">{{ n }}</p>
         <p>
           Cada mês usa as empresas daquela época, inclusive as que depois quebraram ou saíram da bolsa. A carteira do
-          Ibovespa de cada época é refeita pela regra do índice, porque a B3 não publica as antigas. Compare as estratégias
-          entre si, mais do que o valor final.
+          Ibovespa de cada época é refeita pela regra do índice, porque a B3 não publica as antigas. Compare com o Ibovespa e o
+          CDI, mais do que o valor final.
         </p>
         <p>Liquidez corrente histórica não entra no teste: são 6 dos 7 critérios. Passado não garante futuro.</p>
       </section>

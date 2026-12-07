@@ -26,7 +26,6 @@ function validate(body: Partial<BacktestParams>): BacktestParams {
     positionSize: n(body.positionSize, 100, 1e9, 'Valor por ação'),
     target: n(body.target, 0.01, 5, 'Meta de venda'),
     minScore: n(body.minScore, 0, 6, 'Critérios mínimos'),
-    rebalanceCount: n(body.rebalanceCount, 1, 40, 'Ações na carteira sem meta'),
     excludeRetail: Boolean(body.excludeRetail),
     cashYieldsCdi: Boolean(body.cashYieldsCdi),
     market: body.market === 'b3' ? 'b3' : 'ibov',

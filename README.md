@@ -83,12 +83,17 @@ oficial do dia com o número de ações da época (antes de 2020, pelo Formulár
 O universo de cada mês tem duas opções: **Só Ibovespa**, a carteira do índice naquela época,
 refeita pela regra da B3 (a B3 não publica as carteiras antigas), ou **Toda a B3**, as 150
 empresas mais negociadas nos 12 meses anteriores (uma classe por empresa). Nos dois casos entram
-as que depois quebraram, foram compradas ou fecharam o capital. Compara:
+as que depois quebraram, foram compradas ou fecharam o capital.
 
-- **Suas regras:** compra um valor fixo de cada uma das melhores, vende quando bate a meta
-  (padrão +10%) e guarda o dinheiro para o mês seguinte.
-- **Graham sem meta:** fica com as 10 melhores em partes iguais e só vende quem sai do ranking.
-- **Segurar:** compra as primeiras do ranking no começo e nunca vende.
+Todo mês compra um valor fixo de cada uma das melhores que ainda não estão na carteira. Só vende
+pela regra escolhida, nunca porque a ação saiu do ranking:
+
+- **Meta de venda:** vende quando a ação sobe a meta desde a compra (padrão +10%).
+- **Regra do Graham:** vende quando sobe a meta (de 50% a 100%) ou com 2 anos na carteira, no
+  lucro ou no prejuízo.
+
+O dinheiro da venda fica em caixa até a compra do mês seguinte. O resultado é comparado com
+Ibovespa, CDI e poupança.
 
 Desconta 15% de IR nos meses com vendas acima de R$ 20 mil e 0,05% por operação. O ganho é o
 retorno total: preço oficial mais proventos em dinheiro reinvestidos no dia ex, corrigido pelos

@@ -18,7 +18,6 @@ const series = computed<ChartSeries[]>(() => {
   const b = (k: string) => props.benchmarks.find(x => x.key === k)
   const list: (ChartSeries | null)[] = [
     s('target') ? { key: 'target', name: 'Suas regras (vende com a meta)', values: s('target')!.curve.map(p => p.value), colorVar: '--series-1' } : null,
-    s('rebalance')?.curve.length ? { key: 'rebalance', name: 'Graham sem meta (troca mensal)', values: s('rebalance')!.curve.map(p => p.value), colorVar: '--series-2' } : null,
     b('ibov') ? { key: 'ibov', name: 'Ibovespa', values: b('ibov')!.curve.map(p => p.value), colorVar: '--series-3' } : null,
     b('cdi') ? { key: 'cdi', name: 'CDI', values: b('cdi')!.curve.map(p => p.value), colorVar: '--series-4' } : null,
     b('poupanca') ? { key: 'poupanca', name: 'Poupança', values: b('poupanca')!.curve.map(p => p.value), colorVar: '--series-5' } : null
