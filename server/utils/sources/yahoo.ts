@@ -5,7 +5,7 @@
  * - fechamentos SEM ajuste por proventos (só desdobramentos), para o P/L e o P/VP do backteste
  */
 import { fetchJson, type SourceError } from '../http'
-import { cached, DAY, HOUR, MINUTE } from '../cache'
+import { cached, DAY, HOUR, MINUTE, peekCached } from '../cache'
 
 const Q1 = 'https://query1.finance.yahoo.com'
 const GAP = 300
@@ -65,6 +65,11 @@ interface DividendChart {
 }
 
 /** Proventos por ação somados por ano da data ex (o Yahoo inclui JCP). */
+/** Proventos guardados da última busca, mesmo vencidos, para a tela abrir na hora. */
+export function peekYahooDividends(ticker: string): Promise<Record<number, number> | null> {
+  return peekCached(`yahoo:div2:${ticker}`)
+}
+
 export async function getYahooDividends(ticker: string): Promise<Record<number, number>> {
   // Com range=max ou intervalo mensal o Yahoo corta proventos recentes; período explícito e
   // intervalo semanal devolvem a série inteira (começa em 2008 para a maioria das ações).

@@ -34,6 +34,12 @@ export async function cached<T>(key: string, ttlMs: number, loader: () => Promis
   return job
 }
 
+/** Último valor guardado, mesmo vencido (ou null), sem ir à fonte. */
+export async function peekCached<T>(key: string): Promise<T | null> {
+  const hit = await useStorage('cache').getItem<Entry<T>>(key)
+  return hit?.data ?? null
+}
+
 /** Quando a chave foi gravada pela última vez (ou null). */
 export async function cachedAt(key: string): Promise<number | null> {
   const hit = await useStorage('cache').getItem<Entry<unknown>>(key)

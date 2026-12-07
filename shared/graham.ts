@@ -36,6 +36,29 @@ export function isRetailOrAirline(subsector: string, segment: string): boolean {
   return sub.includes('comércio') || sub.includes('tecidos, vestuário e calçados') || seg.includes('transporte aéreo')
 }
 
+const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+/**
+ * Setores que pedem atenção: lucro que sobe e desce com o ciclo, o preço de commodity ou o
+ * crédito ao consumidor. A ação continua na lista; só ganha o aviso.
+ */
+export function attentionOf(sector: string, subsector: string, segment: string): string | null {
+  const se = norm(sector)
+  const sub = norm(subsector)
+  const seg = norm(segment)
+  if (seg.includes('transporte aereo')) return 'Aviação civil'
+  if (sub === 'comercio' && se.includes('consumo ciclico')) return 'Varejo'
+  if (sub.includes('comercio e distribuicao') && (se.includes('consumo nao ciclico') || se.includes('saude'))) return 'Varejo'
+  if (sub.includes('construcao civil') || seg.includes('construcao pesada')) return 'Construção civil'
+  if (sub.includes('viagens e lazer') || sub.includes('hoteis e restaurantes')) return 'Turismo e lazer'
+  if (seg.includes('carnes e derivados')) return 'Frigorífico'
+  if (
+    sub.includes('mineracao') || sub.includes('siderurgia') || sub.includes('madeira e papel') || sub.includes('agropecuaria')
+    || seg.includes('exploracao, refino') || seg.includes('petroquimicos') || seg.includes('acucar e alcool') || seg.includes('fertilizantes')
+  ) return 'Commodity'
+  return null
+}
+
 export interface GrahamInput {
   ticker: string
   name: string
@@ -185,6 +208,12 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
     criteria.push({ id: 7, verdict, detail })
   }
 
+  // Lucros de 10 anos (3, 5, 6) vêm dos balanços; proventos (4), da série de cada ação
+  for (const c of criteria) {
+    if ((c.id === 3 || c.id === 5 || c.id === 6) && ni == null) c.pending = true
+    if (c.id === 4 && input.dividendsByYear == null) c.pending = true
+  }
+
   const fp = fairPrice(input.lpa, input.vpa)
   const failures = criteria.filter(c => c.verdict === 'fail').length
   // Acima do preço justo: superestimada, mesmo que o resto passe
@@ -213,7 +242,8 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
     criteria,
     failures,
     outcome,
-    complete
+    complete,
+    attention: attentionOf(input.sector, input.subsector, input.segment)
   }
 }
 
