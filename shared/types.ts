@@ -8,6 +8,8 @@ export interface Criterion {
   verdict: Verdict
   /** Texto curto com o número que decidiu o critério, ex.: "Liquidez corrente 1,67". */
   detail: string
+  /** O dado que decide o critério (histórico de lucros ou proventos) ainda está chegando */
+  pending?: boolean
 }
 
 /** 'cara' = superestimada: preço acima do preço justo de Graham (P/L × P/VP acima de 22,5) */
@@ -42,6 +44,8 @@ export interface ScreenerRow {
   outcome: Outcome
   /** false enquanto o histórico (lucros e dividendos) ainda não foi baixado */
   complete: boolean
+  /** Setor que você prefere evitar (aviação, varejo, construção civil, turismo e lazer, frigorífico, commodity) */
+  attention: string | null
 }
 
 export interface ScreenerSnapshot {

@@ -10,7 +10,7 @@ import { compareRows, evaluateGraham } from '#shared/graham'
 import { currentYearBR, marketPhase } from '#shared/market'
 import { assembleCompany, fixShareScale, marketCapOf, mergeUniverse, type CompanyFundamentals, type ListedCompany } from '#shared/cvm'
 import { getListedCompanies, getStatements, type FinancialsByCnpj } from './sources/cvm'
-import { getYahooDividends, getYahooQuotes, type YahooQuote } from './sources/yahoo'
+import { getYahooDividends, getYahooQuotes, peekYahooDividends, type YahooQuote } from './sources/yahoo'
 import { getClassification, getIbovespaPortfolio, getListedIssuers, type B3Classification } from './sources/b3'
 import { DAY } from './cache'
 import { hub } from './hub'
@@ -216,14 +216,26 @@ export function loadFundamentals(): Promise<void> {
     publish()
 
     // 2. Setor (B3, por empresa) e proventos (Yahoo, por ação), só de quem tem cotação
-    const live = s.companies.filter(c => c.tickers.some(t => isLive(s.quotes[t.ticker])))
+    // Ibovespa primeiro: é o filtro que a tela abre
+    const inIbov = (c: ListedCompany) => c.tickers.some(t => s.ibov?.has(t.ticker))
+    const live = s.companies
+      .filter(c => c.tickers.some(t => isLive(s.quotes[t.ticker])))
+      .sort((a, b) => Number(inIbov(b)) - Number(inIbov(a)))
     const tickers = live.flatMap(c => c.tickers.filter(t => isLive(s.quotes[t.ticker])).map(t => t.ticker))
+
+    // Proventos da última busca, mesmo de outro dia, entram na hora; a busca nova vem por trás
+    for (const t of tickers) {
+      if (s.dividends.has(t)) continue
+      const old = await peekYahooDividends(t)
+      if (old) s.dividends.set(t, old)
+    }
+    publish()
     const total = live.length + tickers.length
     let done = 0
     const step = (message: string) => {
       done++
       hub.setStatus({ loading: true, message, progress: { done, total } })
-      if (done % 25 === 0) publish()
+      if (done % 10 === 0) publish()
     }
     const failed: string[] = []
     await Promise.all([

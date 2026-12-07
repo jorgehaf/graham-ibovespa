@@ -133,14 +133,19 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
               <div class="flex items-baseline">
                 <span class="w-7 mr-2 shrink-0 text-right text-xs text-[var(--ink-3)] num">{{ pos + 1 }}</span>
                 <div>
-                  <div class="font-semibold text-[var(--ink)]">{{ r.ticker }}</div>
+                  <div class="font-semibold text-[var(--ink)] flex items-center gap-1">
+                    {{ r.ticker }}
+                    <UTooltip v-if="r.attention" :text="`Atenção: ${r.attention}`">
+                      <UIcon name="i-lucide-triangle-alert" class="size-3.5 text-[var(--caveat)]" :aria-label="`Atenção: ${r.attention}`" />
+                    </UTooltip>
+                  </div>
                   <div class="text-xs text-[var(--ink-3)] max-w-[11rem] truncate">{{ r.name }}</div>
                 </div>
               </div>
             </td>
             <td class="left">
-              <OutcomeBadge v-if="r.complete" :outcome="r.outcome" :failures="r.failures" />
-              <span v-else class="text-xs text-[var(--ink-3)]">carregando…</span>
+              <OutcomeBadge v-if="r.complete || r.outcome === 'cara'" :outcome="r.outcome" :failures="r.failures" />
+              <UIcon v-else name="i-lucide-loader-circle" class="size-4 animate-spin text-[var(--ink-3)]" aria-label="Carregando o histórico" />
             </td>
             <td>{{ fmtNum(r.pl) }}</td>
             <td>{{ fmtNum(r.pvp) }}</td>
@@ -153,8 +158,8 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
               {{ fmtPct(r.upside, 0, true) }}
             </td>
             <td v-for="c in r.criteria" :key="c.id" class="center">
-              <VerdictIcon v-if="r.complete || c.id === 1 || c.id === 2 || c.id === 7" :verdict="c.verdict" />
-              <span v-else class="text-[var(--ink-3)]">·</span>
+              <UIcon v-if="c.pending" name="i-lucide-loader-circle" class="size-3.5 animate-spin text-[var(--ink-3)]" aria-label="Carregando o histórico" />
+              <VerdictIcon v-else :verdict="c.verdict" />
             </td>
             <td class="left text-[var(--ink-2)]" :title="[r.sector, r.subsector, r.segment].filter(Boolean).join(' / ')">{{ r.subsector || r.sector }}</td>
           </tr>
