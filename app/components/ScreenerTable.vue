@@ -10,7 +10,7 @@ type SortKey = 'default' | 'ticker' | 'sector' | NumKey | CritKey
 const sortKey = ref<SortKey>('default')
 const sortDir = ref<'asc' | 'desc'>('asc')
 
-// Primeiro clique: o desconto começa do maior; o resto, do menor
+// Primeiro clique: o potencial começa do maior; o resto, do menor
 function setSort(k: SortKey) {
   if (sortKey.value === k) sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
   else {
@@ -89,7 +89,7 @@ const headers: { key: NumKey, label: string, title: string }[] = [
   { key: 'plTimesPvp', label: 'P/L × P/VP', title: 'Graham aceita até 22,5' },
   { key: 'price', label: 'Preço', title: 'Cotação atual' },
   { key: 'fairPrice', label: 'Preço justo', title: '√(22,5 × LPA × VPA)' },
-  { key: 'upside', label: 'Desconto', title: 'Quanto o preço justo está acima do preço atual' }
+  { key: 'upside', label: 'Potencial', title: 'Quanto o preço precisa subir para chegar no preço justo' }
 ]
 
 const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.toLowerCase()}`

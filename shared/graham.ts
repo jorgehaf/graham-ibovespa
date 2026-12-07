@@ -247,7 +247,7 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
   }
 }
 
-/** Ordem padrão da triagem: menos falhas primeiro, depois maior desconto; as caras no fim. */
+/** Ordem padrão da triagem: menos falhas primeiro, depois maior potencial; as caras no fim. */
 export function compareRows(a: ScreenerRow, b: ScreenerRow): number {
   const ca = a.outcome === 'cara' ? 1 : 0
   const cb = b.outcome === 'cara' ? 1 : 0

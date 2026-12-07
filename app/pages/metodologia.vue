@@ -32,7 +32,7 @@ useHead({ title: 'Como funciona: Graham na B3' })
       </li>
       <li>
         <strong class="text-[var(--ink)]">Preço justo de Graham</strong> = √(22,5 × lucro por ação × patrimônio por ação).
-        É o mesmo que pedir P/L × P/VP de no máximo 22,5. O desconto mostra quanto o preço justo está acima do preço atual.
+        É o mesmo que pedir P/L × P/VP de no máximo 22,5. O potencial mostra quanto o preço precisa subir para chegar no preço justo (negativo quando já passou dele).
       </li>
       <li>
         <strong class="text-[var(--ink)]">Superestimada</strong> quando o preço passa do preço justo de Graham (P/L × P/VP acima
