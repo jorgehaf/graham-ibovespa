@@ -200,7 +200,9 @@ function isFirstOfMonth(calendar: number[], i: number, start: number): boolean {
 }
 
 const LABELS: Record<StrategyKey, (p: BacktestParams) => string> = {
-  target: p => `Suas regras: vende com +${Math.round(p.target * 100)}%`,
+  target: p => p.sellRule === 'graham'
+    ? `Regra do Graham: vende com +${Math.round(p.target * 100)}% ou em 2 anos`
+    : `Suas regras: vende com +${Math.round(p.target * 100)}%`,
   rebalance: p => `Graham sem meta: as ${p.rebalanceCount} melhores, trocando todo mês`,
   hold: () => 'Compra as primeiras e nunca vende'
 }
@@ -308,6 +310,8 @@ export function runStrategy(
       for (const [tk, p] of [...pos]) {
         const px = price(tk, i)
         if (px != null && i > p.entryIdx && px >= p.entry * (1 + params.target)) sell(tk, 1, i, 'meta')
+        // Regra de Graham: 2 anos na carteira e sai, mesmo no prejuízo
+        else if (params.sellRule === 'graham' && calendar[i]! >= p.entryDate + 20000) sell(tk, 1, i, 'prazo')
       }
     }
 

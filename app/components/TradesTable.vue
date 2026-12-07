@@ -8,6 +8,7 @@ const shown = computed(() => ordered.value.slice(0, limit.value))
 const reasonText: Record<Trade['reason'], string> = {
   'ranking': 'Entrou no ranking',
   'meta': 'Bateu a meta',
+  'prazo': '2 anos na carteira',
   'saiu do ranking': 'Saiu do ranking',
   'rebalanceamento': 'Rebalanceamento',
   'saiu da bolsa': 'Saiu da bolsa'

@@ -29,7 +29,8 @@ function validate(body: Partial<BacktestParams>): BacktestParams {
     rebalanceCount: n(body.rebalanceCount, 1, 40, 'Ações na carteira sem meta'),
     excludeRetail: Boolean(body.excludeRetail),
     cashYieldsCdi: Boolean(body.cashYieldsCdi),
-    market: body.market === 'b3' ? 'b3' : 'ibov'
+    market: body.market === 'b3' ? 'b3' : 'ibov',
+    sellRule: body.sellRule === 'graham' ? 'graham' : 'meta'
   }
 }
 
