@@ -175,7 +175,6 @@ export function resumirCarteira(arq: CarteiraArquivo, p: Precos): CarteiraResumo
 export interface Modelo {
   id: string
   label: string
-  descricao: string
   metas: Partial<Record<Classe, number>>
 }
 
@@ -184,25 +183,21 @@ export const MODELOS: Modelo[] = [
   {
     id: 'graham',
     label: 'Graham: metade e metade',
-    descricao: 'O investidor defensivo de Graham divide entre ações e renda fixa, nunca menos de 25% nem mais de 75% em cada. O ponto de partida é 50% e 50%. Ele não fala de FIIs, exterior nem cripto: aqui a metade de renda variável fica dividida em 30% ações, 10% FIIs e 10% exterior, sem cripto.',
     metas: { 'renda-fixa': 0.5, 'acoes': 0.3, 'fii': 0.1, 'exterior': 0.1 }
   },
   {
     id: 'quatro',
     label: '25% em cada (sem cripto)',
-    descricao: 'Partes iguais entre renda fixa, ações, FIIs e exterior.',
     metas: { 'renda-fixa': 0.25, 'acoes': 0.25, 'fii': 0.25, 'exterior': 0.25 }
   },
   {
     id: 'cinco',
     label: '20% em cada',
-    descricao: 'Partes iguais entre as cinco classes, cripto incluída.',
     metas: { 'renda-fixa': 0.2, 'acoes': 0.2, 'fii': 0.2, 'exterior': 0.2, 'cripto': 0.2 }
   },
   {
     id: 'cripto10',
     label: '22,5% em cada + 10% cripto',
-    descricao: 'Partes iguais entre renda fixa, ações, FIIs e exterior, com 10% em cripto.',
     metas: { 'renda-fixa': 0.225, 'acoes': 0.225, 'fii': 0.225, 'exterior': 0.225, 'cripto': 0.1 }
   }
 ]

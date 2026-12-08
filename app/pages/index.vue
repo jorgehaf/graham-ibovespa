@@ -21,11 +21,11 @@ const fmtGanho = (v: number | null) => v == null ? '' : `${sinal(v)}${fmtBRL(Mat
 const modelos = computed<Modelo[]>(() => {
   const metas = resumo.value?.classes.filter(c => c.meta != null)
   const sua: Modelo[] = metas?.length
-    ? [{ id: 'sua', label: 'Sua meta', descricao: 'A divisão que você definiu no arquivo da carteira.', metas: Object.fromEntries(metas.map(c => [c.classe, c.meta!])) }]
+    ? [{ id: 'sua', label: 'Sua meta', metas: Object.fromEntries(metas.map(c => [c.classe, c.meta!])) }]
     : []
   return [...sua, ...MODELOS]
 })
-const modeloId = useCookie<string>('carteira-modelo', { default: () => 'graham', maxAge: 60 * 60 * 24 * 365 })
+const modeloId = useCookie<string>('carteira-modelo-v2', { default: () => 'sua', maxAge: 60 * 60 * 24 * 365 })
 const modelo = computed(() => modelos.value.find(m => m.id === modeloId.value) ?? modelos.value[0]!)
 const linhas = computed(() => (resumo.value?.classes ?? [])
   .map(c => ({ ...c, alvo: modelo.value.metas[c.classe] ?? 0 }))
@@ -51,7 +51,7 @@ const exemplo = `{
 </script>
 
 <template>
-  <div class="pt-8 pb-12">
+  <div class="pt-6 pb-12">
     <h1 class="sr-only">Meus investimentos</h1>
 
     <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="(error.data as { message?: string } | undefined)?.message ?? error.message" class="mb-6" />
@@ -75,121 +75,135 @@ const exemplo = `{
     </section>
 
     <template v-if="resumo">
-      <!-- Patrimônio -->
-      <section class="mb-10">
-        <p class="text-sm text-[var(--ink-2)]">Patrimônio</p>
-        <p class="text-[clamp(2.2rem,5vw,3.4rem)] leading-none font-semibold tracking-[-0.02em] num mt-1">{{ fmtBRL(resumo.valor) }}</p>
-        <p v-if="resumo.ganho != null" class="mt-3 text-lg">
-          <span class="font-semibold num" :class="tomDe(resumo.ganho)">{{ fmtGanho(resumo.ganho) }}</span>
-          <span class="num ml-2" :class="tomDe(resumo.ganho)">({{ fmtPct(resumo.ganhoPct, 1, true) }})</span>
-          <span class="text-[var(--ink-2)]"> sobre {{ fmtBRL(resumo.investido) }} investidos</span>
-        </p>
-        <p v-if="resumo.semCusto.length" class="mt-1 text-sm text-[var(--ink-3)]">
-          Sem o valor investido, fora do ganho: {{ resumo.semCusto.join(', ') }}.
-        </p>
-        <p class="mt-2 text-sm text-[var(--ink-3)] flex items-center gap-2">
-          <UIcon v-if="status === 'pending'" name="i-lucide-loader-circle" class="animate-spin" />
-          Atualizado às {{ fmtTime(data!.atualizadoEm) }}<template v-if="resumo.dolar"> · dólar a {{ fmtBRL(resumo.dolar) }}</template>
-        </p>
-        <p v-if="resumo.semPreco.length" class="mt-2 text-sm text-[var(--ink-2)] flex items-start gap-2">
-          <UIcon name="i-lucide-triangle-alert" class="mt-0.5 shrink-0" />
-          Sem cotação agora, entram pelo valor investido: {{ resumo.semPreco.join(', ') }}.
-        </p>
-      </section>
+      <div class="grid gap-6 xl:grid-cols-12">
+        <!-- Patrimônio -->
+        <section class="card xl:col-span-4">
+          <p class="text-sm text-[var(--ink-2)]">Patrimônio</p>
+          <p class="text-[clamp(2.2rem,4vw,3.2rem)] leading-none font-semibold tracking-[-0.02em] num mt-2">{{ fmtBRL(resumo.valor) }}</p>
+          <p v-if="resumo.ganho != null" class="mt-4 text-lg">
+            <span class="font-semibold num" :class="tomDe(resumo.ganho)">{{ fmtGanho(resumo.ganho) }}</span>
+            <span class="num ml-2" :class="tomDe(resumo.ganho)">({{ fmtPct(resumo.ganhoPct, 1, true) }})</span>
+          </p>
+          <p v-if="resumo.ganho != null" class="text-sm text-[var(--ink-2)]">sobre {{ fmtBRL(resumo.investido) }} investidos</p>
+          <p v-if="resumo.semCusto.length" class="mt-3 text-sm text-[var(--ink-3)]">
+            Sem o valor investido, fora do ganho: {{ resumo.semCusto.join(', ') }}.
+          </p>
+          <p v-if="resumo.semPreco.length" class="mt-3 text-sm text-[var(--ink-2)] flex items-start gap-2">
+            <UIcon name="i-lucide-triangle-alert" class="mt-0.5 shrink-0" />
+            Sem cotação agora, entram pelo valor investido: {{ resumo.semPreco.join(', ') }}.
+          </p>
+          <p class="mt-4 text-sm text-[var(--ink-3)] flex items-center gap-2">
+            <UIcon v-if="status === 'pending'" name="i-lucide-loader-circle" class="animate-spin" />
+            Atualizado às {{ fmtTime(data!.atualizadoEm) }}<template v-if="resumo.dolar"> · dólar a {{ fmtBRL(resumo.dolar) }}</template>
+          </p>
+        </section>
 
-      <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <!-- Distribuição por classe -->
-        <section>
-          <h2 class="text-xl font-semibold mb-4">Onde está o dinheiro</h2>
-          <ClientOnly>
-            <CarteiraPizza :classes="resumo.classes" />
-            <template #fallback><div class="h-[260px]" /></template>
-          </ClientOnly>
-          <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span class="text-sm text-[var(--ink-2)]">Comparar com</span>
-            <USelect v-model="modeloId" :items="modelos.map(m => ({ label: m.label, value: m.id }))" value-key="value" class="min-w-56" aria-label="Divisão de referência" />
+        <section class="card xl:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 class="text-lg font-semibold">Onde está o dinheiro</h2>
+            <label class="flex items-center gap-2 text-sm text-[var(--ink-2)]">
+              Comparar com
+              <USelect v-model="modeloId" :items="modelos.map(m => ({ label: m.label, value: m.id }))" value-key="value" size="sm" class="min-w-52" />
+            </label>
           </div>
-          <p class="mt-2 text-sm text-[var(--ink-3)]">{{ modelo.descricao }}</p>
-          <ul class="mt-4 divide-y divide-[var(--band-edge)]">
-            <li v-for="c in linhas" :key="c.classe" class="py-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
-              <span class="flex items-center gap-2 font-medium">
-                <span class="inline-block size-2.5 rounded-full" :style="{ background: corDa(c.classe) }" />
-                {{ c.label }}
-              </span>
-              <span class="num text-right">
-                <span class="font-semibold">{{ fmtPct(c.peso, 1) }}</span>
-                <span class="text-[var(--ink-3)]"> de {{ fmtPct(c.alvo, c.alvo * 100 % 1 ? 1 : 0) }}</span>
-              </span>
-              <span class="text-sm text-[var(--ink-2)] num pl-[18px]">
-                {{ fmtBRL(c.valor) }}
-                <span v-if="c.ganho != null" :class="tomDe(c.ganho)">· {{ fmtGanho(c.ganho) }} ({{ fmtPct(c.ganhoPct, 1, true) }})</span>
-              </span>
-              <span class="text-sm text-right num text-[var(--ink-2)]">
-                <template v-if="Math.abs(c.peso - c.alvo) >= 0.005">{{ c.peso < c.alvo ? 'faltam' : 'sobram' }} {{ fmtBRL(Math.abs(c.alvo - c.peso) * resumo.valor) }}</template>
-                <template v-else>na medida</template>
-              </span>
-            </li>
-          </ul>
+          <div class="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)] items-center">
+            <ClientOnly>
+              <CarteiraPizza :classes="resumo.classes" />
+              <template #fallback><div class="h-[220px]" /></template>
+            </ClientOnly>
+            <div class="overflow-x-auto">
+              <table class="ledger compact">
+                <thead>
+                  <tr>
+                    <th class="left">Classe</th>
+                    <th>Atual</th>
+                    <th>Meta</th>
+                    <th>Valor</th>
+                    <th>Ganho</th>
+                    <th>Para a meta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="c in linhas" :key="c.classe" class="row !cursor-default">
+                    <td class="left">
+                      <span class="inline-flex items-center gap-2 font-medium">
+                        <span class="inline-block size-2.5 rounded-full" :style="{ background: corDa(c.classe) }" />
+                        {{ c.label }}
+                      </span>
+                    </td>
+                    <td class="font-semibold">{{ fmtPct(c.peso, 1) }}</td>
+                    <td class="text-[var(--ink-2)]">{{ fmtPct(c.alvo, c.alvo * 100 % 1 ? 1 : 0) }}</td>
+                    <td>{{ fmtBRL(c.valor) }}</td>
+                    <td :class="tomDe(c.ganho)">{{ c.ganho != null ? `${fmtGanho(c.ganho)} (${fmtPct(c.ganhoPct, 1, true)})` : '—' }}</td>
+                    <td :class="c.peso < c.alvo ? '' : 'text-[var(--ink-2)]'">
+                      <template v-if="Math.abs(c.peso - c.alvo) >= 0.005">{{ c.peso < c.alvo ? 'faltam' : 'sobram' }} {{ fmtBRL(Math.abs(c.alvo - c.peso) * resumo.valor) }}</template>
+                      <template v-else>na medida</template>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ativos -->
+        <section class="card xl:col-span-8">
+          <h2 class="text-lg font-semibold mb-4">Quanto cada um está rendendo</h2>
+          <div class="overflow-x-auto">
+            <table class="ledger compact">
+              <thead>
+                <tr>
+                  <th class="left">Ativo</th>
+                  <th class="left">Classe</th>
+                  <th>Quantidade</th>
+                  <th>Preço</th>
+                  <th>Investido</th>
+                  <th>Valor hoje</th>
+                  <th>Ganho</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(a, i) in resumo.ativos" :key="i" class="row !cursor-default">
+                  <td class="left font-medium">
+                    {{ a.nome }}
+                    <span v-if="a.ticker && a.ticker.toUpperCase() !== a.nome.toUpperCase()" class="text-[var(--ink-3)] font-normal ml-1">{{ a.ticker.toUpperCase() }}</span>
+                    <UIcon v-if="a.fonte !== 'cotacao'" :name="a.fonte === 'sem-preco' ? 'i-lucide-triangle-alert' : 'i-lucide-info'" class="ml-1 align-[-2px] text-[var(--ink-3)]" :title="fonteLabel[a.fonte]" />
+                  </td>
+                  <td class="left">
+                    <span class="inline-flex items-center gap-2">
+                      <span class="inline-block size-2 rounded-full" :style="{ background: corDa(a.classe) }" />
+                      {{ classeLabel(a.classe) }}
+                    </span>
+                  </td>
+                  <td>{{ a.quantidade != null ? fmtNum(a.quantidade, a.classe === 'cripto' ? 8 : a.quantidade % 1 ? 4 : 0) : '—' }}</td>
+                  <td>{{ a.preco != null ? (a.classe === 'exterior' ? `US$ ${fmtNum(a.preco)}` : fmtBRL(a.preco)) : '—' }}</td>
+                  <td>{{ a.investido != null ? fmtBRL(a.investido) : '—' }}</td>
+                  <td class="font-semibold">{{ fmtBRL(a.valor) }}</td>
+                  <td :class="tomDe(a.ganho)">{{ a.ganho != null ? fmtGanho(a.ganho) : '—' }}</td>
+                  <td :class="tomDe(a.ganho)">{{ fmtPct(a.ganhoPct, 1, true) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-xs text-[var(--ink-3)]">
+            Ganho = valor hoje menos o que você pagou, sem IR e sem os proventos já recebidos. Para editar: {{ data!.arquivo }}
+          </p>
         </section>
 
         <!-- Evolução -->
-        <section>
-          <h2 class="text-xl font-semibold mb-4">Evolução</h2>
+        <section class="card xl:col-span-4">
+          <h2 class="text-lg font-semibold mb-4">Evolução</h2>
           <ClientOnly v-if="data!.historico.length >= 2">
             <CarteiraEvolucao :pontos="data!.historico" :mostrar-investido="!resumo.semCusto.length" />
             <template #fallback><div class="h-[300px]" /></template>
           </ClientOnly>
-          <p v-else class="text-[var(--ink-2)]">
+          <p v-else class="text-sm text-[var(--ink-2)]">
             A curva começa hoje: a cada dia que você abrir esta tela, o valor da carteira é guardado e o gráfico vai se formando.
           </p>
         </section>
       </div>
-
-      <!-- Ativos -->
-      <section class="mt-12">
-        <h2 class="text-xl font-semibold mb-4">Quanto cada um está rendendo</h2>
-        <div class="overflow-x-auto rounded-lg border border-[var(--band-edge)]">
-          <table class="ledger">
-            <thead>
-              <tr>
-                <th class="left">Ativo</th>
-                <th class="left">Classe</th>
-                <th>Quantidade</th>
-                <th>Preço</th>
-                <th>Investido</th>
-                <th>Valor hoje</th>
-                <th>Ganho</th>
-                <th>%</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(a, i) in resumo.ativos" :key="i" class="row !cursor-default">
-                <td class="left font-medium">
-                  {{ a.nome }}
-                  <span v-if="a.ticker && a.ticker.toUpperCase() !== a.nome.toUpperCase()" class="text-[var(--ink-3)] font-normal ml-1">{{ a.ticker.toUpperCase() }}</span>
-                  <UIcon v-if="a.fonte !== 'cotacao'" :name="a.fonte === 'sem-preco' ? 'i-lucide-triangle-alert' : 'i-lucide-info'" class="ml-1 align-[-2px] text-[var(--ink-3)]" :title="fonteLabel[a.fonte]" />
-                </td>
-                <td class="left">
-                  <span class="inline-flex items-center gap-2">
-                    <span class="inline-block size-2 rounded-full" :style="{ background: corDa(a.classe) }" />
-                    {{ classeLabel(a.classe) }}
-                  </span>
-                </td>
-                <td>{{ a.quantidade != null ? fmtNum(a.quantidade, a.classe === 'cripto' ? 8 : a.quantidade % 1 ? 4 : 0) : '—' }}</td>
-                <td>{{ a.preco != null ? (a.classe === 'exterior' ? `US$ ${fmtNum(a.preco)}` : fmtBRL(a.preco)) : '—' }}</td>
-                <td>{{ a.investido != null ? fmtBRL(a.investido) : '—' }}</td>
-                <td class="font-semibold">{{ fmtBRL(a.valor) }}</td>
-                <td :class="tomDe(a.ganho)">{{ a.ganho != null ? fmtGanho(a.ganho) : '—' }}</td>
-                <td :class="tomDe(a.ganho)">{{ fmtPct(a.ganhoPct, 1, true) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="mt-3 text-sm text-[var(--ink-3)] max-w-3xl">
-          Ganho = valor hoje menos o que você pagou, sem descontar IR e sem somar os proventos já recebidos.
-          Renda fixa pelo CDI aparece bruta. Para editar, mude o arquivo {{ data!.arquivo }}.
-        </p>
-      </section>
     </template>
   </div>
 </template>

@@ -19,7 +19,7 @@ async function refresh() {
 
 <template>
   <header class="border-b border-[var(--band-edge)]">
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-3 sm:py-0 sm:h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
+    <div class="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-3 sm:py-0 sm:h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
       <NuxtLink to="/" class="flex items-baseline gap-2 shrink-0">
         <span class="font-semibold text-lg tracking-tight">Graham na B3</span>
       </NuxtLink>
