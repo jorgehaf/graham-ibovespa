@@ -67,9 +67,9 @@ describe('carteira', () => {
 
 describe('preço médio', () => {
   it('investido = quantidade × preço médio', () => {
-    const bb = avaliarAtivo({ classe: 'acoes', nome: 'BB', ticker: 'ITUB4', quantidade: 94, precoMedio: 15.96 }, precos)
-    expect(bb.investido).toBeCloseTo(1500.24, 2)
-    expect(bb.ganho).toBeCloseTo(94 * 40 - 1500.24, 2)
+    const x = avaliarAtivo({ classe: 'acoes', nome: 'X', ticker: 'ITUB4', quantidade: 50, precoMedio: 30 }, precos)
+    expect(x.investido).toBe(1500)
+    expect(x.ganho).toBe(500)
   })
 
   it('sem custo, o ganho fica em branco e sai do total', () => {
