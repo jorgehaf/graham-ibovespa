@@ -98,7 +98,10 @@ export interface PontoHistorico {
 }
 
 export interface BarraEvolucao {
+  /** dez/2026 */
   rotulo: string
+  /** dezembro de 2026 */
+  mes: string
   data: string
   valor: number
   /** Parte do valor que é ganho (rendimento, valorização); nunca negativa no gráfico */
@@ -107,23 +110,19 @@ export interface BarraEvolucao {
   ganhoReal: number | null
 }
 
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
-/** Uma barra por dia até 31 dias guardados; depois, uma por mês (o último dia de cada mês). */
+/** Uma barra por mês, com o último dia guardado de cada mês (o mês atual mostra o valor de hoje). */
 export function barrasEvolucao(pontos: PontoHistorico[]): BarraEvolucao[] {
-  const ord = [...pontos].sort((a, b) => a.data.localeCompare(b.data))
-  let escolhidos = ord
-  const porMes = ord.length > 31
-  if (porMes) {
-    const ultimo = new Map<string, PontoHistorico>()
-    for (const p of ord) ultimo.set(p.data.slice(0, 7), p)
-    escolhidos = [...ultimo.values()]
-  }
-  return escolhidos.map((p) => {
-    const [y, m, d] = p.data.split('-')
+  const ultimo = new Map<string, PontoHistorico>()
+  for (const p of [...pontos].sort((a, b) => a.data.localeCompare(b.data))) ultimo.set(p.data.slice(0, 7), p)
+  return [...ultimo.values()].map((p) => {
+    const [y, m] = p.data.split('-')
+    const nome = MESES[Number(m) - 1]!
     const g = p.ganho ?? null
     return {
-      rotulo: porMes ? `${MESES[Number(m) - 1]}/${y!.slice(2)}` : `${d}/${m}`,
+      rotulo: `${nome.slice(0, 3)}/${y}`,
+      mes: `${nome} de ${y}`,
       data: p.data,
       valor: p.valor,
       ganho: g != null && g > 0 ? g : 0,
