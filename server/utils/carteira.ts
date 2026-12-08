@@ -10,6 +10,8 @@ import {
 } from '#shared/carteira'
 import { getYahooQuotes, type YahooQuote } from './sources/yahoo'
 import { getCdiDaily } from './sources/bcb'
+import { getBinanceBrl } from './sources/binance'
+import { MINUTE } from './cache'
 
 function pasta(): string {
   return resolve(process.env.NUXT_CARTEIRA_DIR || 'dados-pessoais')
@@ -33,19 +35,24 @@ async function precosPara(arq: CarteiraArquivo): Promise<Precos> {
   const exterior = tickers('exterior')
   const desdes = arq.ativos.filter(a => a.classe === 'renda-fixa' && a.desde && a.valorAtual == null).map(a => a.desde!).sort()
 
-  // Cripto em dólar (o Yahoo não tem mais os pares em real) e convertida pelo dólar do dia
+  // Cripto direto em reais pela Binance; o Yahoo (em dólar, convertido) fica de reserva
   const emDolar = [...exterior, ...cripto.map(t => `${t}-USD`)]
   const vazio: Record<string, YahooQuote> = {}
-  const [qB3, qUsd, serie] = await Promise.all([
+  const [qB3, qUsd, brl, serie] = await Promise.all([
     b3.length ? getYahooQuotes(b3) : vazio,
-    emDolar.length ? getYahooQuotes([...emDolar, 'USDBRL=X'], undefined, '') : vazio,
+    emDolar.length ? getYahooQuotes([...emDolar, 'USDBRL=X'], MINUTE, '') : vazio,
+    getBinanceBrl(cripto),
     desdes.length ? getCdiDaily(new Date(`${desdes[0]}T00:00:00Z`), new Date()) : [] as [string, number][]
   ])
   const dolar = qUsd['USDBRL=X']?.price ?? null
   const preco = (q: Record<string, { price: number }>): Record<string, number> => Object.fromEntries(Object.entries(q).map(([k, v]) => [k, v.price]))
   return {
     b3: preco(qB3),
-    cripto: dolar == null ? {} : Object.fromEntries(cripto.filter(t => qUsd[`${t}-USD`]).map(t => [t, qUsd[`${t}-USD`]!.price * dolar])),
+    cripto: Object.fromEntries(cripto.flatMap((t) => {
+      if (brl[t] != null) return [[t, brl[t]]]
+      const usd = qUsd[`${t}-USD`]?.price
+      return usd != null && dolar != null ? [[t, usd * dolar]] : []
+    })),
     exterior: preco(qUsd),
     dolar,
     cdiDesde: (d, taxa) => serie.length ? fatorCdi(serie, d, taxa) : null
