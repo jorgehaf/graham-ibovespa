@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { avaliarAtivo, barrasEvolucao, fatorCdi, registrarPonto, resumirCarteira, validarCarteira, type Precos } from '../shared/carteira'
+import { aplicarMovimentacoes, avaliarAtivo, barrasEvolucao, fatorCdi, registrarPonto, resumirCarteira, validarCarteira, type Precos } from '../shared/carteira'
 
 const precos: Precos = {
   b3: { ITUB4: 40, HGLG11: 160 },
@@ -105,5 +105,41 @@ describe('evolução', () => {
     const b = barrasEvolucao(pts)
     expect(b.map(x => x.rotulo)).toEqual(['nov/2026', 'dez/2026'])
     expect(b[0]!.valor).toBe(29)
+  })
+})
+
+describe('movimentações', () => {
+  const base = {
+    ativos: [
+      { classe: 'renda-fixa' as const, nome: 'Caixinha', valorAtual: 1000, investido: 900 },
+      { classe: 'acoes' as const, nome: 'Itaú', ticker: 'ITUB4', quantidade: 10, precoMedio: 30 }
+    ]
+  }
+
+  it('compra soma ao custo, refaz o preço médio e tira da conta', () => {
+    const r = aplicarMovimentacoes({ ...base, movimentacoes: [{ data: '2026-12-08', tipo: 'compra', ativo: 'itub4', quantidade: 10, total: 401.5, conta: 'Caixinha' }] })
+    const itau = r.ativos.find(a => a.ticker === 'ITUB4')!
+    expect(itau).toMatchObject({ quantidade: 20, investido: 701.5 })
+    expect(itau.precoMedio).toBeCloseTo(35.075, 6)
+    expect(r.ativos.find(a => a.nome === 'Caixinha')).toMatchObject({ valorAtual: 598.5, investido: 498.5 })
+    expect(r.movimentacoes[0]!.preco).toBeCloseTo(40.15, 6)
+  })
+
+  it('venda tira pelo preço médio e mostra o resultado', () => {
+    const r = aplicarMovimentacoes({ ...base, movimentacoes: [{ data: '2026-12-08', tipo: 'venda', ativo: 'ITUB4', quantidade: 5, total: 200, conta: 'Caixinha' }] })
+    expect(r.ativos.find(a => a.ticker === 'ITUB4')).toMatchObject({ quantidade: 5, investido: 150 })
+    expect(r.movimentacoes[0]!.resultado).toBe(50)
+    expect(r.ativos.find(a => a.nome === 'Caixinha')!.valorAtual).toBe(1200)
+  })
+
+  it('compra de ativo novo precisa da classe; vender tudo tira da carteira', () => {
+    const r = aplicarMovimentacoes({ ...base, movimentacoes: [
+      { data: '2026-12-08', tipo: 'compra', ativo: 'XPLG11', classe: 'fii', quantidade: 2, total: 180 },
+      { data: '2026-12-09', tipo: 'venda', ativo: 'ITUB4', quantidade: 10, total: 400 }
+    ] })
+    expect(r.ativos.find(a => a.ticker === 'XPLG11')).toMatchObject({ classe: 'fii', quantidade: 2, investido: 180 })
+    expect(r.ativos.find(a => a.ticker === 'ITUB4')).toBeUndefined()
+    expect(r.movimentacoes.map(m => m.data)).toEqual(['2026-12-09', '2026-12-08'])
+    expect(aplicarMovimentacoes({ ...base, movimentacoes: [{ data: '2026-12-08', tipo: 'compra', ativo: 'ZZZZ3', total: 1 }] }).erros).toHaveLength(1)
   })
 })

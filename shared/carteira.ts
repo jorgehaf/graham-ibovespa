@@ -11,7 +11,7 @@ export const CLASSES: Record<Classe, { label: string, color: string }> = {
   'renda-fixa': { label: 'Renda fixa', color: '--series-4' },
   'fii': { label: 'Fundos imobiliários', color: '--series-3' },
   'acoes': { label: 'Ações', color: '--series-1' },
-  'cripto': { label: 'Cripto', color: '--series-2' }
+  'cripto': { label: 'Bitcoin', color: '--series-2' }
 }
 
 export interface Ativo {
@@ -34,9 +34,34 @@ export interface Ativo {
 }
 
 export interface CarteiraArquivo {
+  /** Posição de partida; as movimentações são aplicadas por cima */
   ativos: Ativo[]
   /** Meta de cada classe, ex.: { "renda-fixa": 0.4, "acoes": 0.3 } */
   metas?: Partial<Record<Classe, number>>
+  movimentacoes?: Movimentacao[]
+}
+
+export interface Movimentacao {
+  /** AAAA-MM-DD */
+  data: string
+  tipo: 'compra' | 'venda'
+  /** Código (BBAS3, BTC) ou nome do ativo, como está em "ativos" */
+  ativo: string
+  quantidade?: number
+  /** Valor total da operação, em reais, como saiu na corretora */
+  total: number
+  /** De onde saiu o dinheiro da compra ou para onde foi o da venda (nome de outro ativo, ex.: "Caixinhas Nubank") */
+  conta?: string
+  /** Para comprar um ativo que ainda não está na carteira */
+  classe?: Classe
+  nome?: string
+}
+
+export interface MovimentacaoRegistrada extends Movimentacao {
+  /** Preço por unidade (total ÷ quantidade) */
+  preco: number | null
+  /** Venda: lucro ou prejuízo sobre o preço médio */
+  resultado: number | null
 }
 
 export interface Precos {
@@ -86,6 +111,8 @@ export interface CarteiraResumo {
   semPreco: string[]
   /** Ativos sem o valor investido: ficam fora do ganho total */
   semCusto: string[]
+  /** Da mais recente para a mais antiga */
+  movimentacoes: MovimentacaoRegistrada[]
 }
 
 export interface PontoHistorico {
@@ -186,8 +213,71 @@ function somar(ativos: AtivoAvaliado[]) {
   return { investido, ganho: comCusto.length ? ganho : null, ganhoPct: comCusto.length ? pct(ganho, investido) : null }
 }
 
+const centavos = (v: number) => Math.round(v * 100) / 100
+
+/**
+ * Aplica as movimentações sobre a posição de partida.
+ * Compra soma quantidade e custo (o preço médio sai daí); venda tira pelo preço médio.
+ * A conta de origem ou destino (ex.: a caixinha) perde ou ganha o total, no saldo e no investido.
+ */
+export function aplicarMovimentacoes(arq: CarteiraArquivo): { ativos: Ativo[], movimentacoes: MovimentacaoRegistrada[], erros: string[] } {
+  const ativos: Ativo[] = arq.ativos.map((a) => {
+    const investido = a.investido ?? (a.precoMedio != null && a.quantidade != null ? a.precoMedio * a.quantidade : undefined)
+    return { ...a, investido }
+  })
+  const achar = (ref: string) => {
+    const r = ref.toUpperCase()
+    return ativos.find(a => a.ticker?.toUpperCase() === r || a.nome.toUpperCase() === r)
+  }
+  const erros: string[] = []
+  const registradas: MovimentacaoRegistrada[] = []
+  const ordem = [...(arq.movimentacoes ?? [])].sort((a, b) => a.data.localeCompare(b.data))
+  for (const m of ordem) {
+    let alvo = achar(m.ativo)
+    if (!alvo && m.tipo === 'compra' && m.classe) {
+      alvo = { classe: m.classe, nome: m.nome ?? m.ativo, ticker: m.ativo, quantidade: 0, investido: 0 }
+      ativos.push(alvo)
+    }
+    if (!alvo) {
+      erros.push(`Movimentação de ${m.data}: ativo "${m.ativo}" não está na carteira (para um novo, informe "classe").`)
+      continue
+    }
+    let resultado: number | null = null
+    const q = m.quantidade ?? 0
+    if (m.tipo === 'compra') {
+      alvo.quantidade = (alvo.quantidade ?? 0) + q
+      alvo.investido = centavos((alvo.investido ?? 0) + m.total)
+      if (alvo.valorAtual != null) alvo.valorAtual = centavos(alvo.valorAtual + m.total)
+    } else {
+      const qAntes = alvo.quantidade ?? 0
+      const custo = qAntes > 0 && alvo.investido != null ? alvo.investido * (q / qAntes) : null
+      if (custo != null) {
+        resultado = centavos(m.total - custo)
+        alvo.investido = centavos(alvo.investido! - custo)
+      }
+      alvo.quantidade = qAntes - q
+      if (alvo.valorAtual != null) alvo.valorAtual = centavos(alvo.valorAtual - m.total)
+    }
+    if (alvo.investido != null && alvo.quantidade) alvo.precoMedio = alvo.investido / alvo.quantidade
+
+    if (m.conta) {
+      const conta = achar(m.conta)
+      if (!conta) {
+        erros.push(`Movimentação de ${m.data}: conta "${m.conta}" não está na carteira.`)
+      } else {
+        const sinal = m.tipo === 'compra' ? -1 : 1
+        if (conta.valorAtual != null) conta.valorAtual = centavos(conta.valorAtual + sinal * m.total)
+        if (conta.investido != null) conta.investido = centavos(conta.investido + sinal * m.total)
+      }
+    }
+    registradas.push({ ...m, preco: q > 0 ? m.total / q : null, resultado })
+  }
+  return { ativos: ativos.filter(a => a.quantidade !== 0 || a.valorAtual != null), movimentacoes: registradas.reverse(), erros }
+}
+
 export function resumirCarteira(arq: CarteiraArquivo, p: Precos): CarteiraResumo {
-  const ativos = arq.ativos.map(a => avaliarAtivo(a, p))
+  const mov = aplicarMovimentacoes(arq)
+  const ativos = mov.ativos.map(a => avaliarAtivo(a, p))
   const valor = ativos.reduce((s, a) => s + a.valor, 0)
   // Todas as classes, mesmo vazias: a tela compara com modelos que podem pedir qualquer uma
   const classes = (Object.keys(CLASSES) as Classe[]).map((c) => {
@@ -205,7 +295,8 @@ export function resumirCarteira(arq: CarteiraArquivo, p: Precos): CarteiraResumo
     valor, ...somar(ativos),
     dolar: p.dolar,
     semPreco: ativos.filter(a => a.fonte === 'sem-preco').map(a => a.nome),
-    semCusto: ativos.filter(a => a.investido == null).map(a => a.nome)
+    semCusto: ativos.filter(a => a.investido == null).map(a => a.nome),
+    movimentacoes: mov.movimentacoes
   }
 }
 
@@ -224,7 +315,7 @@ export const MODELOS: Modelo[] = [
   },
   {
     id: 'quatro',
-    label: '25% em cada (sem cripto)',
+    label: '25% em cada (sem Bitcoin)',
     metas: { 'renda-fixa': 0.25, 'acoes': 0.25, 'fii': 0.25, 'exterior': 0.25 }
   },
   {
@@ -234,7 +325,7 @@ export const MODELOS: Modelo[] = [
   },
   {
     id: 'cripto10',
-    label: '22,5% em cada + 10% cripto',
+    label: '22,5% em cada + 10% Bitcoin',
     metas: { 'renda-fixa': 0.225, 'acoes': 0.225, 'fii': 0.225, 'exterior': 0.225, 'cripto': 0.1 }
   }
 ]
@@ -260,6 +351,15 @@ export function validarCarteira(arq: unknown): string[] {
     if (x?.investido == null && x?.valorAtual == null && x?.quantidade == null) erros.push(`${onde}: informe "investido", "valorAtual" ou "quantidade".`)
     if (x?.desde && !/^\d{4}-\d{2}-\d{2}$/.test(x.desde)) erros.push(`${onde}: "desde" no formato AAAA-MM-DD.`)
   })
+  if (a.movimentacoes != null && !Array.isArray(a.movimentacoes)) return [...erros, '"movimentacoes" precisa ser uma lista.']
+  ;(a.movimentacoes ?? []).forEach((m, i) => {
+    const onde = `Movimentação ${i + 1}`
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(m?.data ?? '')) erros.push(`${onde}: "data" no formato AAAA-MM-DD.`)
+    if (m?.tipo !== 'compra' && m?.tipo !== 'venda') erros.push(`${onde}: "tipo" precisa ser compra ou venda.`)
+    if (typeof m?.total !== 'number') erros.push(`${onde}: "total" precisa ser um número.`)
+    if (!m?.ativo) erros.push(`${onde}: falta o "ativo".`)
+  })
+  if (!erros.length) erros.push(...aplicarMovimentacoes(a).erros)
   return erros
 }
 

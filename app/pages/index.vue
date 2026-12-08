@@ -269,6 +269,44 @@ const exemplo = `{
             Uma barra por mês, com o valor do último dia em que a tela abriu naquele mês.
           </p>
         </section>
+
+        <!-- Movimentações -->
+        <section class="card xl:col-span-12">
+          <h2 class="text-lg font-semibold mb-4">Movimentações</h2>
+          <p v-if="!resumo.movimentacoes.length" class="text-sm text-[var(--ink-2)]">
+            Nenhuma compra ou venda registrada ainda.
+          </p>
+          <div v-else class="overflow-x-auto">
+            <table class="ledger compact">
+              <thead>
+                <tr>
+                  <th class="left">Data</th>
+                  <th class="left">Operação</th>
+                  <th class="left">Ativo</th>
+                  <th>Quantidade</th>
+                  <th>Preço</th>
+                  <th>Total</th>
+                  <th class="left">Dinheiro</th>
+                  <th>Resultado da venda</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(m, i) in resumo.movimentacoes" :key="i" class="row !cursor-default">
+                  <td class="left">{{ fmtDate(m.data) }}</td>
+                  <td class="left">
+                    <span :class="m.tipo === 'compra' ? 'text-[var(--pass)]' : 'text-[var(--fail)]'">{{ m.tipo === 'compra' ? 'Compra' : 'Venda' }}</span>
+                  </td>
+                  <td class="left font-medium">{{ m.ativo.toUpperCase() }}</td>
+                  <td>{{ m.quantidade != null ? fmtNum(m.quantidade, m.quantidade % 1 ? 8 : 0) : '—' }}</td>
+                  <td>{{ m.preco != null ? fmtBRL(m.preco) : '—' }}</td>
+                  <td class="font-semibold">{{ fmtBRL(m.total) }}</td>
+                  <td class="left text-[var(--ink-2)]">{{ m.conta ? (m.tipo === 'compra' ? `saiu de ${m.conta}` : `foi para ${m.conta}`) : '—' }}</td>
+                  <td :class="tomDe(m.resultado)">{{ m.resultado != null ? fmtGanho(m.resultado) : '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </template>
   </div>
