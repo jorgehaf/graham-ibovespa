@@ -34,6 +34,17 @@ export async function getCdiMonthly(from: Date, to: Date): Promise<Record<number
   })
 }
 
+/** CDI de cada dia útil desde uma data: [AAAA-MM-DD, taxa do dia em %]. */
+export async function getCdiDaily(from: Date, to: Date): Promise<[string, number][]> {
+  return cached(`bcb:cdi-diario:${from.toISOString().slice(0, 10)}`, DAY / 4, async () => {
+    const rows = await sgs(12, from, to)
+    return rows.map((r) => {
+      const [d, m, y] = r.data.split('/')
+      return [`${y}-${m}-${d}`, Number.parseFloat(r.valor)] as [string, number]
+    })
+  })
+}
+
 /** AAAAMM → rendimento da poupança para depósitos com aniversário no dia 1, em %. */
 export async function getPoupancaMonthly(from: Date, to: Date): Promise<Record<number, number>> {
   return cached(`bcb:poupanca:${from.toISOString().slice(0, 7)}`, DAY, async () => {
