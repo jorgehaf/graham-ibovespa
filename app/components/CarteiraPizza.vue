@@ -60,7 +60,7 @@ const options = computed<ChartOptions<'pie'>>(() => ({
 </script>
 
 <template>
-  <div class="h-[260px]">
+  <div class="h-[220px]">
     <Pie
       :data="data"
       :options="options"
