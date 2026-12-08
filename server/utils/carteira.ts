@@ -74,7 +74,7 @@ export async function carteira(): Promise<CarteiraResposta> {
   let historico = (await lerJson<PontoHistorico[]>(histArq)) ?? []
   // Só grava o dia com todos os preços: um ativo sem cotação distorceria a curva
   if (!resumo.semPreco.length && resumo.valor > 0) {
-    historico = registrarPonto(historico, { data: hoje(), valor: resumo.valor, investido: resumo.investido })
+    historico = registrarPonto(historico, { data: hoje(), valor: resumo.valor, ganho: resumo.ganho ?? 0 })
     await mkdir(dirname(histArq), { recursive: true })
     await writeFile(histArq, JSON.stringify(historico, null, 2))
   }

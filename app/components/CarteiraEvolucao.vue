@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { Line } from 'vue-chartjs'
+import { Bar } from 'vue-chartjs'
 import {
-  CategoryScale, Chart as ChartJS, Legend, LinearScale, LineElement, PointElement, Tooltip,
-  type ChartData, type ChartOptions, type Plugin
+  BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Tooltip,
+  type ChartData, type ChartOptions
 } from 'chart.js'
-import type { PontoHistorico } from '#shared/carteira'
+import { barrasEvolucao, type PontoHistorico } from '#shared/carteira'
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend)
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
-const props = defineProps<{ pontos: PontoHistorico[], mostrarInvestido?: boolean }>()
+const props = defineProps<{ pontos: PontoHistorico[] }>()
 
 const colorMode = useColorMode()
 const palette = ref<Record<string, string>>({})
@@ -16,62 +16,41 @@ function readPalette() {
   if (!import.meta.client) return
   const cs = getComputedStyle(document.documentElement)
   palette.value = Object.fromEntries(
-    ['--series-1', '--ink-3', '--chart-grid', '--chart-axis', '--ink', '--ink-2', '--paper'].map(v => [v, cs.getPropertyValue(v).trim()])
+    ['--series-1', '--series-2', '--chart-grid', '--chart-axis', '--ink', '--ink-2', '--paper'].map(v => [v, cs.getPropertyValue(v).trim()])
   )
 }
 onMounted(readPalette)
 watch(() => colorMode.value, () => nextTick(readPalette))
 
-const crosshair: Plugin<'line'> = {
-  id: 'crosshair',
-  afterDatasetsDraw(chart) {
-    const active = chart.tooltip?.getActiveElements?.()
-    if (!active?.length) return
-    const x = active[0]!.element.x
-    const { top, bottom } = chart.chartArea
-    const ctx = chart.ctx
-    ctx.save()
-    ctx.strokeStyle = palette.value['--chart-axis'] || '#999'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(x, top)
-    ctx.lineTo(x, bottom)
-    ctx.stroke()
-    ctx.restore()
-  }
-}
+const barras = computed(() => barrasEvolucao(props.pontos))
 
-const data = computed<ChartData<'line'>>(() => ({
-  labels: props.pontos.map(p => fmtDate(p.data)),
+// Azul: o patrimônio sem o ganho. Laranja, em cima: o ganho (juros e valorização).
+const data = computed<ChartData<'bar'>>(() => ({
+  labels: barras.value.map(b => b.rotulo),
   datasets: [
     {
-      label: 'Valor da carteira',
-      data: props.pontos.map(p => p.valor),
-      borderColor: palette.value['--series-1'] || '#257de0',
+      label: 'Patrimônio',
+      data: barras.value.map(b => b.valor - b.ganho),
       backgroundColor: palette.value['--series-1'] || '#257de0',
-      borderWidth: 2,
-      pointRadius: 0,
-      pointHoverRadius: 4,
-      pointHoverBorderWidth: 2,
-      pointHoverBorderColor: palette.value['--paper'] || '#fff',
-      tension: 0
+      stack: 'a',
+      maxBarThickness: 56
     },
-    ...(props.mostrarInvestido === false ? [] : [{
-      label: 'Quanto você colocou',
-      data: props.pontos.map(p => p.investido),
-      borderColor: palette.value['--ink-3'] || '#888',
-      backgroundColor: palette.value['--ink-3'] || '#888',
-      borderWidth: 2,
-      borderDash: [5, 4],
-      pointRadius: 0,
-      pointHoverRadius: 4,
-      tension: 0,
-      stepped: true
-    }])
+    {
+      label: 'Ganho (juros e valorização)',
+      data: barras.value.map(b => b.ganho),
+      backgroundColor: palette.value['--series-2'] || '#f47230',
+      // 2px na cor do fundo separando as duas partes
+      borderColor: palette.value['--paper'] || '#fff',
+      borderWidth: { top: 0, right: 0, bottom: 2, left: 0 },
+      borderRadius: { topLeft: 4, topRight: 4 },
+      borderSkipped: false,
+      stack: 'a',
+      maxBarThickness: 56
+    }
   ]
 }))
 
-const options = computed<ChartOptions<'line'>>(() => ({
+const options = computed<ChartOptions<'bar'>>(() => ({
   responsive: true,
   maintainAspectRatio: false,
   animation: false,
@@ -80,29 +59,37 @@ const options = computed<ChartOptions<'line'>>(() => ({
     legend: {
       position: 'top',
       align: 'start',
-      labels: { usePointStyle: true, pointStyle: 'line', boxWidth: 18, color: palette.value['--ink-2'], font: { size: 13 } }
+      labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 12, color: palette.value['--ink-2'], font: { size: 13 } }
     },
     tooltip: {
       backgroundColor: palette.value['--paper'],
       titleColor: palette.value['--ink-2'],
       bodyColor: palette.value['--ink'],
+      footerColor: palette.value['--ink'],
       borderColor: palette.value['--chart-axis'],
       borderWidth: 1,
       padding: 10,
       usePointStyle: true,
       callbacks: {
-        label: ctx => ` ${fmtBRL(ctx.parsed.y)}  ${ctx.dataset.label}`,
-        labelPointStyle: () => ({ pointStyle: 'line', rotation: 0 })
+        label: (ctx) => {
+          const b = barras.value[ctx.dataIndex]!
+          if (ctx.datasetIndex === 1) return ` Ganho: ${b.ganhoReal == null ? '—' : fmtBRL(b.ganhoReal)}`
+          return ` Sem o ganho: ${fmtBRL(b.valor - b.ganho)}`
+        },
+        footer: items => `Total: ${fmtBRL(barras.value[items[0]!.dataIndex]!.valor)}`
       }
     }
   },
   scales: {
     x: {
+      stacked: true,
       grid: { display: false },
       border: { color: palette.value['--chart-axis'] },
-      ticks: { color: palette.value['--ink-2'], maxTicksLimit: 8, maxRotation: 0, font: { size: 12 } }
+      ticks: { color: palette.value['--ink-2'], maxRotation: 0, autoSkip: true, font: { size: 12 } }
     },
     y: {
+      stacked: true,
+      beginAtZero: true,
       grid: { color: palette.value['--chart-grid'] },
       border: { display: false },
       ticks: { color: palette.value['--ink-2'], font: { size: 12 }, callback: v => fmtMoneyShort(Number(v)) }
@@ -112,7 +99,12 @@ const options = computed<ChartOptions<'line'>>(() => ({
 </script>
 
 <template>
-  <div class="h-[300px]">
-    <Line :data="data" :options="options" :plugins="[crosshair]" aria-label="Gráfico da evolução da carteira" role="img" />
+  <div class="h-[320px]">
+    <Bar
+      :data="data"
+      :options="options"
+      role="img"
+      :aria-label="`Evolução do patrimônio: ${barras.map(b => `${b.rotulo} ${fmtBRL(b.valor)}, ganho ${fmtBRL(b.ganhoReal)}`).join('; ')}`"
+    />
   </div>
 </template>

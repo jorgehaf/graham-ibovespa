@@ -30,6 +30,10 @@ const modelo = computed(() => modelos.value.find(m => m.id === modeloId.value) ?
 const linhas = computed(() => (resumo.value?.classes ?? [])
   .map(c => ({ ...c, alvo: modelo.value.metas[c.classe] ?? 0 }))
   .filter(c => c.valor > 0 || c.alvo > 0))
+// Caixinhas agrupadas pela classe (mesma ordem da pizza) e, dentro dela, pelo valor
+const ordemClasse = Object.keys(CLASSES) as Classe[]
+const ativosOrdenados = computed(() => [...(resumo.value?.ativos ?? [])]
+  .sort((x, y) => ordemClasse.indexOf(x.classe) - ordemClasse.indexOf(y.classe) || y.valor - x.valor))
 const fonteLabel: Record<string, string> = {
   'cotacao': 'Cotação ao vivo',
   'cdi': 'Calculado pelo CDI (bruto, antes do IR)',
@@ -147,60 +151,57 @@ const exemplo = `{
           </div>
         </section>
 
-        <!-- Ativos -->
+        <!-- Ativos: uma caixinha para cada -->
         <section class="card xl:col-span-8">
           <h2 class="text-lg font-semibold mb-4">Quanto cada um está rendendo</h2>
-          <div class="overflow-x-auto">
-            <table class="ledger compact">
-              <thead>
-                <tr>
-                  <th class="left">Ativo</th>
-                  <th class="left">Classe</th>
-                  <th>Quantidade</th>
-                  <th>Preço</th>
-                  <th>Investido</th>
-                  <th>Valor hoje</th>
-                  <th>Ganho</th>
-                  <th>%</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(a, i) in resumo.ativos" :key="i" class="row !cursor-default">
-                  <td class="left font-medium">
-                    {{ a.nome }}
-                    <span v-if="a.ticker && a.ticker.toUpperCase() !== a.nome.toUpperCase()" class="text-[var(--ink-3)] font-normal ml-1">{{ a.ticker.toUpperCase() }}</span>
-                    <UIcon v-if="a.fonte !== 'cotacao'" :name="a.fonte === 'sem-preco' ? 'i-lucide-triangle-alert' : 'i-lucide-info'" class="ml-1 align-[-2px] text-[var(--ink-3)]" :title="fonteLabel[a.fonte]" />
-                  </td>
-                  <td class="left">
-                    <span class="inline-flex items-center gap-2">
-                      <span class="inline-block size-2 rounded-full" :style="{ background: corDa(a.classe) }" />
-                      {{ classeLabel(a.classe) }}
-                    </span>
-                  </td>
-                  <td>{{ a.quantidade != null ? fmtNum(a.quantidade, a.classe === 'cripto' ? 8 : a.quantidade % 1 ? 4 : 0) : '—' }}</td>
-                  <td>{{ a.preco != null ? (a.classe === 'exterior' ? `US$ ${fmtNum(a.preco)}` : fmtBRL(a.preco)) : '—' }}</td>
-                  <td>{{ a.investido != null ? fmtBRL(a.investido) : '—' }}</td>
-                  <td class="font-semibold">{{ fmtBRL(a.valor) }}</td>
-                  <td :class="tomDe(a.ganho)">{{ a.ganho != null ? fmtGanho(a.ganho) : '—' }}</td>
-                  <td :class="tomDe(a.ganho)">{{ fmtPct(a.ganhoPct, 1, true) }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
+            <article
+              v-for="(a, i) in ativosOrdenados"
+              :key="i"
+              class="rounded-lg border border-[var(--band-edge)] bg-[var(--band)]/40 p-3.5 border-l-4"
+              :style="{ borderLeftColor: corDa(a.classe) }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold truncate" :title="a.nome">{{ a.ticker ? a.ticker.toUpperCase() : a.nome }}</p>
+                  <p class="text-xs text-[var(--ink-3)] truncate">{{ a.ticker && a.ticker.toUpperCase() !== a.nome.toUpperCase() ? a.nome : classeLabel(a.classe) }}</p>
+                </div>
+                <span
+                  v-if="a.ganhoPct != null"
+                  class="text-sm font-semibold num shrink-0"
+                  :class="tomDe(a.ganho)"
+                >{{ fmtPct(a.ganhoPct, 1, true) }}</span>
+              </div>
+              <p class="mt-3 text-xl font-semibold num">{{ fmtBRL(a.valor) }}</p>
+              <p class="text-sm num" :class="a.ganho != null ? tomDe(a.ganho) : 'text-[var(--ink-3)]'">
+                {{ a.ganho != null ? fmtGanho(a.ganho) : 'sem valor investido' }}
+              </p>
+              <p class="mt-2 text-xs text-[var(--ink-2)] num flex items-center gap-1">
+                <template v-if="a.quantidade != null && a.preco != null">
+                  {{ fmtNum(a.quantidade, a.classe === 'cripto' ? 8 : a.quantidade % 1 ? 4 : 0) }} ×
+                  {{ a.classe === 'exterior' ? `US$ ${fmtNum(a.preco)}` : fmtBRL(a.preco) }}
+                  <template v-if="a.precoMedio != null"> · PM {{ fmtBRL(a.precoMedio) }}</template>
+                </template>
+                <template v-else-if="a.investido != null">Investido {{ fmtBRL(a.investido) }}</template>
+                <template v-else>{{ fonteLabel[a.fonte] }}</template>
+                <UIcon v-if="a.fonte === 'sem-preco'" name="i-lucide-triangle-alert" :title="fonteLabel[a.fonte]" />
+              </p>
+            </article>
           </div>
           <p class="mt-3 text-xs text-[var(--ink-3)]">
-            Ganho = valor hoje menos o que você pagou, sem IR e sem os proventos já recebidos. Para editar: {{ data!.arquivo }}
+            Ganho = valor hoje menos o que você pagou, sem IR e sem os proventos já recebidos.
           </p>
         </section>
 
         <!-- Evolução -->
         <section class="card xl:col-span-4">
           <h2 class="text-lg font-semibold mb-4">Evolução</h2>
-          <ClientOnly v-if="data!.historico.length >= 2">
-            <CarteiraEvolucao :pontos="data!.historico" :mostrar-investido="!resumo.semCusto.length" />
-            <template #fallback><div class="h-[300px]" /></template>
+          <ClientOnly v-if="data!.historico.length">
+            <CarteiraEvolucao :pontos="data!.historico" />
+            <template #fallback><div class="h-[320px]" /></template>
           </ClientOnly>
-          <p v-else class="text-sm text-[var(--ink-2)]">
-            A curva começa hoje: a cada dia que você abrir esta tela, o valor da carteira é guardado e o gráfico vai se formando.
+          <p class="mt-2 text-xs text-[var(--ink-3)]">
+            Um registro por dia em que a tela abre. Com mais de um mês guardado, vira uma barra por mês.
           </p>
         </section>
       </div>

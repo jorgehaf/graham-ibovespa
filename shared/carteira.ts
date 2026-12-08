@@ -91,7 +91,45 @@ export interface CarteiraResumo {
 export interface PontoHistorico {
   data: string
   valor: number
-  investido: number
+  /** Ganho acumulado nesse dia (só dos ativos com valor investido conhecido) */
+  ganho?: number
+  /** Formato antigo: guardado antes do ganho */
+  investido?: number
+}
+
+export interface BarraEvolucao {
+  rotulo: string
+  data: string
+  valor: number
+  /** Parte do valor que é ganho (rendimento, valorização); nunca negativa no gráfico */
+  ganho: number
+  /** Ganho de verdade, pode ser negativo */
+  ganhoReal: number | null
+}
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+/** Uma barra por dia até 31 dias guardados; depois, uma por mês (o último dia de cada mês). */
+export function barrasEvolucao(pontos: PontoHistorico[]): BarraEvolucao[] {
+  const ord = [...pontos].sort((a, b) => a.data.localeCompare(b.data))
+  let escolhidos = ord
+  const porMes = ord.length > 31
+  if (porMes) {
+    const ultimo = new Map<string, PontoHistorico>()
+    for (const p of ord) ultimo.set(p.data.slice(0, 7), p)
+    escolhidos = [...ultimo.values()]
+  }
+  return escolhidos.map((p) => {
+    const [y, m, d] = p.data.split('-')
+    const g = p.ganho ?? null
+    return {
+      rotulo: porMes ? `${MESES[Number(m) - 1]}/${y!.slice(2)}` : `${d}/${m}`,
+      data: p.data,
+      valor: p.valor,
+      ganho: g != null && g > 0 ? g : 0,
+      ganhoReal: g
+    }
+  })
 }
 
 export interface CarteiraResposta {
