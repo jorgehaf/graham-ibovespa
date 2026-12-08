@@ -91,7 +91,7 @@ const options = computed<ChartOptions<'line'>>(() => ({
       padding: 10,
       usePointStyle: true,
       callbacks: {
-        label: ctx => ` ${fmtBRL(ctx.parsed.y, 0)}  ${ctx.dataset.label}`,
+        label: ctx => ` ${fmtBRL(ctx.parsed.y)}  ${ctx.dataset.label}`,
         labelPointStyle: () => ({ pointStyle: 'line', rotation: 0 })
       }
     }

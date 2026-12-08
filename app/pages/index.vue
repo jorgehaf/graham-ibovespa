@@ -15,7 +15,7 @@ const classeLabel = (c: Classe) => CLASSES[c].label
 const corDa = (c: Classe) => `var(${CLASSES[c].color})`
 const tomDe = (v: number | null | undefined) => v == null || Math.abs(v) < 0.005 ? '' : v > 0 ? 'text-[var(--pass)]' : 'text-[var(--fail)]'
 const sinal = (v: number) => v > 0 ? '+' : v < 0 ? '-' : ''
-const fmtGanho = (v: number | null) => v == null ? '' : `${sinal(v)}${fmtBRL(Math.abs(v), 0)}`
+const fmtGanho = (v: number | null) => v == null ? '' : `${sinal(v)}${fmtBRL(Math.abs(v))}`
 
 // Divisão de referência: a meta do arquivo (se houver) ou um dos modelos prontos
 const modelos = computed<Modelo[]>(() => {
@@ -78,11 +78,11 @@ const exemplo = `{
       <!-- Patrimônio -->
       <section class="mb-10">
         <p class="text-sm text-[var(--ink-2)]">Patrimônio</p>
-        <p class="text-[clamp(2.2rem,5vw,3.4rem)] leading-none font-semibold tracking-[-0.02em] num mt-1">{{ fmtBRL(resumo.valor, 0) }}</p>
+        <p class="text-[clamp(2.2rem,5vw,3.4rem)] leading-none font-semibold tracking-[-0.02em] num mt-1">{{ fmtBRL(resumo.valor) }}</p>
         <p v-if="resumo.ganho != null" class="mt-3 text-lg">
           <span class="font-semibold num" :class="tomDe(resumo.ganho)">{{ fmtGanho(resumo.ganho) }}</span>
           <span class="num ml-2" :class="tomDe(resumo.ganho)">({{ fmtPct(resumo.ganhoPct, 1, true) }})</span>
-          <span class="text-[var(--ink-2)]"> sobre {{ fmtBRL(resumo.investido, 0) }} investidos</span>
+          <span class="text-[var(--ink-2)]"> sobre {{ fmtBRL(resumo.investido) }} investidos</span>
         </p>
         <p v-if="resumo.semCusto.length" class="mt-1 text-sm text-[var(--ink-3)]">
           Sem o valor investido, fora do ganho: {{ resumo.semCusto.join(', ') }}.
@@ -121,11 +121,11 @@ const exemplo = `{
                 <span class="text-[var(--ink-3)]"> de {{ fmtPct(c.alvo, c.alvo * 100 % 1 ? 1 : 0) }}</span>
               </span>
               <span class="text-sm text-[var(--ink-2)] num pl-[18px]">
-                {{ fmtBRL(c.valor, 0) }}
+                {{ fmtBRL(c.valor) }}
                 <span v-if="c.ganho != null" :class="tomDe(c.ganho)">· {{ fmtGanho(c.ganho) }} ({{ fmtPct(c.ganhoPct, 1, true) }})</span>
               </span>
               <span class="text-sm text-right num text-[var(--ink-2)]">
-                <template v-if="Math.abs(c.peso - c.alvo) >= 0.005">{{ c.peso < c.alvo ? 'faltam' : 'sobram' }} {{ fmtMoneyShort(Math.abs(c.alvo - c.peso) * resumo.valor) }}</template>
+                <template v-if="Math.abs(c.peso - c.alvo) >= 0.005">{{ c.peso < c.alvo ? 'faltam' : 'sobram' }} {{ fmtBRL(Math.abs(c.alvo - c.peso) * resumo.valor) }}</template>
                 <template v-else>na medida</template>
               </span>
             </li>
@@ -177,8 +177,8 @@ const exemplo = `{
                 </td>
                 <td>{{ a.quantidade != null ? fmtNum(a.quantidade, a.quantidade % 1 ? 4 : 0) : '—' }}</td>
                 <td>{{ a.preco != null ? (a.classe === 'exterior' ? `US$ ${fmtNum(a.preco)}` : fmtBRL(a.preco)) : '—' }}</td>
-                <td>{{ a.investido != null ? fmtBRL(a.investido, 0) : '—' }}</td>
-                <td class="font-semibold">{{ fmtBRL(a.valor, 0) }}</td>
+                <td>{{ a.investido != null ? fmtBRL(a.investido) : '—' }}</td>
+                <td class="font-semibold">{{ fmtBRL(a.valor) }}</td>
                 <td :class="tomDe(a.ganho)">{{ a.ganho != null ? fmtGanho(a.ganho) : '—' }}</td>
                 <td :class="tomDe(a.ganho)">{{ fmtPct(a.ganhoPct, 1, true) }}</td>
               </tr>

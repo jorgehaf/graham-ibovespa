@@ -51,7 +51,7 @@ const options = computed<ChartOptions<'pie'>>(() => ({
       callbacks: {
         label: (ctx) => {
           const c = fatias.value[ctx.dataIndex]!
-          return ` ${fmtBRL(c.valor, 0)} (${fmtPct(c.peso, 1)})`
+          return ` ${fmtBRL(c.valor)} (${fmtPct(c.peso, 1)})`
         }
       }
     }
