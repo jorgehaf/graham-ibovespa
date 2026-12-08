@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CLASSES, MODELOS, type CarteiraResposta, type Classe, type Modelo } from '#shared/carteira'
+import { CLASSES, MODELOS, type AtivoAvaliado, type CarteiraResposta, type Classe, type Modelo } from '#shared/carteira'
 
 useHead({ title: 'Meus investimentos' })
 
@@ -32,8 +32,45 @@ const linhas = computed(() => (resumo.value?.classes ?? [])
   .filter(c => c.valor > 0 || c.alvo > 0))
 // Caixinhas agrupadas pela classe (mesma ordem da pizza) e, dentro dela, pelo valor
 const ordemClasse = Object.keys(CLASSES) as Classe[]
-const ativosOrdenados = computed(() => [...(resumo.value?.ativos ?? [])]
-  .sort((x, y) => ordemClasse.indexOf(x.classe) - ordemClasse.indexOf(y.classe) || y.valor - x.valor))
+// Filtro por classe (um clique) e ordenação
+const filtroClasse = ref<Classe | null>(null)
+const classesComAtivo = computed(() => ordemClasse
+  .map(c => ({ classe: c, label: CLASSES[c].label, n: resumo.value?.ativos.filter(a => a.classe === c).length ?? 0 })))
+function alternarClasse(c: Classe) {
+  filtroClasse.value = filtroClasse.value === c ? null : c
+}
+type Ordem = 'classe' | 'valor-desc' | 'valor-asc' | 'ganho-desc' | 'ganho-asc' | 'pct-desc' | 'pct-asc'
+const ordem = ref<Ordem>('classe')
+const ordemItems: { label: string, value: Ordem }[] = [
+  { label: 'Por classe', value: 'classe' },
+  { label: 'Maior valor', value: 'valor-desc' },
+  { label: 'Menor valor', value: 'valor-asc' },
+  { label: 'Maior lucro (R$)', value: 'ganho-desc' },
+  { label: 'Maior prejuízo (R$)', value: 'ganho-asc' },
+  { label: 'Maior lucro (%)', value: 'pct-desc' },
+  { label: 'Maior prejuízo (%)', value: 'pct-asc' }
+]
+// Sem valor investido, o ganho é desconhecido: vai para o fim nas ordens por lucro
+const porNumero = (f: (a: AtivoAvaliado) => number | null, dir: 1 | -1) => (x: AtivoAvaliado, y: AtivoAvaliado) => {
+  const a = f(x)
+  const b = f(y)
+  if (a == null) return b == null ? 0 : 1
+  if (b == null) return -1
+  return (a - b) * dir
+}
+const ativosOrdenados = computed(() => {
+  const lista = (resumo.value?.ativos ?? []).filter(a => !filtroClasse.value || a.classe === filtroClasse.value)
+  const cmp = {
+    'classe': (x: AtivoAvaliado, y: AtivoAvaliado) => ordemClasse.indexOf(x.classe) - ordemClasse.indexOf(y.classe) || y.valor - x.valor,
+    'valor-desc': porNumero(a => a.valor, -1),
+    'valor-asc': porNumero(a => a.valor, 1),
+    'ganho-desc': porNumero(a => a.ganho, -1),
+    'ganho-asc': porNumero(a => a.ganho, 1),
+    'pct-desc': porNumero(a => a.ganhoPct, -1),
+    'pct-asc': porNumero(a => a.ganhoPct, 1)
+  }[ordem.value]
+  return [...lista].sort(cmp)
+})
 const fonteLabel: Record<string, string> = {
   'cotacao': 'Cotação ao vivo',
   'cdi': 'Calculado pelo CDI (bruto, antes do IR)',
@@ -153,7 +190,35 @@ const exemplo = `{
 
         <!-- Ativos: uma caixinha para cada -->
         <section class="card xl:col-span-8">
-          <h2 class="text-lg font-semibold mb-4">Quanto cada um está rendendo</h2>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-3 mb-4">
+            <h2 class="text-lg font-semibold mr-auto">Quanto cada um está rendendo</h2>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Mostrar só uma classe">
+              <UButton
+                size="sm"
+                :variant="filtroClasse === null ? 'solid' : 'outline'"
+                color="neutral"
+                :aria-pressed="filtroClasse === null"
+                @click="filtroClasse = null"
+              >
+                Todos
+              </UButton>
+              <UButton
+                v-for="c in classesComAtivo"
+                :key="c.classe"
+                size="sm"
+                :variant="filtroClasse === c.classe ? 'solid' : 'outline'"
+                color="neutral"
+                :disabled="!c.n"
+                :aria-pressed="filtroClasse === c.classe"
+                @click="alternarClasse(c.classe)"
+              >
+                <span class="inline-block size-2 rounded-full" :style="{ background: corDa(c.classe) }" />
+                {{ c.label }}
+                <span class="num opacity-70">{{ c.n }}</span>
+              </UButton>
+            </div>
+            <USelect v-model="ordem" :items="ordemItems" value-key="value" size="sm" icon="i-lucide-arrow-up-down" class="min-w-48" aria-label="Ordenar" />
+          </div>
           <div class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
             <article
               v-for="(a, i) in ativosOrdenados"
