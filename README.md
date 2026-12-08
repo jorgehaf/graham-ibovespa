@@ -60,6 +60,16 @@ Copie `.env.example` para `.env` se quiser mudar algo:
 | `NUXT_REFRESH_MINUTES` | `5` | Minutos entre atualizações durante o pregão |
 | `NUXT_CLOSED_REFRESH_MINUTES` | `60` | Minutos entre atualizações com o mercado fechado |
 | `NUXT_PUBLIC_DEMO` | `false` | Liga o modo demonstração |
+| `NUXT_CARTEIRA_DIR` | `dados-pessoais` | Pasta da carteira pessoal (fora do git) |
+
+## Início: sua carteira
+
+A página inicial mostra a sua carteira: patrimônio, ganho de cada ativo, distribuição por classe
+contra a meta e a evolução dia a dia. Os dados ficam em `dados-pessoais/carteira.json`, que o
+`.gitignore` deixa fora do repositório; a página vazia mostra o formato. Ações e FIIs usam a
+cotação da B3, cripto e exterior o preço em dólar convertido pelo dólar do dia (Yahoo Finance), e
+renda fixa em % do CDI é calculada pelo CDI diário do Banco Central (valor bruto). A cada dia que a
+página abre, o total é guardado em `dados-pessoais/historico.json` para o gráfico de evolução.
 
 ## Os critérios
 

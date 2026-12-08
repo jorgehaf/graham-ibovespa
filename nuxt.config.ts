@@ -50,7 +50,7 @@ export default defineNuxtConfig({
       cache: { driver: 'fs', base: './.data/cache' }
     },
     prerender: isDemo
-      ? { routes: ['/', '/backteste', '/metodologia', '/api/screener', '/api/backtest/demo'], crawlLinks: true }
+      ? { routes: ['/', '/graham', '/backteste', '/metodologia', '/api/screener', '/api/backtest/demo'], crawlLinks: true }
       : undefined
   },
 

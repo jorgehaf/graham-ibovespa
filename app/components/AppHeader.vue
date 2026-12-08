@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
 const links = [
-  { to: '/', label: 'Triagem' },
+  { to: '/', label: 'Início' },
+  { to: '/graham', label: 'Graham' },
   { to: '/backteste', label: 'Backteste' },
   { to: '/metodologia', label: 'Como funciona' }
 ]
@@ -28,7 +29,7 @@ async function refresh() {
           :key="l.to"
           :to="l.to"
           class="px-3 py-1.5 rounded-md whitespace-nowrap text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--band)]"
-          active-class="!text-[var(--ink)] bg-[var(--band)] font-medium"
+          exact-active-class="!text-[var(--ink)] bg-[var(--band)] font-medium"
         >
           {{ l.label }}
         </NuxtLink>

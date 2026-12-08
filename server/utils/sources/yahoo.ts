@@ -31,14 +31,18 @@ interface SparkResponse {
   }
 }
 
-/** Cotação de várias ações, 20 por pedido (o limite do Yahoo). */
-export async function getYahooQuotes(tickers: string[], maxAgeMs = 4 * MINUTE): Promise<Record<string, YahooQuote>> {
+/**
+ * Cotação de várias ações, 20 por pedido (o limite do Yahoo).
+ * suffix: '.SA' para a B3; '' para códigos do próprio Yahoo, como BTC-BRL, AAPL ou USDBRL=X.
+ */
+export async function getYahooQuotes(tickers: string[], maxAgeMs = 4 * MINUTE, suffix = '.SA'): Promise<Record<string, YahooQuote>> {
   const sorted = [...new Set(tickers)].sort()
   const out: Record<string, YahooQuote> = {}
+  const tag = suffix === '.SA' ? '' : ':raw'
   for (let i = 0; i < sorted.length; i += 20) {
     const batch = sorted.slice(i, i + 20)
-    const part = await cached(`yahoo:spark:${hash(batch.join(','))}`, maxAgeMs, async () => {
-      const symbols = batch.map(t => `${t}.SA`).join(',')
+    const part = await cached(`yahoo:spark${tag}:${hash(batch.join(','))}`, maxAgeMs, async () => {
+      const symbols = batch.map(t => encodeURIComponent(`${t}${suffix}`)).join(',')
       let j: SparkResponse
       try {
         j = await fetchJson<SparkResponse>(`${Q1}/v7/finance/spark?symbols=${symbols}&range=1d&interval=1d`, { gapMs: GAP })
@@ -51,7 +55,7 @@ export async function getYahooQuotes(tickers: string[], maxAgeMs = 4 * MINUTE): 
       for (const r of j.spark.result ?? []) {
         const m = r.response?.[0]?.meta
         if (!m?.regularMarketPrice || !m.regularMarketTime) continue
-        res[r.symbol.replace(/\.SA$/, '')] = { price: m.regularMarketPrice, name: m.longName ?? m.shortName ?? null, time: m.regularMarketTime * 1000 }
+        res[suffix && r.symbol.endsWith(suffix) ? r.symbol.slice(0, -suffix.length) : r.symbol] = { price: m.regularMarketPrice, name: m.longName ?? m.shortName ?? null, time: m.regularMarketTime * 1000 }
       }
       return res
     })

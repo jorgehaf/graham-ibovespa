@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest'
+import { avaliarAtivo, fatorCdi, registrarPonto, resumirCarteira, validarCarteira, type Precos } from '../shared/carteira'
+
+const precos: Precos = {
+  b3: { ITUB4: 40, HGLG11: 160 },
+  cripto: { BTC: 500_000 },
+  exterior: { AAPL: 200 },
+  dolar: 5,
+  cdiDesde: (_d, taxa) => 1 + 0.1 * (taxa / 100)
+}
+
+describe('carteira', () => {
+  it('avalia cada classe pela fonte certa', () => {
+    expect(avaliarAtivo({ classe: 'acoes', nome: 'Itaú', ticker: 'itub4', quantidade: 100, investido: 3200 }, precos))
+      .toMatchObject({ valor: 4000, ganho: 800, fonte: 'cotacao', preco: 40 })
+    expect(avaliarAtivo({ classe: 'cripto', nome: 'Bitcoin', ticker: 'BTC', quantidade: 0.01, investido: 4500 }, precos).valor).toBe(5000)
+    const apple = avaliarAtivo({ classe: 'exterior', nome: 'Apple', ticker: 'AAPL', quantidade: 3, investido: 3600 }, precos)
+    expect(apple.valor).toBe(3000)
+    expect(apple.preco).toBe(200)
+    expect(apple.ganhoPct).toBeCloseTo(-1 / 6, 6)
+    const cdb = avaliarAtivo({ classe: 'renda-fixa', nome: 'CDB', investido: 10_000, desde: '2025-01-02', taxaCdi: 110 }, precos)
+    expect(cdb.valor).toBeCloseTo(11_100, 6)
+    expect(cdb.fonte).toBe('cdi')
+  })
+
+  it('valor digitado vence a cotação; sem preço entra pelo investido', () => {
+    expect(avaliarAtivo({ classe: 'acoes', nome: 'X', ticker: 'ITUB4', quantidade: 1, investido: 10, valorAtual: 12 }, precos).fonte).toBe('manual')
+    const s = avaliarAtivo({ classe: 'acoes', nome: 'Sumiu', ticker: 'ZZZZ3', quantidade: 1, investido: 10 }, precos)
+    expect(s).toMatchObject({ valor: 10, ganho: 0, fonte: 'sem-preco' })
+  })
+
+  it('resume por classe com peso e meta', () => {
+    const r = resumirCarteira({
+      ativos: [
+        { classe: 'acoes', nome: 'Itaú', ticker: 'ITUB4', quantidade: 100, investido: 3200 },
+        { classe: 'renda-fixa', nome: 'Tesouro', investido: 5000, valorAtual: 6000 }
+      ],
+      metas: { 'acoes': 0.5, 'renda-fixa': 0.5, 'cripto': 0.1 }
+    }, precos)
+    expect(r.valor).toBe(10_000)
+    expect(r.ganho).toBe(1800)
+    const acoes = r.classes.find(c => c.classe === 'acoes')!
+    expect(acoes.peso).toBeCloseTo(0.4, 6)
+    expect(acoes.meta).toBe(0.5)
+    // Classe sem dinheiro mas com meta continua na lista
+    expect(r.classes.find(c => c.classe === 'cripto')!.valor).toBe(0)
+    expect(r.ativos[0]!.nome).toBe('Tesouro')
+  })
+
+  it('CDI acumula só os dias desde a aplicação, na taxa contratada', () => {
+    const serie: [string, number][] = [['2026-01-02', 1], ['2026-01-05', 1], ['2026-01-06', 1]]
+    expect(fatorCdi(serie, '2026-01-05', 100)).toBeCloseTo(1.01 * 1.01, 10)
+    expect(fatorCdi(serie, '2026-01-01', 50)).toBeCloseTo(1.005 ** 3, 10)
+  })
+
+  it('guarda um ponto por dia', () => {
+    const h = registrarPonto([{ data: '2026-12-01', valor: 1, investido: 1 }], { data: '2026-12-02', valor: 2, investido: 1 })
+    expect(registrarPonto(h, { data: '2026-12-02', valor: 3, investido: 1 }).map(p => p.valor)).toEqual([1, 3])
+  })
+
+  it('aponta erro no arquivo', () => {
+    expect(validarCarteira({})).toHaveLength(1)
+    expect(validarCarteira({ ativos: [{ classe: 'poupanca', nome: 'X', investido: '10' }] })).toHaveLength(2)
+    expect(validarCarteira({ ativos: [] })).toEqual([])
+  })
+})
