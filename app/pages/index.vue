@@ -201,7 +201,7 @@ const exemplo = `{
             <template #fallback><div class="h-[320px]" /></template>
           </ClientOnly>
           <p class="mt-2 text-xs text-[var(--ink-3)]">
-            Um registro por dia em que a tela abre. Com mais de um mês guardado, vira uma barra por mês.
+            Uma barra por mês, com o valor do último dia em que a tela abriu naquele mês.
           </p>
         </section>
       </div>

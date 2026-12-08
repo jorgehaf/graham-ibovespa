@@ -71,6 +71,7 @@ const options = computed<ChartOptions<'bar'>>(() => ({
       padding: 10,
       usePointStyle: true,
       callbacks: {
+        title: items => barras.value[items[0]!.dataIndex]!.mes,
         label: (ctx) => {
           const b = barras.value[ctx.dataIndex]!
           if (ctx.datasetIndex === 1) return ` Ganho: ${b.ganhoReal == null ? '—' : fmtBRL(b.ganhoReal)}`

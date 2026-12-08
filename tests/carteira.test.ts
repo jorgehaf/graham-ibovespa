@@ -86,23 +86,24 @@ describe('preço médio', () => {
 })
 
 describe('evolução', () => {
-  it('uma barra por dia; ganho negativo não vira barra laranja', () => {
+  it('uma barra por mês; ganho negativo não vira barra laranja', () => {
     const b = barrasEvolucao([
-      { data: '2026-12-08', valor: 110, ganho: -5 },
-      { data: '2026-12-07', valor: 100, ganho: 10 }
+      { data: '2027-01-04', valor: 110, ganho: -5 },
+      { data: '2026-12-08', valor: 100, ganho: 10 },
+      { data: '2026-12-07', valor: 90, ganho: 1 }
     ])
-    expect(b.map(x => x.rotulo)).toEqual(['07/12', '08/12'])
-    expect(b[0]).toMatchObject({ valor: 100, ganho: 10, ganhoReal: 10 })
+    expect(b.map(x => x.rotulo)).toEqual(['dez/2026', 'jan/2027'])
+    expect(b[0]).toMatchObject({ mes: 'dezembro de 2026', valor: 100, ganho: 10, ganhoReal: 10 })
     expect(b[1]).toMatchObject({ ganho: 0, ganhoReal: -5 })
   })
 
-  it('mais de 31 dias: o último dia de cada mês', () => {
+  it('o último dia de cada mês', () => {
     const pts = Array.from({ length: 40 }, (_, i) => {
       const d = new Date(Date.UTC(2026, 10, 1 + i))
       return { data: d.toISOString().slice(0, 10), valor: i, ganho: 0 }
     })
     const b = barrasEvolucao(pts)
-    expect(b.map(x => x.rotulo)).toEqual(['nov/26', 'dez/26'])
+    expect(b.map(x => x.rotulo)).toEqual(['nov/2026', 'dez/2026'])
     expect(b[0]!.valor).toBe(29)
   })
 })
