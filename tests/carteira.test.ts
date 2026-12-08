@@ -64,3 +64,23 @@ describe('carteira', () => {
     expect(validarCarteira({ ativos: [] })).toEqual([])
   })
 })
+
+describe('preço médio', () => {
+  it('investido = quantidade × preço médio', () => {
+    const bb = avaliarAtivo({ classe: 'acoes', nome: 'BB', ticker: 'ITUB4', quantidade: 94, precoMedio: 15.96 }, precos)
+    expect(bb.investido).toBeCloseTo(1500.24, 2)
+    expect(bb.ganho).toBeCloseTo(94 * 40 - 1500.24, 2)
+  })
+
+  it('sem custo, o ganho fica em branco e sai do total', () => {
+    const r = resumirCarteira({ ativos: [
+      { classe: 'renda-fixa', nome: 'Caixinha', valorAtual: 1000 },
+      { classe: 'cripto', nome: 'Cripto', valorAtual: 80, investido: 100 }
+    ] }, precos)
+    expect(r.ativos.find(a => a.nome === 'Caixinha')!.ganho).toBeNull()
+    expect(r.valor).toBe(1080)
+    expect(r.investido).toBe(100)
+    expect(r.ganho).toBe(-20)
+    expect(r.semCusto).toEqual(['Caixinha'])
+  })
+})

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CLASSES, type CarteiraResposta, type Classe } from '#shared/carteira'
+import { CLASSES, MODELOS, type CarteiraResposta, type Classe, type Modelo } from '#shared/carteira'
 
 useHead({ title: 'Meus investimentos' })
 
@@ -15,13 +15,25 @@ const classeLabel = (c: Classe) => CLASSES[c].label
 const corDa = (c: Classe) => `var(${CLASSES[c].color})`
 const tomDe = (v: number | null | undefined) => v == null || Math.abs(v) < 0.005 ? '' : v > 0 ? 'text-[var(--pass)]' : 'text-[var(--fail)]'
 const sinal = (v: number) => v > 0 ? '+' : v < 0 ? '-' : ''
-const fmtGanho = (v: number) => `${sinal(v)}${fmtBRL(Math.abs(v), 0)}`
+const fmtGanho = (v: number | null) => v == null ? '' : `${sinal(v)}${fmtBRL(Math.abs(v), 0)}`
 
-const temMetas = computed(() => resumo.value?.classes.some(c => c.meta != null) ?? false)
+// Divisão de referência: a meta do arquivo (se houver) ou um dos modelos prontos
+const modelos = computed<Modelo[]>(() => {
+  const metas = resumo.value?.classes.filter(c => c.meta != null)
+  const sua: Modelo[] = metas?.length
+    ? [{ id: 'sua', label: 'Sua meta', descricao: 'A divisão que você definiu no arquivo da carteira.', metas: Object.fromEntries(metas.map(c => [c.classe, c.meta!])) }]
+    : []
+  return [...sua, ...MODELOS]
+})
+const modeloId = useCookie<string>('carteira-modelo', { default: () => 'graham', maxAge: 60 * 60 * 24 * 365 })
+const modelo = computed(() => modelos.value.find(m => m.id === modeloId.value) ?? modelos.value[0]!)
+const linhas = computed(() => (resumo.value?.classes ?? [])
+  .map(c => ({ ...c, alvo: modelo.value.metas[c.classe] ?? 0 }))
+  .filter(c => c.valor > 0 || c.alvo > 0))
 const fonteLabel: Record<string, string> = {
   'cotacao': 'Cotação ao vivo',
   'cdi': 'Calculado pelo CDI (bruto, antes do IR)',
-  'manual': 'Valor digitado no arquivo',
+  'manual': 'Valor atual informado por você',
   'sem-preco': 'Sem cotação: entra pelo valor investido'
 }
 
@@ -67,10 +79,13 @@ const exemplo = `{
       <section class="mb-10">
         <p class="text-sm text-[var(--ink-2)]">Patrimônio</p>
         <p class="text-[clamp(2.2rem,5vw,3.4rem)] leading-none font-semibold tracking-[-0.02em] num mt-1">{{ fmtBRL(resumo.valor, 0) }}</p>
-        <p class="mt-3 text-lg">
+        <p v-if="resumo.ganho != null" class="mt-3 text-lg">
           <span class="font-semibold num" :class="tomDe(resumo.ganho)">{{ fmtGanho(resumo.ganho) }}</span>
           <span class="num ml-2" :class="tomDe(resumo.ganho)">({{ fmtPct(resumo.ganhoPct, 1, true) }})</span>
           <span class="text-[var(--ink-2)]"> sobre {{ fmtBRL(resumo.investido, 0) }} investidos</span>
+        </p>
+        <p v-if="resumo.semCusto.length" class="mt-1 text-sm text-[var(--ink-3)]">
+          Sem o valor investido, fora do ganho: {{ resumo.semCusto.join(', ') }}.
         </p>
         <p class="mt-2 text-sm text-[var(--ink-3)] flex items-center gap-2">
           <UIcon v-if="status === 'pending'" name="i-lucide-loader-circle" class="animate-spin" />
@@ -86,31 +101,32 @@ const exemplo = `{
         <!-- Distribuição por classe -->
         <section>
           <h2 class="text-xl font-semibold mb-4">Onde está o dinheiro</h2>
-          <div class="flex h-4 gap-[2px] rounded-full overflow-hidden" role="img" :aria-label="resumo.classes.map(c => `${c.label} ${fmtPct(c.peso)}`).join(', ')">
-            <div
-              v-for="c in resumo.classes.filter(c => c.peso > 0)"
-              :key="c.classe"
-              :style="{ flexGrow: c.peso, background: corDa(c.classe) }"
-              :title="`${c.label}: ${fmtPct(c.peso, 1)} (${fmtBRL(c.valor, 0)})`"
-            />
+          <ClientOnly>
+            <CarteiraPizza :classes="resumo.classes" />
+            <template #fallback><div class="h-[260px]" /></template>
+          </ClientOnly>
+          <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span class="text-sm text-[var(--ink-2)]">Comparar com</span>
+            <USelect v-model="modeloId" :items="modelos.map(m => ({ label: m.label, value: m.id }))" value-key="value" class="min-w-56" aria-label="Divisão de referência" />
           </div>
-          <ul class="mt-5 divide-y divide-[var(--band-edge)]">
-            <li v-for="c in resumo.classes" :key="c.classe" class="py-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+          <p class="mt-2 text-sm text-[var(--ink-3)]">{{ modelo.descricao }}</p>
+          <ul class="mt-4 divide-y divide-[var(--band-edge)]">
+            <li v-for="c in linhas" :key="c.classe" class="py-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
               <span class="flex items-center gap-2 font-medium">
                 <span class="inline-block size-2.5 rounded-full" :style="{ background: corDa(c.classe) }" />
                 {{ c.label }}
               </span>
-              <span class="num text-right font-semibold">{{ fmtPct(c.peso, 1) }}</span>
+              <span class="num text-right">
+                <span class="font-semibold">{{ fmtPct(c.peso, 1) }}</span>
+                <span class="text-[var(--ink-3)]"> de {{ fmtPct(c.alvo, c.alvo * 100 % 1 ? 1 : 0) }}</span>
+              </span>
               <span class="text-sm text-[var(--ink-2)] num pl-[18px]">
                 {{ fmtBRL(c.valor, 0) }}
-                <span :class="tomDe(c.ganho)">· {{ fmtGanho(c.ganho) }} ({{ fmtPct(c.ganhoPct, 1, true) }})</span>
+                <span v-if="c.ganho != null" :class="tomDe(c.ganho)">· {{ fmtGanho(c.ganho) }} ({{ fmtPct(c.ganhoPct, 1, true) }})</span>
               </span>
-              <span v-if="temMetas" class="text-sm text-right num" :class="c.meta == null ? 'text-[var(--ink-3)]' : 'text-[var(--ink-2)]'">
-                <template v-if="c.meta != null">
-                  meta {{ fmtPct(c.meta) }}
-                  <template v-if="Math.abs(c.peso - c.meta) >= 0.005">· {{ c.peso < c.meta ? 'faltam' : 'sobram' }} {{ fmtMoneyShort(Math.abs(c.meta - c.peso) * resumo.valor) }}</template>
-                </template>
-                <template v-else>sem meta</template>
+              <span class="text-sm text-right num text-[var(--ink-2)]">
+                <template v-if="Math.abs(c.peso - c.alvo) >= 0.005">{{ c.peso < c.alvo ? 'faltam' : 'sobram' }} {{ fmtMoneyShort(Math.abs(c.alvo - c.peso) * resumo.valor) }}</template>
+                <template v-else>na medida</template>
               </span>
             </li>
           </ul>
@@ -120,7 +136,7 @@ const exemplo = `{
         <section>
           <h2 class="text-xl font-semibold mb-4">Evolução</h2>
           <ClientOnly v-if="data!.historico.length >= 2">
-            <CarteiraEvolucao :pontos="data!.historico" />
+            <CarteiraEvolucao :pontos="data!.historico" :mostrar-investido="!resumo.semCusto.length" />
             <template #fallback><div class="h-[300px]" /></template>
           </ClientOnly>
           <p v-else class="text-[var(--ink-2)]">
@@ -161,9 +177,9 @@ const exemplo = `{
                 </td>
                 <td>{{ a.quantidade != null ? fmtNum(a.quantidade, a.quantidade % 1 ? 4 : 0) : '—' }}</td>
                 <td>{{ a.preco != null ? (a.classe === 'exterior' ? `US$ ${fmtNum(a.preco)}` : fmtBRL(a.preco)) : '—' }}</td>
-                <td>{{ fmtBRL(a.investido, 0) }}</td>
+                <td>{{ a.investido != null ? fmtBRL(a.investido, 0) : '—' }}</td>
                 <td class="font-semibold">{{ fmtBRL(a.valor, 0) }}</td>
-                <td :class="tomDe(a.ganho)">{{ fmtGanho(a.ganho) }}</td>
+                <td :class="tomDe(a.ganho)">{{ a.ganho != null ? fmtGanho(a.ganho) : '—' }}</td>
                 <td :class="tomDe(a.ganho)">{{ fmtPct(a.ganhoPct, 1, true) }}</td>
               </tr>
             </tbody>
