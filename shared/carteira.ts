@@ -1,6 +1,6 @@
 /**
  * Carteira pessoal: o que você tem, quanto pagou e quanto vale hoje.
- * Os dados ficam num arquivo local (.data/carteira.json), fora do git.
+ * Os dados ficam num arquivo local (dados-pessoais/carteira.json), fora do git.
  */
 
 export type Classe = 'renda-fixa' | 'acoes' | 'fii' | 'cripto' | 'exterior'
@@ -21,8 +21,10 @@ export interface Ativo {
   /** Código para buscar a cotação: ITUB4 (B3), BTC (cripto, em reais), AAPL (exterior, em dólar) */
   ticker?: string
   quantidade?: number
-  /** Quanto você pagou no total, em reais */
-  investido: number
+  /** Preço médio de compra; com a quantidade, dá o valor investido */
+  precoMedio?: number
+  /** Quanto você pagou no total, em reais (sem isso, o ganho fica em branco) */
+  investido?: number
   /** Renda fixa: data da aplicação (AAAA-MM-DD) */
   desde?: string
   /** Renda fixa: rendimento em % do CDI, ex.: 100 ou 110 */
@@ -53,7 +55,7 @@ export type Fonte = 'cotacao' | 'cdi' | 'manual' | 'sem-preco'
 
 export interface AtivoAvaliado extends Ativo {
   valor: number
-  ganho: number
+  ganho: number | null
   ganhoPct: number | null
   fonte: Fonte
   /** Preço unitário usado (na moeda da cotação) */
@@ -66,7 +68,7 @@ export interface ClasseResumo {
   color: string
   investido: number
   valor: number
-  ganho: number
+  ganho: number | null
   ganhoPct: number | null
   peso: number
   meta: number | null
@@ -77,11 +79,13 @@ export interface CarteiraResumo {
   classes: ClasseResumo[]
   investido: number
   valor: number
-  ganho: number
+  ganho: number | null
   ganhoPct: number | null
   dolar: number | null
   /** Ativos sem preço: entram pelo valor investido */
   semPreco: string[]
+  /** Ativos sem o valor investido: ficam fora do ganho total */
+  semCusto: string[]
 }
 
 export interface PontoHistorico {
@@ -101,7 +105,10 @@ export interface CarteiraResposta {
 
 const pct = (ganho: number, base: number) => base > 0 ? ganho / base : null
 
-export function avaliarAtivo(a: Ativo, p: Precos): AtivoAvaliado {
+export function avaliarAtivo(ativo: Ativo, p: Precos): AtivoAvaliado {
+  const a = ativo.investido == null && ativo.precoMedio != null && ativo.quantidade != null
+    ? { ...ativo, investido: ativo.precoMedio * ativo.quantidade }
+    : ativo
   const base = { ...a, preco: null as number | null }
   const t = a.ticker?.toUpperCase()
   let valor: number | null = null
@@ -114,7 +121,7 @@ export function avaliarAtivo(a: Ativo, p: Precos): AtivoAvaliado {
     const f = p.cdiDesde(a.desde, a.taxaCdi ?? 100)
     if (f != null) {
       // Valor bruto, antes do IR
-      valor = a.investido * f
+      valor = (a.investido ?? 0) * f
       fonte = 'cdi'
     }
   } else if (t && a.quantidade != null) {
@@ -129,34 +136,76 @@ export function avaliarAtivo(a: Ativo, p: Precos): AtivoAvaliado {
     }
   }
 
-  const v = valor ?? a.investido
+  const v = valor ?? a.investido ?? 0
+  if (a.investido == null) return { ...base, valor: v, ganho: null, ganhoPct: null, fonte }
   return { ...base, valor: v, ganho: v - a.investido, ganhoPct: pct(v - a.investido, a.investido), fonte }
+}
+
+/** Soma investido e ganho só dos ativos com custo conhecido. */
+function somar(ativos: AtivoAvaliado[]) {
+  const comCusto = ativos.filter(a => a.investido != null)
+  const investido = comCusto.reduce((s, a) => s + a.investido!, 0)
+  const ganho = comCusto.reduce((s, a) => s + a.ganho!, 0)
+  return { investido, ganho: comCusto.length ? ganho : null, ganhoPct: comCusto.length ? pct(ganho, investido) : null }
 }
 
 export function resumirCarteira(arq: CarteiraArquivo, p: Precos): CarteiraResumo {
   const ativos = arq.ativos.map(a => avaliarAtivo(a, p))
   const valor = ativos.reduce((s, a) => s + a.valor, 0)
-  const investido = ativos.reduce((s, a) => s + a.investido, 0)
-  const classes = (Object.keys(CLASSES) as Classe[])
-    .map((c) => {
-      const da = ativos.filter(a => a.classe === c)
-      const inv = da.reduce((s, a) => s + a.investido, 0)
-      const val = da.reduce((s, a) => s + a.valor, 0)
-      return {
-        classe: c, label: CLASSES[c].label, color: CLASSES[c].color,
-        investido: inv, valor: val, ganho: val - inv, ganhoPct: pct(val - inv, inv),
-        peso: valor > 0 ? val / valor : 0, meta: arq.metas?.[c] ?? null
-      }
-    })
-    .filter(c => c.valor > 0 || c.meta != null)
+  // Todas as classes, mesmo vazias: a tela compara com modelos que podem pedir qualquer uma
+  const classes = (Object.keys(CLASSES) as Classe[]).map((c) => {
+    const da = ativos.filter(a => a.classe === c)
+    const val = da.reduce((s, a) => s + a.valor, 0)
+    return {
+      classe: c, label: CLASSES[c].label, color: CLASSES[c].color,
+      valor: val, ...somar(da),
+      peso: valor > 0 ? val / valor : 0, meta: arq.metas?.[c] ?? null
+    }
+  })
   return {
     ativos: ativos.sort((a, b) => b.valor - a.valor),
     classes,
-    investido, valor, ganho: valor - investido, ganhoPct: pct(valor - investido, investido),
+    valor, ...somar(ativos),
     dolar: p.dolar,
-    semPreco: ativos.filter(a => a.fonte === 'sem-preco').map(a => a.nome)
+    semPreco: ativos.filter(a => a.fonte === 'sem-preco').map(a => a.nome),
+    semCusto: ativos.filter(a => a.investido == null).map(a => a.nome)
   }
 }
+
+export interface Modelo {
+  id: string
+  label: string
+  descricao: string
+  metas: Partial<Record<Classe, number>>
+}
+
+/** Divisões de referência para comparar com a carteira. */
+export const MODELOS: Modelo[] = [
+  {
+    id: 'graham',
+    label: 'Graham: metade e metade',
+    descricao: 'O investidor defensivo de Graham divide entre ações e renda fixa, nunca menos de 25% nem mais de 75% em cada. O ponto de partida é 50% e 50%. Ele não fala de FIIs, exterior nem cripto: aqui a metade de renda variável fica dividida em 30% ações, 10% FIIs e 10% exterior, sem cripto.',
+    metas: { 'renda-fixa': 0.5, 'acoes': 0.3, 'fii': 0.1, 'exterior': 0.1 }
+  },
+  {
+    id: 'quatro',
+    label: '25% em cada (sem cripto)',
+    descricao: 'Partes iguais entre renda fixa, ações, FIIs e exterior.',
+    metas: { 'renda-fixa': 0.25, 'acoes': 0.25, 'fii': 0.25, 'exterior': 0.25 }
+  },
+  {
+    id: 'cinco',
+    label: '20% em cada',
+    descricao: 'Partes iguais entre as cinco classes, cripto incluída.',
+    metas: { 'renda-fixa': 0.2, 'acoes': 0.2, 'fii': 0.2, 'exterior': 0.2, 'cripto': 0.2 }
+  },
+  {
+    id: 'cripto10',
+    label: '22,5% em cada + 10% cripto',
+    descricao: 'Partes iguais entre renda fixa, ações, FIIs e exterior, com 10% em cripto.',
+    metas: { 'renda-fixa': 0.225, 'acoes': 0.225, 'fii': 0.225, 'exterior': 0.225, 'cripto': 0.1 }
+  }
+]
 
 /** Guarda um ponto por dia (o último do dia vale). */
 export function registrarPonto(hist: PontoHistorico[], ponto: PontoHistorico, max = 3650): PontoHistorico[] {
@@ -175,7 +224,8 @@ export function validarCarteira(arq: unknown): string[] {
     const onde = `Ativo ${i + 1}${x?.nome ? ` (${x.nome})` : ''}`
     if (!x || !(x.classe in CLASSES)) erros.push(`${onde}: classe precisa ser ${Object.keys(CLASSES).join(', ')}.`)
     if (!x?.nome) erros.push(`${onde}: falta o nome.`)
-    if (typeof x?.investido !== 'number') erros.push(`${onde}: "investido" precisa ser um número.`)
+    if (x?.investido != null && typeof x.investido !== 'number') erros.push(`${onde}: "investido" precisa ser um número.`)
+    if (x?.investido == null && x?.valorAtual == null && x?.quantidade == null) erros.push(`${onde}: informe "investido", "valorAtual" ou "quantidade".`)
     if (x?.desde && !/^\d{4}-\d{2}-\d{2}$/.test(x.desde)) erros.push(`${onde}: "desde" no formato AAAA-MM-DD.`)
   })
   return erros

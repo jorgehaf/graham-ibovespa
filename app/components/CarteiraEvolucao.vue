@@ -8,7 +8,7 @@ import type { PontoHistorico } from '#shared/carteira'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend)
 
-const props = defineProps<{ pontos: PontoHistorico[] }>()
+const props = defineProps<{ pontos: PontoHistorico[], mostrarInvestido?: boolean }>()
 
 const colorMode = useColorMode()
 const palette = ref<Record<string, string>>({})
@@ -56,7 +56,7 @@ const data = computed<ChartData<'line'>>(() => ({
       pointHoverBorderColor: palette.value['--paper'] || '#fff',
       tension: 0
     },
-    {
+    ...(props.mostrarInvestido === false ? [] : [{
       label: 'Quanto você colocou',
       data: props.pontos.map(p => p.investido),
       borderColor: palette.value['--ink-3'] || '#888',
@@ -67,7 +67,7 @@ const data = computed<ChartData<'line'>>(() => ({
       pointHoverRadius: 4,
       tension: 0,
       stepped: true
-    }
+    }])
   ]
 }))
 
