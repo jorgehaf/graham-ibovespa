@@ -6,9 +6,9 @@ useHead({ title: 'Meus investimentos' })
 const { data, error, refresh, status } = await useFetch<CarteiraResposta>('/api/carteira')
 const resumo = computed(() => data.value?.resumo ?? null)
 
-// Cotações mudam durante o pregão: atualiza a cada 5 minutos com a tela aberta
+// Atualiza a cada minuto com a tela aberta (cripto negocia 24 horas; a B3 vem com atraso do Yahoo)
 let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => { timer = setInterval(() => refresh(), 5 * 60_000) })
+onMounted(() => { timer = setInterval(() => refresh(), 60_000) })
 onBeforeUnmount(() => clearInterval(timer))
 
 const classeLabel = (c: Classe) => CLASSES[c].label
@@ -175,7 +175,7 @@ const exemplo = `{
                     {{ classeLabel(a.classe) }}
                   </span>
                 </td>
-                <td>{{ a.quantidade != null ? fmtNum(a.quantidade, a.quantidade % 1 ? 4 : 0) : '—' }}</td>
+                <td>{{ a.quantidade != null ? fmtNum(a.quantidade, a.classe === 'cripto' ? 8 : a.quantidade % 1 ? 4 : 0) : '—' }}</td>
                 <td>{{ a.preco != null ? (a.classe === 'exterior' ? `US$ ${fmtNum(a.preco)}` : fmtBRL(a.preco)) : '—' }}</td>
                 <td>{{ a.investido != null ? fmtBRL(a.investido) : '—' }}</td>
                 <td class="font-semibold">{{ fmtBRL(a.valor) }}</td>
