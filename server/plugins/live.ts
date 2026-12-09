@@ -2,6 +2,7 @@ import { marketPhase } from '#shared/market'
 import { hub } from '../utils/hub'
 import { currentQuotes, loadFundamentals, refreshQuotes } from '../utils/screener'
 import { startHistoryLoad } from '../utils/history'
+import { statusDesde } from '../utils/status'
 import { DAY } from '../utils/cache'
 
 /**
@@ -36,6 +37,8 @@ export default defineNitroPlugin(() => {
       if (now - lastQuotes >= intervalFor()) {
         await refreshQuotes(lastQuotes > 0)
         lastQuotes = Date.now()
+        // Registra o dia em que alguma ação muda de status
+        await statusDesde(hub.snapshot).catch(() => {})
       }
       // Só busca o histórico depois que as cotações chegaram (sem internet, não adianta)
       if (currentQuotes().length && now - lastFundamentals >= DAY) {

@@ -8,6 +8,10 @@ const live = useLive()
 const snapshot = computed(() => live.snapshot.value ?? (initial.value?.rows.length ? initial.value : null))
 const rows = computed(() => snapshot.value?.rows ?? [])
 
+// Há quantos dias cada ação está no status atual; atualiza quando a tabela muda
+const { data: desde, refresh: refreshDesde } = await useFetch<Record<string, { outcome: string, since: string, fonte: 'historico' | 'registro' | 'inicio' }>>('/api/graham/status', { server: false })
+watch(() => snapshot.value?.updatedAt, () => refreshDesde())
+
 const search = ref('')
 const outcome = ref<'todas' | Outcome>('todas')
 const onlyBelowFair = ref(false)
@@ -126,7 +130,7 @@ const errorText = computed(() => (error.value?.data as { message?: string } | un
       <span class="ml-auto text-sm text-[var(--ink-3)] num">{{ visible.length }} de {{ inMarket.length }} ações</span>
     </div>
 
-    <ScreenerTable v-if="visible.length" :rows="visible" />
+    <ScreenerTable v-if="visible.length" :rows="visible" :desde="desde ?? undefined" />
     <div v-else-if="snapshot" class="rounded-lg border border-[var(--band-edge)] p-10 text-center text-[var(--ink-2)]">
       Nenhuma ação com esses filtros. Tire um filtro para ver mais.
     </div>

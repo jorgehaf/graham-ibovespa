@@ -40,6 +40,12 @@ useHead({ title: 'Como funciona: Graham na B3' })
         vale mais que os outros: aparece mesmo que a ação passe nos demais critérios.
       </li>
       <li>
+        <strong class="text-[var(--ink)]">Tempo no status</strong>: o selo ao lado do código diz há quanto tempo a ação está
+        no resultado de hoje. Na primeira vez, é estimado pelo histórico mês a mês (6 dos 7 critérios, como no backteste);
+        se o histórico não tem o mesmo resultado, a contagem começa no dia em que a ação apareceu aqui. Daí em diante, cada
+        mudança de resultado zera a contagem.
+      </li>
+      <li>
         <strong class="text-[var(--ink)]">P/VP abaixo de 1</strong> quer dizer pagar menos que o patrimônio contábil.
         Não é o mesmo que "abaixo do que vale": às vezes o mercado desconta um risco real.
       </li>
