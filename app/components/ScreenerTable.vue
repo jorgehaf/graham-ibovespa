@@ -2,7 +2,32 @@
 import type { CriterionId, ScreenerRow, Verdict } from '#shared/types'
 import { CRITERIA_LABELS, compareRows } from '#shared/graham'
 
-const props = defineProps<{ rows: ScreenerRow[] }>()
+const props = defineProps<{ rows: ScreenerRow[], desde?: Record<string, { outcome: string, since: string, fonte: 'historico' | 'registro' | 'inicio' }> }>()
+
+const OUTCOME_TEXTO: Record<string, string> = { aprovada: 'Passa em tudo', quase: 'Falha em 1', reprovada: 'Falha em 2 ou mais', cara: 'Superestimada' }
+const hojeIso = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).toLocaleDateString('sv-SE')
+/** Dias corridos no status atual; só quando o registro é do mesmo status da linha */
+function diasNoStatus(r: ScreenerRow): { dias: number, dica: string } | null {
+  const d = props.desde?.[r.ticker]
+  if (!d || d.outcome !== r.outcome) return null
+  const dias = Math.max(0, Math.round((Date.parse(hojeIso()) - Date.parse(d.since)) / 86_400_000))
+  const quando = d.fonte === 'historico'
+    ? `desde ${fmtMonthLong(d.since)} (estimado pelo histórico mês a mês)`
+    : d.fonte === 'inicio'
+      ? `contando desde ${fmtDate(d.since)}: o histórico não tem o mesmo status para estimar antes`
+      : `desde ${fmtDate(d.since)}`
+  return { dias, dica: `${OUTCOME_TEXTO[r.outcome]} ${quando}` }
+}
+function fmtMonthLong(iso: string) {
+  const m = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+  return `${m[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`
+}
+function fmtDias(n: number) {
+  if (n < 1) return 'hoje'
+  if (n < 60) return `${n} ${n === 1 ? 'dia' : 'dias'}`
+  if (n < 730) return `${Math.round(n / 30.4)} meses`
+  return `${(n / 365.25).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} anos`
+}
 
 type NumKey = 'pl' | 'pvp' | 'plTimesPvp' | 'price' | 'fairPrice' | 'upside'
 type CritKey = `c${CriterionId}`
@@ -137,6 +162,12 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
                     {{ r.ticker }}
                     <UTooltip v-if="r.attention" :text="`Atenção: ${r.attention}`">
                       <UIcon name="i-lucide-triangle-alert" class="size-3.5 text-[var(--caveat)]" :aria-label="`Atenção: ${r.attention}`" />
+                    </UTooltip>
+                    <UTooltip v-if="diasNoStatus(r)" :text="diasNoStatus(r)!.dica">
+                      <span
+                        class="ml-0.5 px-1.5 py-px rounded-full text-[0.6875rem] leading-4 font-medium num whitespace-nowrap bg-[var(--band)] text-[var(--ink-2)] border border-[var(--band-edge)]"
+                        :aria-label="diasNoStatus(r)!.dica"
+                      >{{ fmtDias(diasNoStatus(r)!.dias) }}</span>
                     </UTooltip>
                   </div>
                   <div class="text-xs text-[var(--ink-3)] max-w-[11rem] truncate">{{ r.name }}</div>

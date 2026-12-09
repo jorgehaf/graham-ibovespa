@@ -120,25 +120,48 @@ export function screenAt(
   market: BtMarket,
   opts: { minScore: number, pool: number, excludeRetail: boolean, onlyIbov?: boolean }
 ): Candidate[] {
-  const t = market.calendar[i]!
-  const year = Math.floor(t / 10000)
-  const ym = ymOf(t)
+  const ym = ymOf(market.calendar[i]!)
   const out: Candidate[] = []
 
   for (const tk of tickers) {
     if (opts.excludeRetail && tk.retail) continue
     if (tk.universe && !tk.universe[ym]) continue
     if (opts.onlyIbov && !tk.ibov?.[ym]) continue
-    if (i > tk.lastIdx) continue
+    const g = gradeAt(i, tk, market)
+    if (!g) continue
+    if (g.product >= 22.5 || g.score < opts.minScore) continue
+    out.push({ ticker: tk.ticker, score: g.score, pl: g.pl, pvp: g.pvp, upside: Math.sqrt(22.5 / g.product) - 1 })
+  }
+
+  out.sort((a, b) => b.score - a.score || b.upside - a.upside)
+  return out.slice(0, opts.pool)
+}
+
+export interface Grade {
+  /** Critérios que passam, dos 6 testáveis no passado */
+  score: number
+  pl: number
+  pvp: number
+  /** P/L × P/VP; infinito com prejuízo */
+  product: number
+}
+
+/** Nota de Graham de uma ação num pregão do passado, com o que era público naquele dia. */
+export function gradeAt(i: number, tk: BtTicker, market: BtMarket): Grade | null {
+  const t = market.calendar[i]!
+  const year = Math.floor(t / 10000)
+  const ym = ymOf(t)
+  {
+    if (i > tk.lastIdx) return null
     const marketCap = tk.marketCap[ym]
-    if (!(marketCap != null && marketCap > 0)) continue
+    if (!(marketCap != null && marketCap > 0)) return null
 
     // Balanço com mais de um ano é de empresa que parou de entregar
     const last = asOf(tk.ttm, t)
-    if (!last || last.avail < t - 10000) continue
+    if (!last || last.avail < t - 10000) return null
     const ttm = last.value
     const eq = asOf(tk.equity, t)?.value
-    if (!(eq != null && eq > 0)) continue
+    if (!(eq != null && eq > 0)) return null
     const pl = ttm > 0 ? marketCap / ttm : -1
     const pvp = marketCap / eq
 
@@ -151,7 +174,7 @@ export function screenAt(
       if (a.revenue != null) revenue[a.fy] = a.revenue
       if (a.fy > fy) fy = a.fy
     }
-    if (!fy) continue
+    if (!fy) return null
     const years = Object.keys(ni).map(Number)
     const firstYear = years.length ? Math.min(...years) : 9999
     const y0 = Math.max(fy - 9, firstYear)
@@ -171,12 +194,38 @@ export function screenAt(
     }
     const score = Number(c1) + Number(c3) + Number(c4) + Number(c5) + Number(c6) + Number(c7)
     const product = pl > 0 ? pl * pvp : Infinity
-    if (product >= 22.5 || score < opts.minScore) continue
-    out.push({ ticker: tk.ticker, score, pl, pvp, upside: Math.sqrt(22.5 / product) - 1 })
+    return { score, pl, pvp, product }
   }
+}
 
-  out.sort((a, b) => b.score - a.score || b.upside - a.upside)
-  return out.slice(0, opts.pool)
+export type HistOutcome = 'aprovada' | 'quase' | 'reprovada' | 'cara'
+
+/** Status de Graham num pregão do passado, pelos 6 critérios testáveis. */
+export function outcomeAt(i: number, tk: BtTicker, market: BtMarket): HistOutcome | null {
+  const g = gradeAt(i, tk, market)
+  if (!g) return null
+  if (g.pl > 0 && g.product > 22.5) return 'cara'
+  const fails = 6 - g.score
+  return fails === 0 ? 'aprovada' : fails === 1 ? 'quase' : 'reprovada'
+}
+
+/**
+ * Desde quando a ação está no status de hoje, voltando mês a mês (o valor de mercado do
+ * histórico é do 1º pregão de cada mês). Devolve o 1º pregão do mês mais antigo da sequência,
+ * ou null se o histórico de hoje já não bate com o status ao vivo.
+ */
+export function statusSince(tk: BtTicker, market: BtMarket, outcome: HistOutcome): number | null {
+  const cal = market.calendar
+  const starts: number[] = []
+  for (let i = Math.min(tk.lastIdx, cal.length - 1); i >= 0; i--) {
+    if (i === 0 || ymOf(cal[i]!) !== ymOf(cal[i - 1]!)) starts.push(i)
+  }
+  let since: number | null = null
+  for (const i of starts) {
+    if (outcomeAt(i, tk, market) !== outcome) break
+    since = cal[i]!
+  }
+  return since
 }
 
 /* --------------------------------- Simulação --------------------------------- */
