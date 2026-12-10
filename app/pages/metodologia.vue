@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CRITERIA_LABELS } from '#shared/graham'
+import { FII_CRITERIA } from '#shared/fii'
 
 useHead({ title: 'Como funciona: Graham na B3' })
 </script>
@@ -64,6 +65,24 @@ useHead({ title: 'Como funciona: Graham na B3' })
       O servidor que roda na sua máquina busca as cotações a cada 5 minutos durante o pregão (10h às 18h30) e de hora em
       hora fora dele, e manda as mudanças para a tela na hora. Balanços, setores e proventos são baixados uma vez
       por dia e guardados em disco, então o segundo início é bem mais rápido.
+    </p>
+
+    <h2 class="mt-10 text-xl font-semibold">Fundos imobiliários</h2>
+    <p class="mt-3 text-[var(--ink-2)]">
+      A aba FIIs olha os fundos do IFIX e os da sua carteira por seis critérios, adaptados do Graham, do Décio Bazin
+      (rendimento) e do Brad Thomas (REITs dos Estados Unidos). Cada um passa, fica com ressalva ou reprova:
+    </p>
+    <ol class="mt-3 list-decimal pl-6 space-y-2 text-[var(--ink-2)]">
+      <li><strong class="text-[var(--ink)]">{{ FII_CRITERIA[1].short }}</strong>: P/VP abaixo de 1 passa; até 1,05 fica com ressalva. O valor patrimonial vem do laudo de avaliação do fundo, que pode estar otimista.</li>
+      <li><strong class="text-[var(--ink)]">{{ FII_CRITERIA[2].short }}</strong>: rendimentos dos últimos 12 meses sobre a cotação de hoje, contra o CDI dos últimos 12 meses menos 15% de imposto de renda (o rendimento do fundo é isento para pessoa física). Até 85% do piso fica com ressalva.</li>
+      <li><strong class="text-[var(--ink)]">{{ FII_CRITERIA[3].short }}</strong>: pelos informes mensais à CVM dos últimos 5 anos. Passa quem pagou em todos os meses (até 2 de folga) e não cortou mais de 20% de um ano para o outro. O corte é medido sobre o valor patrimonial, para um desdobramento de cotas não parecer corte. Mês sem informe não conta contra.</li>
+      <li><strong class="text-[var(--ink)]">{{ FII_CRITERIA[4].short }}</strong>: patrimônio de R$ 1 bilhão e R$ 2 milhões negociados por dia passam; metade disso fica com ressalva.</li>
+      <li><strong class="text-[var(--ink)]">{{ FII_CRITERIA[5].short }}</strong>: dívidas (sem os rendimentos a pagar) até 15% do ativo passam, até 30% ficam com ressalva. Nos fundos com imóveis, a vacância física também conta: até 10% passa, até 20% fica com ressalva.</li>
+      <li><strong class="text-[var(--ink)]">{{ FII_CRITERIA[6].short }}</strong>: fundo de imóveis passa com 5 imóveis ou mais e nenhum acima de 30% da receita; fundo de papel ou de fundos, com 20 títulos ou mais e nenhum acima de 15% do total. A diversificação entre fundos (10 a 30 na carteira) fica por sua conta.</li>
+    </ol>
+    <p class="mt-3 text-[var(--ink-2)]">
+      O tipo (tijolo, papel, fundo de fundos ou híbrido) sai da composição do ativo no último informe: mais de 60% numa
+      classe define o tipo. Inadimplência dos fundos de papel não entra, porque o informe à CVM não traz esse número.
     </p>
 
     <h2 class="mt-10 text-xl font-semibold">Backteste</h2>

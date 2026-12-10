@@ -115,3 +115,49 @@ export async function getIbovespaDaily(from: Date, to: Date): Promise<{ d: numbe
     return out
   })
 }
+
+interface FiiChart {
+  chart: {
+    result: {
+      timestamp?: number[]
+      events?: { dividends?: Record<string, { amount: number, date: number }> }
+      indicators: { quote: { close: (number | null)[], volume: (number | null)[] }[] }
+    }[] | null
+  }
+}
+
+/**
+ * Rendimentos por cota (data ex) dos últimos 6 anos e a média negociada por dia nas últimas
+ * 13 semanas, em R$, num só pedido semanal.
+ */
+export async function getYahooFiiHistory(ticker: string): Promise<{ rendimentos: { data: string, valor: number }[], volumeDiario: number | null }> {
+  return cached(`yahoo:fii:${ticker}`, DAY, async () => {
+    const now = Math.floor(Date.now() / 1000)
+    // Com início recente o Yahoo corta os rendimentos mais antigos; desde 2000 vem a série inteira
+    const from = 946684800
+    let j: FiiChart
+    try {
+      j = await fetchJson<FiiChart>(`${Q1}/v8/finance/chart/${ticker}.SA?period1=${from}&period2=${now}&interval=1wk&events=div`, { gapMs: GAP })
+    } catch (e) {
+      if ((e as SourceError).status === 404) return { rendimentos: [], volumeDiario: null }
+      throw e
+    }
+    const r = j.chart.result?.[0]
+    const rendimentos = Object.values(r?.events?.dividends ?? {})
+      .map(d => ({ data: new Date(d.date * 1000 - 3 * 3600 * 1000).toISOString().slice(0, 10), valor: d.amount }))
+      .sort((a, b) => a.data.localeCompare(b.data))
+    const q = r?.indicators.quote[0]
+    let total = 0
+    let semanas = 0
+    const n = r?.timestamp?.length ?? 0
+    for (let i = Math.max(0, n - 14); i < n - 1; i++) {
+      // A última semana está pela metade: fica de fora
+      const c = q?.close[i]
+      const v = q?.volume[i]
+      if (c == null || v == null) continue
+      total += c * v
+      semanas++
+    }
+    return { rendimentos, volumeDiario: semanas ? total / (semanas * 5) : null }
+  })
+}

@@ -5,6 +5,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import {
+  aplicarMovimentacoes,
   fatorCdi, registrarPonto, resumirCarteira, validarCarteira,
   type CarteiraArquivo, type CarteiraResposta, type PontoHistorico, type Precos
 } from '#shared/carteira'
@@ -24,6 +25,13 @@ async function lerJson<T>(arquivo: string): Promise<T | null> {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null
     throw e
   }
+}
+
+/** Códigos dos fundos imobiliários da carteira, já com as compras e vendas registradas */
+export async function fiisDaCarteira(): Promise<string[]> {
+  const arq = await lerJson<CarteiraArquivo>(resolve(pasta(), 'carteira.json'))
+  if (!arq || validarCarteira(arq).length) return []
+  return aplicarMovimentacoes(arq).ativos.filter(a => a.classe === 'fii' && a.ticker).map(a => a.ticker!.toUpperCase())
 }
 
 const hoje = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).toLocaleDateString('sv-SE')
