@@ -3,6 +3,7 @@ const config = useRuntimeConfig()
 const links = [
   { to: '/', label: 'Início' },
   { to: '/graham', label: 'Graham' },
+  { to: '/fiis', label: 'FIIs' },
   { to: '/backteste', label: 'Backteste' },
   { to: '/metodologia', label: 'Como funciona' }
 ]

@@ -18,7 +18,7 @@ export default defineNuxtConfig({
       icons: [
         'lucide:check', 'lucide:x', 'lucide:minus', 'lucide:trending-up', 'lucide:chevron-down', 'lucide:chevron-up',
         'lucide:chevrons-up-down', 'lucide:search', 'lucide:sun', 'lucide:moon', 'lucide:monitor',
-        'lucide:loader-circle', 'lucide:circle-alert', 'lucide:info', 'lucide:triangle-alert', 'lucide:arrow-up-down'
+        'lucide:loader-circle', 'lucide:circle-alert', 'lucide:info', 'lucide:triangle-alert', 'lucide:arrow-up-down', 'lucide:rotate-ccw'
       ]
     }
   },
@@ -50,7 +50,7 @@ export default defineNuxtConfig({
       cache: { driver: 'fs', base: './.data/cache' }
     },
     prerender: isDemo
-      ? { routes: ['/', '/graham', '/backteste', '/metodologia', '/api/screener', '/api/backtest/demo'], crawlLinks: true }
+      ? { routes: ['/', '/graham', '/fiis', '/backteste', '/metodologia', '/api/screener', '/api/backtest/demo'], crawlLinks: true }
       : undefined
   },
 

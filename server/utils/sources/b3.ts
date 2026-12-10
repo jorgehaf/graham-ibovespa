@@ -157,3 +157,17 @@ export async function getIbovespaPortfolio(): Promise<Map<string, number>> {
   })
   return new Map(list)
 }
+
+/** Fundos do IFIX hoje, com a participação de cada um (%) */
+export async function getIfixPortfolio(): Promise<Map<string, number>> {
+  const list = await cached('b3:carteira-ifix', DAY / 2, async () => {
+    const b64 = btoa(JSON.stringify({ language: 'pt-br', pageNumber: 1, pageSize: 200, index: 'IFIX', segment: '1' }))
+    const j = await fetchJson<{ results?: { cod: string, part: string }[] }>(
+      `https://sistemaswebb3-listados.b3.com.br/indexProxy/indexCall/GetPortfolioDay/${b64}`,
+      { gapMs: 350 }
+    )
+    if (!j.results?.length) throw new Error('a B3 devolveu a carteira do IFIX vazia')
+    return j.results.map(r => [r.cod.trim(), brNumber(r.part)] as [string, number])
+  })
+  return new Map(list)
+}
