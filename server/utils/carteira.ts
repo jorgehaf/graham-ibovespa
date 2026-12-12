@@ -37,7 +37,9 @@ export async function fiisDaCarteira(): Promise<string[]> {
 const hoje = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).toLocaleDateString('sv-SE')
 
 async function precosPara(arq: CarteiraArquivo): Promise<Precos> {
-  const tickers = (c: string) => arq.ativos.filter(a => a.classe === c && a.ticker).map(a => a.ticker!.toUpperCase())
+  // Um ativo novo pode existir só nas movimentações
+  const { ativos } = aplicarMovimentacoes(arq)
+  const tickers = (c: string) => ativos.filter(a => a.classe === c && a.ticker).map(a => a.ticker!.toUpperCase())
   const b3 = [...tickers('acoes'), ...tickers('fii')]
   const cripto = tickers('cripto')
   const exterior = tickers('exterior')
