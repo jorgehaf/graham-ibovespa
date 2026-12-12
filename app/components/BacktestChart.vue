@@ -8,6 +8,7 @@ import type { BenchmarkResult, StrategyResult } from '#shared/types'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend)
 
+const { t, idioma, fmtBRL, fmtBRLCurto, fmtData, fmtMesCurto } = useTexto()
 const props = defineProps<{ strategies: StrategyResult[], benchmarks: BenchmarkResult[] }>()
 
 interface ChartSeries { key: string, name: string, values: number[], colorVar: string }
@@ -17,16 +18,16 @@ const series = computed<ChartSeries[]>(() => {
   const s = (k: string) => props.strategies.find(x => x.key === k)
   const b = (k: string) => props.benchmarks.find(x => x.key === k)
   const list: (ChartSeries | null)[] = [
-    s('target') ? { key: 'target', name: 'Suas regras (vende com a meta)', values: s('target')!.curve.map(p => p.value), colorVar: '--series-1' } : null,
-    b('ibov') ? { key: 'ibov', name: 'Ibovespa', values: b('ibov')!.curve.map(p => p.value), colorVar: '--series-3' } : null,
-    b('cdi') ? { key: 'cdi', name: 'CDI', values: b('cdi')!.curve.map(p => p.value), colorVar: '--series-4' } : null,
-    b('poupanca') ? { key: 'poupanca', name: 'Poupança', values: b('poupanca')!.curve.map(p => p.value), colorVar: '--series-5' } : null
+    s('target') ? { key: 'target', name: t('backteste.suasRegrasGrafico'), values: s('target')!.curve.map(p => p.value), colorVar: '--series-1' } : null,
+    b('ibov') ? { key: 'ibov', name: t('backteste.indices.ibov'), values: b('ibov')!.curve.map(p => p.value), colorVar: '--series-3' } : null,
+    b('cdi') ? { key: 'cdi', name: t('backteste.indices.cdi'), values: b('cdi')!.curve.map(p => p.value), colorVar: '--series-4' } : null,
+    b('poupanca') ? { key: 'poupanca', name: t('backteste.indices.poupanca'), values: b('poupanca')!.curve.map(p => p.value), colorVar: '--series-5' } : null
   ]
   return list.filter((x): x is ChartSeries => x !== null)
 })
 
 const labels = computed(() => (props.strategies[0]?.curve ?? props.benchmarks[0]?.curve ?? []).map((p, i, arr) =>
-  i === arr.length - 1 ? fmtDate(p.date) : fmtMonth(p.date)))
+  i === arr.length - 1 ? fmtData(p.date) : fmtMesCurto(p.date)))
 
 const colorMode = useColorMode()
 const palette = ref<Record<string, string>>({})
@@ -76,7 +77,7 @@ const endLabel: Plugin<'line'> = {
     ctx.fillStyle = palette.value['--ink'] || '#111'
     ctx.textAlign = 'right'
     ctx.textBaseline = 'bottom'
-    ctx.fillText(fmtMoneyShort(value), last.x - 6, last.y - 8)
+    ctx.fillText(fmtBRLCurto(value), last.x - 6, last.y - 8)
     ctx.restore()
   }
 }
@@ -100,6 +101,7 @@ const data = computed<ChartData<'line'>>(() => ({
 }))
 
 const options = computed<ChartOptions<'line'>>(() => ({
+  locale: idioma.value,
   responsive: true,
   maintainAspectRatio: false,
   animation: false,
@@ -143,7 +145,7 @@ const options = computed<ChartOptions<'line'>>(() => ({
     y: {
       grid: { color: palette.value['--chart-grid'] },
       border: { display: false },
-      ticks: { color: palette.value['--ink-2'], font: { size: 12 }, callback: v => fmtMoneyShort(Number(v)) }
+      ticks: { color: palette.value['--ink-2'], font: { size: 12 }, callback: v => fmtBRLCurto(Number(v)) }
     }
   }
 }))
@@ -151,6 +153,6 @@ const options = computed<ChartOptions<'line'>>(() => ({
 
 <template>
   <div class="h-[440px]">
-    <Line :data="data" :options="options" :plugins="[crosshair, endLabel]" aria-label="Gráfico da evolução da carteira" role="img" />
+    <Line :data="data" :options="options" :plugins="[crosshair, endLabel]" :aria-label="t('backteste.grafico')" role="img" />
   </div>
 </template>

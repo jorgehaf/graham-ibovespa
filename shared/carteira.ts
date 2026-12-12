@@ -3,15 +3,17 @@
  * Os dados ficam num arquivo local (dados-pessoais/carteira.json), fora do git.
  */
 
+import { msg, type Msg } from './msg'
+
 export type Classe = 'renda-fixa' | 'acoes' | 'fii' | 'cripto' | 'exterior'
 
 /** Ordem fixa (cores vizinhas conferidas para daltonismo no claro e no escuro). */
-export const CLASSES: Record<Classe, { label: string, color: string }> = {
-  'exterior': { label: 'Exterior', color: '--series-5' },
-  'renda-fixa': { label: 'Renda fixa', color: '--series-4' },
-  'fii': { label: 'Fundos imobiliários', color: '--series-3' },
-  'acoes': { label: 'Ações', color: '--series-1' },
-  'cripto': { label: 'Bitcoin', color: '--series-2' }
+export const CLASSES: Record<Classe, { color: string }> = {
+  'exterior': { color: '--series-5' },
+  'renda-fixa': { color: '--series-4' },
+  'fii': { color: '--series-3' },
+  'acoes': { color: '--series-1' },
+  'cripto': { color: '--series-2' }
 }
 
 export interface Ativo {
@@ -89,7 +91,6 @@ export interface AtivoAvaliado extends Ativo {
 
 export interface ClasseResumo {
   classe: Classe
-  label: string
   color: string
   investido: number
   valor: number
@@ -125,9 +126,7 @@ export interface PontoHistorico {
 }
 
 export interface BarraEvolucao {
-  /** dez/2026 */
-  rotulo: string
-  /** dezembro de 2026 */
+  /** AAAA-MM */
   mes: string
   data: string
   valor: number
@@ -137,19 +136,14 @@ export interface BarraEvolucao {
   ganhoReal: number | null
 }
 
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
-
 /** Uma barra por mês, com o último dia guardado de cada mês (o mês atual mostra o valor de hoje). */
 export function barrasEvolucao(pontos: PontoHistorico[]): BarraEvolucao[] {
   const ultimo = new Map<string, PontoHistorico>()
   for (const p of [...pontos].sort((a, b) => a.data.localeCompare(b.data))) ultimo.set(p.data.slice(0, 7), p)
   return [...ultimo.values()].map((p) => {
-    const [y, m] = p.data.split('-')
-    const nome = MESES[Number(m) - 1]!
     const g = p.ganho ?? null
     return {
-      rotulo: `${nome.slice(0, 3)}/${y}`,
-      mes: `${nome} de ${y}`,
+      mes: p.data.slice(0, 7),
       data: p.data,
       valor: p.valor,
       ganho: g != null && g > 0 ? g : 0,
@@ -164,7 +158,8 @@ export interface CarteiraResposta {
   atualizadoEm: string
   /** Caminho do arquivo, para a tela explicar onde editar */
   arquivo: string
-  erro: string | null
+  /** Problemas no arquivo; vazia quando está tudo certo */
+  erros: Msg[]
 }
 
 const pct = (ganho: number, base: number) => base > 0 ? ganho / base : null
@@ -220,7 +215,7 @@ const centavos = (v: number) => Math.round(v * 100) / 100
  * Compra soma quantidade e custo (o preço médio sai daí); venda tira pelo preço médio.
  * A conta de origem ou destino (ex.: a caixinha) perde ou ganha o total, no saldo e no investido.
  */
-export function aplicarMovimentacoes(arq: CarteiraArquivo): { ativos: Ativo[], movimentacoes: MovimentacaoRegistrada[], erros: string[] } {
+export function aplicarMovimentacoes(arq: CarteiraArquivo): { ativos: Ativo[], movimentacoes: MovimentacaoRegistrada[], erros: Msg[] } {
   const ativos: Ativo[] = arq.ativos.map((a) => {
     const investido = a.investido ?? (a.precoMedio != null && a.quantidade != null ? a.precoMedio * a.quantidade : undefined)
     return { ...a, investido }
@@ -229,7 +224,7 @@ export function aplicarMovimentacoes(arq: CarteiraArquivo): { ativos: Ativo[], m
     const r = ref.toUpperCase()
     return ativos.find(a => a.ticker?.toUpperCase() === r || a.nome.toUpperCase() === r)
   }
-  const erros: string[] = []
+  const erros: Msg[] = []
   const registradas: MovimentacaoRegistrada[] = []
   const ordem = [...(arq.movimentacoes ?? [])].sort((a, b) => a.data.localeCompare(b.data))
   for (const m of ordem) {
@@ -239,7 +234,7 @@ export function aplicarMovimentacoes(arq: CarteiraArquivo): { ativos: Ativo[], m
       ativos.push(alvo)
     }
     if (!alvo) {
-      erros.push(`Movimentação de ${m.data}: ativo "${m.ativo}" não está na carteira (para um novo, informe "classe").`)
+      erros.push(msg('erros.carteira.ativoDesconhecido', { data: m.data, ativo: m.ativo }))
       continue
     }
     let resultado: number | null = null
@@ -263,7 +258,7 @@ export function aplicarMovimentacoes(arq: CarteiraArquivo): { ativos: Ativo[], m
     if (m.conta) {
       const conta = achar(m.conta)
       if (!conta) {
-        erros.push(`Movimentação de ${m.data}: conta "${m.conta}" não está na carteira.`)
+        erros.push(msg('erros.carteira.contaDesconhecida', { data: m.data, conta: m.conta }))
       } else {
         const sinal = m.tipo === 'compra' ? -1 : 1
         if (conta.valorAtual != null) conta.valorAtual = centavos(conta.valorAtual + sinal * m.total)
@@ -284,7 +279,7 @@ export function resumirCarteira(arq: CarteiraArquivo, p: Precos): CarteiraResumo
     const da = ativos.filter(a => a.classe === c)
     const val = da.reduce((s, a) => s + a.valor, 0)
     return {
-      classe: c, label: CLASSES[c].label, color: CLASSES[c].color,
+      classe: c, color: CLASSES[c].color,
       valor: val, ...somar(da),
       peso: valor > 0 ? val / valor : 0, meta: arq.metas?.[c] ?? null
     }
@@ -302,7 +297,6 @@ export function resumirCarteira(arq: CarteiraArquivo, p: Precos): CarteiraResumo
 
 export interface Modelo {
   id: string
-  label: string
   metas: Partial<Record<Classe, number>>
 }
 
@@ -310,22 +304,18 @@ export interface Modelo {
 export const MODELOS: Modelo[] = [
   {
     id: 'graham',
-    label: 'Graham: metade e metade',
     metas: { 'renda-fixa': 0.5, 'acoes': 0.3, 'fii': 0.1, 'exterior': 0.1 }
   },
   {
     id: 'quatro',
-    label: '25% em cada (sem Bitcoin)',
     metas: { 'renda-fixa': 0.25, 'acoes': 0.25, 'fii': 0.25, 'exterior': 0.25 }
   },
   {
     id: 'cinco',
-    label: '20% em cada',
     metas: { 'renda-fixa': 0.2, 'acoes': 0.2, 'fii': 0.2, 'exterior': 0.2, 'cripto': 0.2 }
   },
   {
     id: 'cripto10',
-    label: '22,5% em cada + 10% Bitcoin',
     metas: { 'renda-fixa': 0.225, 'acoes': 0.225, 'fii': 0.225, 'exterior': 0.225, 'cripto': 0.1 }
   }
 ]
@@ -339,25 +329,29 @@ export function registrarPonto(hist: PontoHistorico[], ponto: PontoHistorico, ma
 }
 
 /** Confere o arquivo e devolve a lista de problemas (vazia = ok). */
-export function validarCarteira(arq: unknown): string[] {
-  const erros: string[] = []
+export function validarCarteira(arq: unknown): Msg[] {
+  const erros: Msg[] = []
   const a = arq as CarteiraArquivo
-  if (!a || !Array.isArray(a.ativos)) return ['O arquivo precisa ter uma lista "ativos".']
+  if (!a || !Array.isArray(a.ativos)) return [msg('erros.carteira.semAtivos')]
   a.ativos.forEach((x, i) => {
-    const onde = `Ativo ${i + 1}${x?.nome ? ` (${x.nome})` : ''}`
-    if (!x || !(x.classe in CLASSES)) erros.push(`${onde}: classe precisa ser ${Object.keys(CLASSES).join(', ')}.`)
-    if (!x?.nome) erros.push(`${onde}: falta o nome.`)
-    if (x?.investido != null && typeof x.investido !== 'number') erros.push(`${onde}: "investido" precisa ser um número.`)
-    if (x?.investido == null && x?.valorAtual == null && x?.quantidade == null) erros.push(`${onde}: informe "investido", "valorAtual" ou "quantidade".`)
-    if (x?.desde && !/^\d{4}-\d{2}-\d{2}$/.test(x.desde)) erros.push(`${onde}: "desde" no formato AAAA-MM-DD.`)
+    const erro = (nome: string, params = {}) => {
+      const onde = x?.nome ? msg('erros.carteira.ativoNomeado', { i: i + 1, nome: x.nome }) : msg('erros.carteira.ativo', { i: i + 1 })
+      erros.push(msg(`erros.carteira.${nome}`, { onde, ...params }))
+    }
+    if (!x || !(x.classe in CLASSES)) erro('classe', { classes: Object.keys(CLASSES).join(', ') })
+    if (!x?.nome) erro('nome')
+    if (x?.investido != null && typeof x.investido !== 'number') erro('numero', { campo: 'investido' })
+    if (x?.investido == null && x?.valorAtual == null && x?.quantidade == null) erro('semValor')
+    if (x?.desde && !/^\d{4}-\d{2}-\d{2}$/.test(x.desde)) erro('data', { campo: 'desde' })
   })
-  if (a.movimentacoes != null && !Array.isArray(a.movimentacoes)) return [...erros, '"movimentacoes" precisa ser uma lista.']
+  if (a.movimentacoes != null && !Array.isArray(a.movimentacoes)) return [...erros, msg('erros.carteira.movimentacoesLista')]
   ;(a.movimentacoes ?? []).forEach((m, i) => {
-    const onde = `Movimentação ${i + 1}`
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(m?.data ?? '')) erros.push(`${onde}: "data" no formato AAAA-MM-DD.`)
-    if (m?.tipo !== 'compra' && m?.tipo !== 'venda') erros.push(`${onde}: "tipo" precisa ser compra ou venda.`)
-    if (typeof m?.total !== 'number') erros.push(`${onde}: "total" precisa ser um número.`)
-    if (!m?.ativo) erros.push(`${onde}: falta o "ativo".`)
+    const erro = (nome: string, params = {}) =>
+      erros.push(msg(`erros.carteira.${nome}`, { onde: msg('erros.carteira.movimentacao', { i: i + 1 }), ...params }))
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(m?.data ?? '')) erro('data', { campo: 'data' })
+    if (m?.tipo !== 'compra' && m?.tipo !== 'venda') erro('tipo')
+    if (typeof m?.total !== 'number') erro('numero', { campo: 'total' })
+    if (!m?.ativo) erro('semAtivo')
   })
   if (!erros.length) erros.push(...aplicarMovimentacoes(a).erros)
   return erros

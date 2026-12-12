@@ -1,0 +1,130 @@
+{
+  "graham": {
+    "titulo": "Triagem Graham das ações da B3",
+    "buscando": "Buscando as cotações da B3…",
+    "baixando": "Baixando o histórico de lucros e dividendos de cada empresa, uma vez por dia.",
+    "baixandoProgresso": "Baixando o histórico de lucros e dividendos de cada empresa, uma vez por dia ({feito} de {total}).",
+    "erroTitulo": "Não consegui buscar as cotações",
+    "erroTexto": "{motivo}. Confira sua internet e tente o botão de atualizar no topo.",
+    "demoTexto": "Retrato fixo da triagem de {data}, sem atualização ao vivo. Rode o projeto na sua máquina para ver os números de hoje.",
+    "contagem": "{visiveis} de {total} ações",
+    "vazio": "Nenhuma ação com esses filtros. Tire um filtro para ver mais.",
+    "nota": "Clique numa linha para ver os números de cada critério. Bancos e seguradoras ficam com ressalva na liquidez corrente, porque o balanço deles não tem esse formato. Cotações do Yahoo Finance, com atraso de alguns minutos; balanços da CVM.",
+    "filtros": {
+      "buscar": "Buscar ação ou empresa",
+      "mercado": "Ibovespa ou toda a B3",
+      "resultado": "Filtrar por resultado",
+      "setor": "Filtrar por setor",
+      "buscarSetor": "Buscar setor",
+      "todosSetores": "Todos os setores",
+      "nenhumSetor": "Nenhum setor",
+      "algunsSetores": "{n} de {total} setores",
+      "semSetor": "Sem setor",
+      "marcarTodos": "Marcar todos",
+      "desmarcarTodos": "Desmarcar todos",
+      "abaixoDoJusto": "Só abaixo do preço justo"
+    },
+    "colunas": {
+      "acao": "Ação",
+      "graham": "Graham",
+      "grahamDica": "Menos critérios reprovados primeiro",
+      "pl": "P/L",
+      "plDica": "Preço ÷ lucro por ação (últimos 12 meses)",
+      "pvp": "P/VP",
+      "pvpDica": "Preço ÷ valor patrimonial por ação",
+      "plTimesPvp": "P/L × P/VP",
+      "plTimesPvpDica": "Graham aceita até 22,5",
+      "price": "Preço",
+      "priceDica": "Cotação atual",
+      "fairPrice": "Preço justo",
+      "fairPriceDica": "√(22,5 × LPA × VPA)",
+      "upside": "Potencial",
+      "upsideDica": "Quanto o preço precisa subir para chegar no preço justo",
+      "setor": "Setor"
+    },
+    "carregando": "Carregando o histórico",
+    "precoJusto": "Preço justo de Graham: √(22,5 × LPA {lpa} × VPA {vpa}) = {preco}.",
+    "semPrecoJusto": "Sem preço justo: o lucro ou o patrimônio por ação é negativo.",
+    "atencao": {
+      "dica": "Atenção: {setor}",
+      "aviacao": "Aviação civil",
+      "varejo": "Varejo",
+      "construcao": "Construção civil",
+      "turismo": "Turismo e lazer",
+      "frigorifico": "Frigorífico",
+      "commodity": "Commodity"
+    },
+    "status": {
+      "aprovada": "Passa em tudo",
+      "quase": "Falha em 1",
+      "reprovada": "Falha em 2 ou mais",
+      "cara": "Superestimada",
+      "historico": "{status} desde {mes} (estimado pelo histórico mês a mês)",
+      "inicio": "{status}, contando desde {data}: o histórico não tem o mesmo status para estimar antes",
+      "registro": "{status} desde {data}",
+      "hoje": "hoje",
+      "dias": "{n} dia | {n} dias",
+      "meses": "{n} meses",
+      "anos": "{v} anos"
+    },
+    "criterios": {
+      "c1": {
+        "curto": "Empresa grande",
+        "longo": "Receita anual de pelo menos R$ 3 bi ou valor de mercado de pelo menos R$ 10 bi"
+      },
+      "c2": {
+        "curto": "Finanças sólidas",
+        "longo": "Liquidez corrente de pelo menos 2 (bancos e seguradoras ficam com ressalva)"
+      },
+      "c3": {
+        "curto": "Lucro 10 anos",
+        "longo": "Lucro em cada um dos últimos 10 anos"
+      },
+      "c4": {
+        "curto": "Dividendos 20 anos",
+        "longo": "Dividendos pagos em todos os últimos 20 anos"
+      },
+      "c5": {
+        "curto": "Lucro cresceu",
+        "longo": "Lucro médio dos últimos 3 anos pelo menos 1/3 maior que o de 10 anos atrás"
+      },
+      "c6": {
+        "curto": "P/L médio ≤ 15",
+        "longo": "Preço de no máximo 15 vezes o lucro médio dos últimos 3 anos"
+      },
+      "c7": {
+        "curto": "P/VP ≤ 1,5",
+        "longo": "Preço de no máximo 1,5 vez o valor patrimonial"
+      }
+    },
+    "detalhe": {
+      "semTamanho": "Sem dado de receita ou valor de mercado",
+      "receita": "Receita {ano}: {valor}",
+      "valorMercado": "Valor de mercado: {valor}",
+      "receitaEValor": "Receita {receita}, valor de mercado {valor}",
+      "liquidezFinanceira": "Banco, seguradora ou holding: liquidez corrente não se aplica",
+      "liquidezSemDado": "Sem dado de liquidez corrente",
+      "liquidezAbaixo": "Liquidez corrente {valor}, abaixo de 2",
+      "liquidez": "Liquidez corrente {valor}",
+      "lucrosCarregando": "Histórico de lucros ainda não carregado",
+      "lucroAnos": "Lucro em {n} dos 10 anos ({de}–{ate})",
+      "lucroPoucosAnos": "Só {n} ano de histórico, {lucro} com lucro | Só {n} anos de histórico, {lucro} com lucro",
+      "dividendosCarregando": "Histórico de dividendos ainda não carregado",
+      "dividendosTodos": "Pagou em todos os anos de {de} a {ate}",
+      "dividendosPeriodo": "Pagou em {pagos} dos {total} anos ({de}–{ate})",
+      "dividendosInicio": "Falta {anos}, início da série de dados",
+      "dividendosInicioOu": "Pagou em {pagos} dos {total} anos; só falta o começo da série ou {ano}",
+      "dividendosFaltou": "Pagou em {pagos} de {total} anos; faltou {anos}",
+      "crescimento": "{variacao} (média {recente} vs {antigo})",
+      "crescimentoNegativo": "Lucro médio de 10 anos atrás era negativo",
+      "crescimentoNegativoOuSemDado": "Lucro de 10 anos atrás negativo ou sem dados",
+      "crescimentoPoucosAnos": "Menos de 10 anos de histórico",
+      "lucroMedioSemDado": "Lucro médio de 3 anos indisponível",
+      "lucroMedioNegativo": "Lucro médio de 3 anos negativo",
+      "precoLucro": "Preço a {vezes}× o lucro médio {periodo}",
+      "pvpSemDado": "Sem P/VP",
+      "pvp": "P/VP {valor}",
+      "pvpNegativo": "P/VP {valor} (patrimônio negativo)"
+    }
+  }
+}

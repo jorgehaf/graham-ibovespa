@@ -39,17 +39,17 @@ describe('evaluateGraham', () => {
   })
 
   it('setores de atenção continuam na lista, só com o aviso', () => {
-    expect(attentionOf('Bens Industriais', 'Transporte', 'Transporte Aéreo')).toBe('Aviação civil')
-    expect(attentionOf('Consumo Cíclico', 'Comércio', 'Eletrodomésticos')).toBe('Varejo')
-    expect(attentionOf('Consumo não Cíclico', 'Comércio e Distribuição', 'Alimentos')).toBe('Varejo')
-    expect(attentionOf('Consumo Cíclico', 'Construção Civil', 'Incorporações')).toBe('Construção civil')
-    expect(attentionOf('Consumo Cíclico', 'Viagens e Lazer', 'Viagens e Turismo')).toBe('Turismo e lazer')
-    expect(attentionOf('Consumo não Cíclico', 'Alimentos Processados', 'Carnes e Derivados')).toBe('Frigorífico')
-    expect(attentionOf('Materiais Básicos', 'Mineração', 'Minerais Metálicos')).toBe('Commodity')
-    expect(attentionOf('Petróleo, Gás e Biocombustíveis', 'Petróleo, Gás e Biocombustíveis', 'Exploração, Refino e Distribuição')).toBe('Commodity')
+    expect(attentionOf('Bens Industriais', 'Transporte', 'Transporte Aéreo')).toBe('aviacao')
+    expect(attentionOf('Consumo Cíclico', 'Comércio', 'Eletrodomésticos')).toBe('varejo')
+    expect(attentionOf('Consumo não Cíclico', 'Comércio e Distribuição', 'Alimentos')).toBe('varejo')
+    expect(attentionOf('Consumo Cíclico', 'Construção Civil', 'Incorporações')).toBe('construcao')
+    expect(attentionOf('Consumo Cíclico', 'Viagens e Lazer', 'Viagens e Turismo')).toBe('turismo')
+    expect(attentionOf('Consumo não Cíclico', 'Alimentos Processados', 'Carnes e Derivados')).toBe('frigorifico')
+    expect(attentionOf('Materiais Básicos', 'Mineração', 'Minerais Metálicos')).toBe('commodity')
+    expect(attentionOf('Petróleo, Gás e Biocombustíveis', 'Petróleo, Gás e Biocombustíveis', 'Exploração, Refino e Distribuição')).toBe('commodity')
     expect(attentionOf('Financeiro', 'Intermediários Financeiros', 'Bancos')).toBeNull()
     expect(attentionOf('Utilidade Pública', 'Energia Elétrica', 'Energia Elétrica')).toBeNull()
-    expect(evaluateGraham({ ...bb, subsector: 'Mineração', segment: 'Minerais Metálicos' }).attention).toBe('Commodity')
+    expect(evaluateGraham({ ...bb, subsector: 'Mineração', segment: 'Minerais Metálicos' }).attention).toBe('commodity')
   })
 
   it('superestimada quando o preço passa do preço justo', () => {

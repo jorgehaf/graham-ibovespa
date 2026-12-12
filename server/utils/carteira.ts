@@ -71,12 +71,12 @@ export async function carteira(): Promise<CarteiraResposta> {
   const dir = pasta()
   const arquivo = resolve(dir, 'carteira.json')
   const histArq = resolve(dir, 'historico.json')
-  const base = { resumo: null, historico: [], atualizadoEm: new Date().toISOString(), arquivo, erro: null }
+  const base = { resumo: null, historico: [], atualizadoEm: new Date().toISOString(), arquivo, erros: [] }
 
   const arq = await lerJson<CarteiraArquivo>(arquivo)
   if (!arq) return base
   const erros = validarCarteira(arq)
-  if (erros.length) return { ...base, erro: erros.join(' ') }
+  if (erros.length) return { ...base, erros }
 
   const resumo = resumirCarteira(arq, await precosPara(arq))
   let historico = (await lerJson<PontoHistorico[]>(histArq)) ?? []

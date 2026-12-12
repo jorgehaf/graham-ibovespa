@@ -1,0 +1,130 @@
+{
+  "graham": {
+    "titulo": "Graham screener for B3 stocks",
+    "buscando": "Fetching B3 quotes…",
+    "baixando": "Downloading each company’s earnings and dividend history, once a day.",
+    "baixandoProgresso": "Downloading each company’s earnings and dividend history, once a day ({feito} of {total}).",
+    "erroTitulo": "Could not fetch the quotes",
+    "erroTexto": "{motivo}. Check your internet connection and try the refresh button at the top.",
+    "demoTexto": "Fixed snapshot of the screener from {data}, with no live updates. Run the project on your machine to see today’s numbers.",
+    "contagem": "{visiveis} of {total} stocks",
+    "vazio": "No stocks match these filters. Remove a filter to see more.",
+    "nota": "Click a row to see the numbers behind each criterion. Banks and insurers get a caveat on the current ratio, because their balance sheets do not have that format. Quotes from Yahoo Finance, delayed by a few minutes; financial statements from the CVM, Brazil’s securities regulator.",
+    "filtros": {
+      "buscar": "Search stock or company",
+      "mercado": "Ibovespa or all of B3",
+      "resultado": "Filter by result",
+      "setor": "Filter by sector",
+      "buscarSetor": "Search sector",
+      "todosSetores": "All sectors",
+      "nenhumSetor": "No sectors",
+      "algunsSetores": "{n} of {total} sectors",
+      "semSetor": "No sector",
+      "marcarTodos": "Select all",
+      "desmarcarTodos": "Clear all",
+      "abaixoDoJusto": "Only below fair price"
+    },
+    "colunas": {
+      "acao": "Stock",
+      "graham": "Graham",
+      "grahamDica": "Fewest failed criteria first",
+      "pl": "P/E",
+      "plDica": "Price ÷ earnings per share (last 12 months)",
+      "pvp": "P/B",
+      "pvpDica": "Price ÷ book value per share",
+      "plTimesPvp": "P/E × P/B",
+      "plTimesPvpDica": "Graham accepts up to 22.5",
+      "price": "Price",
+      "priceDica": "Current quote, in Brazilian reais",
+      "fairPrice": "Fair price",
+      "fairPriceDica": "√(22.5 × EPS × BVPS), the Graham number",
+      "upside": "Upside",
+      "upsideDica": "How far the price has to rise to reach the fair price",
+      "setor": "Sector"
+    },
+    "carregando": "Loading the history",
+    "precoJusto": "Graham fair price: √(22.5 × EPS {lpa} × BVPS {vpa}) = {preco}.",
+    "semPrecoJusto": "No fair price: earnings or book value per share is negative.",
+    "atencao": {
+      "dica": "Watch out: {setor}",
+      "aviacao": "Airlines",
+      "varejo": "Retail",
+      "construcao": "Homebuilding and construction",
+      "turismo": "Travel and leisure",
+      "frigorifico": "Meatpacking",
+      "commodity": "Commodity"
+    },
+    "status": {
+      "aprovada": "Passes all",
+      "quase": "Fails 1",
+      "reprovada": "Fails 2 or more",
+      "cara": "Overvalued",
+      "historico": "{status} since {mes} (estimated from month-by-month history)",
+      "inicio": "{status}, counting from {data}: the history does not show the same status, so nothing earlier can be estimated",
+      "registro": "{status} since {data}",
+      "hoje": "today",
+      "dias": "{n} day | {n} days",
+      "meses": "{n} months",
+      "anos": "{v} years"
+    },
+    "criterios": {
+      "c1": {
+        "curto": "Large company",
+        "longo": "Annual revenue of at least R$ 3 billion or market cap of at least R$ 10 billion"
+      },
+      "c2": {
+        "curto": "Strong finances",
+        "longo": "Current ratio of at least 2 (banks and insurers get a caveat)"
+      },
+      "c3": {
+        "curto": "10 years of earnings",
+        "longo": "Positive earnings in each of the last 10 years"
+      },
+      "c4": {
+        "curto": "20 years of dividends",
+        "longo": "Dividends paid in every one of the last 20 years"
+      },
+      "c5": {
+        "curto": "Earnings growth",
+        "longo": "Average earnings of the last 3 years at least 1/3 higher than 10 years ago"
+      },
+      "c6": {
+        "curto": "Average P/E ≤ 15",
+        "longo": "Price of at most 15 times the average earnings of the last 3 years"
+      },
+      "c7": {
+        "curto": "P/B ≤ 1.5",
+        "longo": "Price of at most 1.5 times book value"
+      }
+    },
+    "detalhe": {
+      "semTamanho": "No revenue or market cap data",
+      "receita": "{ano} revenue: {valor}",
+      "valorMercado": "Market cap: {valor}",
+      "receitaEValor": "Revenue {receita}, market cap {valor}",
+      "liquidezFinanceira": "Bank, insurer or holding company: current ratio does not apply",
+      "liquidezSemDado": "No current ratio data",
+      "liquidezAbaixo": "Current ratio {valor}, below 2",
+      "liquidez": "Current ratio {valor}",
+      "lucrosCarregando": "Earnings history not loaded yet",
+      "lucroAnos": "Profitable in {n} of 10 years ({de}–{ate})",
+      "lucroPoucosAnos": "Only {n} year of history, {lucro} profitable | Only {n} years of history, {lucro} profitable",
+      "dividendosCarregando": "Dividend history not loaded yet",
+      "dividendosTodos": "Paid every year from {de} to {ate}",
+      "dividendosPeriodo": "Paid in {pagos} of {total} years ({de}–{ate})",
+      "dividendosInicio": "Missing {anos}, where the data series begins",
+      "dividendosInicioOu": "Paid in {pagos} of {total} years; only the start of the series or {ano} is missing",
+      "dividendosFaltou": "Paid in {pagos} of {total} years; missed {anos}",
+      "crescimento": "{variacao} ({recente} average vs {antigo})",
+      "crescimentoNegativo": "Average earnings 10 years ago were negative",
+      "crescimentoNegativoOuSemDado": "Earnings 10 years ago were negative or unavailable",
+      "crescimentoPoucosAnos": "Less than 10 years of history",
+      "lucroMedioSemDado": "3-year average earnings unavailable",
+      "lucroMedioNegativo": "3-year average earnings are negative",
+      "precoLucro": "Price at {vezes}× average {periodo} earnings",
+      "pvpSemDado": "No P/B",
+      "pvp": "P/B {valor}",
+      "pvpNegativo": "P/B {valor} (negative equity)"
+    }
+  }
+}

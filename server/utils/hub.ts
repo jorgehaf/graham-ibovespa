@@ -1,3 +1,4 @@
+import { msg } from '#shared/msg'
 import type { HistoryStatus, LiveStatus, ScreenerSnapshot } from '#shared/types'
 
 export type HubEvent =
@@ -19,8 +20,8 @@ const g = globalThis as unknown as { __grahamHub?: HubState }
 const state: HubState = g.__grahamHub ??= {
   listeners: new Set(),
   snapshot: null,
-  status: { phase: 'closed', message: 'Iniciando…', loading: true, progress: null, nextRefreshAt: null, error: null },
-  history: { state: 'idle', done: 0, total: 0, message: 'Histórico de 10 anos ainda não baixado.', loadedAt: null, errors: [] }
+  status: { phase: 'closed', message: msg('servidor.iniciando'), loading: true, progress: null, nextRefreshAt: null, error: null },
+  history: { state: 'idle', done: 0, total: 0, message: msg('historico.naoBaixado'), loadedAt: null, errors: [] }
 }
 
 function emit(e: HubEvent) {

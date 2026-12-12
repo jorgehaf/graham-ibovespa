@@ -1,9 +1,11 @@
+import { msg } from '#shared/msg'
+import { erroApi } from '../utils/erro'
 import { hub } from '../utils/hub'
 
 /** Eventos ao vivo (Server-Sent Events): tabela, status do servidor e do histórico. */
 export default defineEventHandler(async (event) => {
   if (useRuntimeConfig().public.demo) {
-    throw createError({ statusCode: 404, message: 'Sem atualização ao vivo no modo demonstração' })
+    throw erroApi(404, msg('erros.semAoVivo'))
   }
   const stream = createEventStream(event)
   const send = (type: string, data: unknown) => {

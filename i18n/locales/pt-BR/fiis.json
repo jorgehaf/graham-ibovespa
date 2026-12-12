@@ -1,0 +1,91 @@
+{
+  "fiis": {
+    "titulo": "Triagem de fundos imobiliários",
+    "buscando": "Buscando os fundos do IFIX…",
+    "primeiraCarga": "A primeira carga leva cerca de um minuto; depois fica guardada por um dia.",
+    "erroTitulo": "Não foi possível carregar os fundos",
+    "contagem": "{visiveis} de {total} fundos",
+    "vazio": "Nenhum fundo com esses filtros. Tire um filtro para ver mais.",
+    "restaurar": "Restaurar colunas",
+    "nota": "Fundos do IFIX e os da sua carteira. Clique numa linha para ver os números de cada critério. Arraste o título de uma coluna para mudar a ordem e puxe a borda direita dele para afinar ou alargar.",
+    "notaPiso": "O piso de rendimento é o CDI dos últimos 12 meses ({cdi}) menos 15% de imposto de renda.",
+    "notaFontes": "Patrimônio, dívidas, imóveis e títulos vêm dos informes dos fundos à CVM; rendimentos, liquidez e cotação, do Yahoo Finance.",
+    "notaSemInforme": "Sem informe na CVM com o mesmo código, ficaram de fora: {fundos}.",
+    "filtros": {
+      "buscar": "Buscar fundo",
+      "resultado": "Filtrar por resultado",
+      "tipo": "Filtrar por tipo",
+      "todosTipos": "Todos os tipos",
+      "soCarteira": "Só os da minha carteira"
+    },
+    "tipos": {
+      "tijolo": "Tijolo",
+      "papel": "Papel",
+      "fof": "Fundo de fundos",
+      "hibrido": "Híbrido"
+    },
+    "colunas": {
+      "fundo": "Fundo",
+      "resultado": "Resultado",
+      "resultadoDica": "Quantos critérios o fundo reprova",
+      "setor": "Setor",
+      "setorDica": "Segmento informado pelo fundo à CVM",
+      "tipo": "Tipo",
+      "tipoDica": "Tijolo, papel, fundo de fundos ou híbrido, pela composição do ativo",
+      "price": "Cotação",
+      "priceDica": "Cotação atual",
+      "vpCota": "VP/cota",
+      "vpCotaDica": "Valor patrimonial por cota, do último informe mensal à CVM",
+      "pvp": "P/VP",
+      "pvpDica": "Cotação ÷ valor patrimonial por cota",
+      "dy12m": "Rend. 12m",
+      "dy12mDica": "Rendimentos dos últimos 12 meses ÷ cotação (isento de IR)",
+      "patrimonio": "Patrimônio",
+      "patrimonioDica": "Patrimônio líquido do fundo, em R$",
+      "volumeDiario": "Liquidez",
+      "volumeDiarioDica": "Média negociada por dia nas últimas 13 semanas, em R$",
+      "criterioDica": "{curto}: {longo}",
+      "arraste": "{dica}. Arraste para mudar de lugar.",
+      "largura": "Arraste para mudar a largura"
+    },
+    "naCarteira": "na carteira",
+    "naCarteiraDica": "Está na sua carteira",
+    "falhaEm": "Falha em {n} critério | Falha em {n} critérios",
+    "ultimoRendimento": "Último rendimento: {valor} por cota, data ex {data}.",
+    "informe": "Informe da CVM de {mes}.",
+    "foraDoIfix": "Fora do IFIX hoje.",
+    "criterios": {
+      "c1": { "curto": "Margem de segurança", "longo": "P/VP abaixo de 1: pagar menos do que valem os imóveis ou os títulos do fundo" },
+      "c2": { "curto": "Rendimento", "longo": "Rendimento dos últimos 12 meses acima do CDI líquido de imposto de renda" },
+      "c3": { "curto": "Histórico", "longo": "Rendimento pago todo mês nos últimos 5 anos, sem cortes grandes" },
+      "c4": { "curto": "Tamanho e liquidez", "longo": "Patrimônio acima de R$ 1 bilhão e mais de R$ 2 milhões negociados por dia" },
+      "c5": { "curto": "Solidez", "longo": "Pouca dívida no fundo e, nos de imóveis, pouca vacância" },
+      "c6": { "curto": "Diversificação", "longo": "Vários imóveis ou títulos, sem um só pesando demais" }
+    },
+    "detalhe": {
+      "umaParte": "{a}.",
+      "duasPartes": "{a}; {b}.",
+      "abaixoVp": "P/VP {pvp}: a cota sai {diferenca} abaixo do valor patrimonial ({vp}).",
+      "acimaVp": "P/VP {pvp}: a cota custa {diferenca} acima do valor patrimonial ({vp}).",
+      "semCotacao": "Sem cotação para calcular o rendimento.",
+      "rendimento": "Rendeu {dy} em 12 meses ({valor} por cota), isento de IR. O CDI líquido de IR rendeu {piso}.",
+      "pagouTodosInformes": "Pagou em {pagos} dos 60 meses até {fim}",
+      "pagouComInforme": "Pagou em {pagos} dos {informados} meses com informe à CVM, dos 60 até {fim}",
+      "maiorQueda": "maior queda de um ano para o outro: {queda}",
+      "semQueda": "sem queda de um ano para o outro",
+      "tamanho": "Patrimônio de {patrimonio}; negocia {volume} por dia, em média.",
+      "dividas": "Dívidas de {valor} do ativo",
+      "vacancia": "vacância de {valor} da área",
+      "imoveis": "{n} imóvel, o maior com {maior} da receita | {n} imóveis, o maior com {maior} da receita",
+      "imoveisSemReceita": "{n} imóvel (o fundo não informa a receita de cada um) | {n} imóveis (o fundo não informa a receita de cada um)",
+      "titulos": "{n} título ou fundo, o maior com {maior} do total | {n} títulos ou fundos, o maior com {maior} do total",
+      "falta": {
+        "vpCota": "Sem valor patrimonial por cota no informe do fundo à CVM.",
+        "patrimonio": "Sem patrimônio no informe do fundo à CVM.",
+        "volume": "Sem volume negociado no Yahoo Finance.",
+        "balanco": "Sem balanço no informe do fundo à CVM.",
+        "carteira": "Sem carteira detalhada no informe do fundo à CVM."
+      }
+    }
+  }
+}

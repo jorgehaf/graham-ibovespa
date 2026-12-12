@@ -5,6 +5,7 @@ import type { ClasseResumo } from '#shared/carteira'
 
 ChartJS.register(ArcElement, Tooltip)
 
+const { t, idioma, fmtBRL, fmtPct } = useTexto()
 const props = defineProps<{ classes: ClasseResumo[] }>()
 
 const colorMode = useColorMode()
@@ -23,7 +24,7 @@ watch(() => colorMode.value, () => nextTick(readPalette))
 const fatias = computed(() => props.classes.filter(c => c.valor > 0))
 
 const data = computed<ChartData<'pie'>>(() => ({
-  labels: fatias.value.map(c => c.label),
+  labels: fatias.value.map(c => t(`classes.${c.classe}`)),
   datasets: [{
     data: fatias.value.map(c => c.valor),
     backgroundColor: fatias.value.map(c => palette.value[c.color] || '#888'),
@@ -35,6 +36,7 @@ const data = computed<ChartData<'pie'>>(() => ({
 }))
 
 const options = computed<ChartOptions<'pie'>>(() => ({
+  locale: idioma.value,
   responsive: true,
   maintainAspectRatio: false,
   animation: false,
@@ -65,7 +67,7 @@ const options = computed<ChartOptions<'pie'>>(() => ({
       :data="data"
       :options="options"
       role="img"
-      :aria-label="`Distribuição da carteira: ${fatias.map(c => `${c.label} ${fmtPct(c.peso, 1)}`).join(', ')}`"
+      :aria-label="t('carteira.distribuicao.grafico', { classes: fatias.map(c => `${t(`classes.${c.classe}`)} ${fmtPct(c.peso, 1)}`).join(', ') })"
     />
   </div>
 </template>

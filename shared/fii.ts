@@ -3,26 +3,14 @@
  * e do Brad Thomas (REITs): margem de segurança, rendimento, histórico de pagamentos,
  * tamanho e liquidez, solidez e diversificação.
  */
+import { brl, brlCurto, mes, msg, num, pct, type Msg } from './msg'
 import type { Outcome, Verdict } from './types'
 
 export type FiiTipo = 'tijolo' | 'papel' | 'fof' | 'hibrido'
 export type FiiCriterionId = 1 | 2 | 3 | 4 | 5 | 6
 
-export const FII_TIPO_LABEL: Record<FiiTipo, string> = {
-  tijolo: 'Tijolo',
-  papel: 'Papel',
-  fof: 'Fundo de fundos',
-  hibrido: 'Híbrido'
-}
-
-export const FII_CRITERIA: Record<FiiCriterionId, { short: string, long: string }> = {
-  1: { short: 'Margem de segurança', long: 'P/VP abaixo de 1: pagar menos do que valem os imóveis ou os títulos do fundo' },
-  2: { short: 'Rendimento', long: 'Rendimento dos últimos 12 meses acima do CDI líquido de imposto de renda' },
-  3: { short: 'Histórico', long: 'Rendimento pago todo mês nos últimos 5 anos, sem cortes grandes' },
-  4: { short: 'Tamanho e liquidez', long: 'Patrimônio acima de R$ 1 bilhão e mais de R$ 2 milhões negociados por dia' },
-  5: { short: 'Solidez', long: 'Pouca dívida no fundo e, nos de imóveis, pouca vacância' },
-  6: { short: 'Diversificação', long: 'Vários imóveis ou títulos, sem um só pesando demais' }
-}
+export const FII_TIPOS: FiiTipo[] = ['tijolo', 'papel', 'fof', 'hibrido']
+export const FII_CRITERIOS: FiiCriterionId[] = [1, 2, 3, 4, 5, 6]
 
 /** Imposto de renda do CDI em aplicações acima de 2 anos; o rendimento de FII é isento para pessoa física */
 export const IR_CDI = 0.15
@@ -71,7 +59,7 @@ export interface FiiInput {
 export interface FiiCriterion {
   id: FiiCriterionId
   verdict: Verdict
-  detail: string
+  detail: Msg
 }
 
 export interface FiiRow {
@@ -98,13 +86,9 @@ export interface FiiRow {
   outcome: Exclude<Outcome, 'cara'>
 }
 
-const nf = (v: number, d = 2) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
-const pct = (v: number, d = 1) => `${nf(v * 100, d)}%`
-function brl(v: number): string {
-  if (v >= 1e9) return `R$ ${nf(v / 1e9, 1)} bi`
-  if (v >= 1e6) return `R$ ${nf(v / 1e6, 1)} mi`
-  return `R$ ${nf(v / 1e3, 0)} mil`
-}
+const d = (nome: string, params?: Msg['params']) => msg(`fiis.detalhe.${nome}`, params)
+/** Uma ou duas partes numa frase só */
+const frase = (partes: Msg[]): Msg => (partes.length > 1 ? d('duasPartes', { a: partes[0]!, b: partes[1]! }) : d('umaParte', { a: partes[0]! }))
 
 /** Mês AAAA-MM deslocado em n meses */
 export function shiftMonth(ym: string, n: number): string {
@@ -124,8 +108,9 @@ export function rendimentoPorMes(historico: FiiInput['historico'], fim: string, 
   return out
 }
 
-const caveatSemDado = (id: FiiCriterionId, o_que: string): FiiCriterion =>
-  ({ id, verdict: 'caveat', detail: `Sem ${o_que} no informe do fundo à CVM.` })
+type Falta = 'vpCota' | 'patrimonio' | 'volume' | 'balanco' | 'carteira'
+const caveatSemDado = (id: FiiCriterionId, falta: Falta): FiiCriterion =>
+  ({ id, verdict: 'caveat', detail: d(`falta.${falta}`) })
 
 function grade(v: number, pass: (x: number) => boolean, caveat: (x: number) => boolean): Verdict {
   return pass(v) ? 'pass' : caveat(v) ? 'caveat' : 'fail'
@@ -139,14 +124,12 @@ export function avaliarFii(input: FiiInput): FiiRow {
   const pvp = input.price != null && input.vpCota ? input.price / input.vpCota : null
 
   // 1. Margem de segurança
-  if (pvp == null) criteria.push(caveatSemDado(1, 'valor patrimonial por cota'))
+  if (pvp == null) criteria.push(caveatSemDado(1, 'vpCota'))
   else {
     criteria.push({
       id: 1,
       verdict: grade(pvp, x => x < 1, x => x <= 1.05),
-      detail: pvp < 1
-        ? `P/VP ${nf(pvp)}: a cota sai ${pct(1 - pvp, 0)} abaixo do valor patrimonial (R$ ${nf(input.vpCota!)}).`
-        : `P/VP ${nf(pvp)}: a cota custa ${pct(pvp - 1, 0)} acima do valor patrimonial (R$ ${nf(input.vpCota!)}).`
+      detail: d(pvp < 1 ? 'abaixoVp' : 'acimaVp', { pvp: num(pvp), diferenca: pct(Math.abs(1 - pvp)), vp: brl(input.vpCota!) })
     })
   }
 
@@ -155,12 +138,12 @@ export function avaliarFii(input: FiiInput): FiiRow {
   const rend12m = input.rendimentos.filter(r => r.data > umAnoAtras && r.data <= input.hoje).reduce((s, r) => s + r.valor, 0)
   const dy12m = input.price ? rend12m / input.price : null
   const piso = (input.cdi12m ?? 0.1) * (1 - IR_CDI)
-  if (dy12m == null) criteria.push({ id: 2, verdict: 'caveat', detail: 'Sem cotação para calcular o rendimento.' })
+  if (dy12m == null) criteria.push({ id: 2, verdict: 'caveat', detail: d('semCotacao') })
   else {
     criteria.push({
       id: 2,
       verdict: grade(dy12m, x => x >= piso, x => x >= piso * 0.85),
-      detail: `Rendeu ${pct(dy12m)} em 12 meses (R$ ${nf(rend12m)} por cota), isento de IR. O CDI líquido de IR rendeu ${pct(piso)}.`
+      detail: d('rendimento', { dy: pct(dy12m, 1), valor: brl(rend12m), piso: pct(piso, 1) })
     })
   }
 
@@ -185,36 +168,36 @@ export function avaliarFii(input: FiiInput): FiiRow {
   const v3: Verdict = informados >= 48 && semPagar <= 2 && piorQueda >= -0.2
     ? 'pass'
     : semPagar <= 6 && piorQueda >= -0.35 ? 'caveat' : 'fail'
-  const queda = piorQueda < 0 ? `; maior queda de um ano para o outro: ${pct(-piorQueda, 0)}` : '; sem queda de um ano para o outro'
-  const base = informados === 60
-    ? `Pagou em ${pagos} dos 60 meses até ${fim.slice(5, 7)}/${fim.slice(0, 4)}`
-    : `Pagou em ${pagos} dos ${informados} meses com informe à CVM, dos 60 até ${fim.slice(5, 7)}/${fim.slice(0, 4)}`
-  criteria.push({ id: 3, verdict: v3, detail: `${base}${queda}.` })
+  const queda = piorQueda < 0 ? d('maiorQueda', { queda: pct(-piorQueda) }) : d('semQueda')
+  const pagou = informados === 60
+    ? d('pagouTodosInformes', { pagos, fim: mes(fim) })
+    : d('pagouComInforme', { pagos, informados, fim: mes(fim) })
+  criteria.push({ id: 3, verdict: v3, detail: frase([pagou, queda]) })
 
   // 4. Tamanho e liquidez
   if (input.patrimonio == null || input.volumeDiario == null) {
-    criteria.push(caveatSemDado(4, input.patrimonio == null ? 'patrimônio' : 'volume negociado'))
+    criteria.push(caveatSemDado(4, input.patrimonio == null ? 'patrimonio' : 'volume'))
   } else {
     const pl = input.patrimonio
     const vol = input.volumeDiario
     criteria.push({
       id: 4,
       verdict: pl >= 1e9 && vol >= 2e6 ? 'pass' : pl >= 5e8 && vol >= 1e6 ? 'caveat' : 'fail',
-      detail: `Patrimônio de ${brl(pl)}; negocia ${brl(vol)} por dia, em média.`
+      detail: d('tamanho', { patrimonio: brlCurto(pl), volume: brlCurto(vol) })
     })
   }
 
   // 5. Solidez: dívida e, com imóveis, vacância
   const temImoveis = input.tipo === 'tijolo' || input.tipo === 'hibrido'
-  if (input.alavancagem == null) criteria.push(caveatSemDado(5, 'balanço'))
+  if (input.alavancagem == null) criteria.push(caveatSemDado(5, 'balanco'))
   else {
     let v = grade(input.alavancagem, x => x <= 0.15, x => x <= 0.3)
-    const partes = [`Dívidas de ${pct(input.alavancagem, 0)} do ativo`]
+    const partes = [d('dividas', { valor: pct(input.alavancagem) })]
     if (temImoveis && input.vacancia != null) {
       v = pior(v, grade(input.vacancia, x => x <= 0.1, x => x <= 0.2))
-      partes.push(`vacância de ${pct(input.vacancia)} da área`)
+      partes.push(d('vacancia', { valor: pct(input.vacancia, 1) }))
     }
-    criteria.push({ id: 5, verdict: v, detail: `${partes.join('; ')}.` })
+    criteria.push({ id: 5, verdict: v, detail: frase(partes) })
   }
 
   // 6. Diversificação
@@ -225,19 +208,19 @@ export function avaliarFii(input: FiiInput): FiiRow {
     ? (input.titulos >= 20 && (input.maiorTitulo ?? 1) <= 0.15 ? 'pass' : input.titulos >= 10 && (input.maiorTitulo ?? 1) <= 0.25 ? 'caveat' : 'fail') as Verdict
     : null
   const dImoveis = vImoveis
-    ? `${input.imoveis} ${input.imoveis === 1 ? 'imóvel' : 'imóveis'}${input.maiorImovel != null ? `, o maior com ${pct(input.maiorImovel, 0)} da receita` : ' (o fundo não informa a receita de cada um)'}`
+    ? input.maiorImovel != null ? d('imoveis', { n: input.imoveis!, maior: pct(input.maiorImovel) }) : d('imoveisSemReceita', { n: input.imoveis! })
     : null
-  const dTitulos = vTitulos ? `${input.titulos} títulos ou fundos, o maior com ${pct(input.maiorTitulo ?? 1, 0)} do total` : null
+  const dTitulos = vTitulos ? d('titulos', { n: input.titulos!, maior: pct(input.maiorTitulo ?? 1) }) : null
   let v6: Verdict | null
-  let d6: string | null
-  if (input.tipo === 'tijolo') [v6, d6] = [vImoveis, dImoveis]
-  else if (input.tipo === 'papel' || input.tipo === 'fof') [v6, d6] = [vTitulos, dTitulos]
+  let d6: (Msg | null)[]
+  if (input.tipo === 'tijolo') [v6, d6] = [vImoveis, [dImoveis]]
+  else if (input.tipo === 'papel' || input.tipo === 'fof') [v6, d6] = [vTitulos, [dTitulos]]
   else {
     // Híbrido: vale o lado mais diversificado
     v6 = vImoveis && vTitulos ? (RANK[vImoveis] <= RANK[vTitulos] ? vImoveis : vTitulos) : vImoveis ?? vTitulos
-    d6 = [dImoveis, dTitulos].filter(Boolean).join('; ') || null
+    d6 = [dImoveis, dTitulos]
   }
-  criteria.push(v6 && d6 ? { id: 6, verdict: v6, detail: `${d6}.` } : caveatSemDado(6, 'carteira detalhada'))
+  criteria.push(v6 ? { id: 6, verdict: v6, detail: frase(d6.filter(p => p != null)) } : caveatSemDado(6, 'carteira'))
 
   const failures = criteria.filter(c => c.verdict === 'fail').length
   const ordenados = [...input.rendimentos].sort((a, b) => a.data.localeCompare(b.data))

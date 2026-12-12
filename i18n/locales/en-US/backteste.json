@@ -1,0 +1,108 @@
+{
+  "backteste": {
+    "titulo": "Backtest: Graham on B3 since 2017",
+    "manchete": "{capital} in {inicio}, invested by your rules, became {final} by {fim}.",
+    "mancheteVazia": "What if you had followed Graham since 2017?",
+    "comparacao": "Over the same period, the same amount became {ibov} in the Ibovespa, {cdi} at the CDI rate and {poupanca} in a savings account.",
+    "explicacao": "Every month the test reruns the screener using only the statements already published, buys the best stocks, sells them when they hit the target and compares the result with the Ibovespa, the CDI (Brazil’s interbank rate) and a savings account.",
+    "demoTexto": "Fixed result of the test from {inicio} to {fim} with the default parameters. Run the project on your machine to test other rules.",
+    "campos": {
+      "comeco": "Start",
+      "fim": "End",
+      "capital": "Starting capital",
+      "valorPorAcao": "Amount per stock",
+      "regra": "Sell rule",
+      "regraMeta": "Sell target",
+      "regraMetaAjuda": "Sells only when it hits the target",
+      "regraGraham": "Graham: target or 2 years",
+      "regraGrahamAjuda": "Sells at the target or after 2 years, at a gain or a loss",
+      "meta": "Sell target",
+      "metaGrahamAjuda": "From 50% to 100%",
+      "acoes": "Stocks",
+      "acoesAjuda": "The Ibovespa at each point in time or the 150 most traded",
+      "criterios": "Minimum criteria",
+      "criteriosAjuda": "Of the 6 that can be checked in the past",
+      "qualquer": "Any",
+      "deSeis": "{v} of 6",
+      "semVarejo": "Exclude retail and airlines",
+      "caixaCdi": "Cash earns the CDI"
+    },
+    "rodar": "Run backtest",
+    "baixarERodar": "Download history and run",
+    "primeiraVez": "The first run downloads 10 years of data for about 75 companies. It takes about 6 minutes; after that it is kept in the .data folder.",
+    "grafico": "Chart of the portfolio over time",
+    "suasRegras": "Your rules",
+    "suasRegrasGrafico": "Your rules (sells at the target)",
+    "indices": {
+      "ibov": "Ibovespa",
+      "cdi": "CDI",
+      "poupanca": "Savings account"
+    },
+    "estrategia": {
+      "meta": "Your rules: sell at {meta}",
+      "graham": "Graham’s rule: sell at {meta} or after 2 years"
+    },
+    "resumo": {
+      "titulo": "Result against the Ibovespa, the CDI and savings",
+      "como": "Strategy",
+      "valorFinal": "Final value",
+      "retorno": "Return",
+      "aoAno": "Per year",
+      "maiorQueda": "Max drawdown",
+      "maiorQuedaDica": "Largest drop from peak to trough",
+      "ir": "Tax paid",
+      "irDica": "Capital gains tax paid in months with sales above R$ 20,000",
+      "nota": "Strategies are net of income tax (15% in months with sales above R$ 20,000) and a 0.05% cost per trade. The Ibovespa and the CDI are shown before tax.",
+      "anoAAno": "See the values year by year"
+    },
+    "anos": {
+      "quando": "When",
+      "fimDe": "End of {ano}",
+      "em": "On {data}"
+    },
+    "regra": {
+      "titulo": "How your rule did",
+      "operacoes": "{compras} buys and {vendas} sells.",
+      "meses": "On average, {tempo} to hit the target.",
+      "mesesValor": "{v} months",
+      "caixa": "{pct} of the money sat in cash, on average, waiting for the next purchase.",
+      "maisCompradas": "Most bought"
+    },
+    "presas": {
+      "titulo": "Still held at the end",
+      "nenhuma": "None: everything hit the target.",
+      "acao": "Stock",
+      "desde": "Since",
+      "valor": "Value today",
+      "resultado": "Gain"
+    },
+    "operacoes": {
+      "titulo": "Every trade made by your rule",
+      "data": "Date",
+      "acao": "Stock",
+      "operacao": "Side",
+      "preco": "Price",
+      "valor": "Amount",
+      "resultado": "Gain",
+      "motivo": "Reason",
+      "compra": "Buy",
+      "venda": "Sell",
+      "mostrando": "Showing {visiveis} of {total} trades, newest first.",
+      "mais": "Show more",
+      "motivos": {
+        "ranking": "Entered the ranking",
+        "meta": "Hit the target",
+        "prazo": "2 years in the portfolio",
+        "deslistada": "Delisted"
+      }
+    },
+    "notas": {
+      "titulo": "Before you take it seriously",
+      "deslistadas": "{n} sale was at the last price of a stock that stopped trading (merger, going private or bankruptcy protection). | {n} sales were at the last price of stocks that stopped trading (merger, going private or bankruptcy protection).",
+      "demo": "Demo mode: fixed result of the backtest from {inicio} to {fim}, with the default parameters.",
+      "demoSemOperacoes": "The list of trades is not included in the demo.",
+      "universo": "Each month uses the companies of that time, including those that later went bankrupt or were delisted. Past Ibovespa portfolios are rebuilt from the index rule, because B3 does not publish old ones. Look at the comparison with the Ibovespa and the CDI more than at the final value.",
+      "criterios": "The historical current ratio is not part of the test, which uses 6 of the 7 criteria. Past performance does not guarantee future results."
+    }
+  }
+}

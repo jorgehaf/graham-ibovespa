@@ -1,20 +1,21 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const { t, tm, fmtData, fmtHora } = useTexto()
 const { status, snapshot, connected } = useLive()
 
 const state = computed(() => {
-  if (config.public.demo) return { tone: 'idle', text: 'Demonstração: dados de 30/11/2026' }
+  if (config.public.demo) return { tone: 'idle', text: t('aoVivo.demonstracao', { data: fmtData(DEMO_DATA) }) }
   const s = status.value
-  if (!connected.value && !s) return { tone: 'idle', text: 'Conectando ao servidor…' }
-  if (!connected.value) return { tone: 'error', text: 'Sem conexão com o servidor local' }
-  if (s?.error) return { tone: 'error', text: s.error }
+  if (!connected.value && !s) return { tone: 'idle', text: t('aoVivo.conectando') }
+  if (!connected.value) return { tone: 'error', text: t('aoVivo.semConexao') }
+  if (s?.error) return { tone: 'error', text: tm(s.error) }
   if (s?.loading) {
-    const p = s.progress ? ` (${s.progress.done} de ${s.progress.total})` : ''
-    return { tone: 'busy', text: `${s.message}${p}` }
+    const texto = tm(s.message)
+    return { tone: 'busy', text: s.progress ? t('aoVivo.progresso', { texto, feito: s.progress.done, total: s.progress.total }) : texto }
   }
   const at = snapshot.value?.updatedAt
-  if (s?.phase === 'open') return { tone: 'live', text: `Ao vivo, atualizado às ${fmtTime(at)}` }
-  return { tone: 'idle', text: `Pregão fechado, atualizado às ${fmtTime(at)}` }
+  if (s?.phase === 'open') return { tone: 'live', text: t('aoVivo.aberto', { hora: fmtHora(at) }) }
+  return { tone: 'idle', text: t('aoVivo.fechado', { hora: fmtHora(at) }) }
 })
 </script>
 

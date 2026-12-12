@@ -1,4 +1,6 @@
+import { msg, msgDeErro } from '#shared/msg'
 import { demoSnapshot } from '../utils/demo'
+import { erroApi } from '../utils/erro'
 import { hub } from '../utils/hub'
 import { refreshQuotes } from '../utils/screener'
 
@@ -11,7 +13,7 @@ export default defineEventHandler(async () => {
   try {
     await Promise.race([refreshQuotes(), timeout])
   } catch (e) {
-    throw createError({ statusCode: 502, message: `Não consegui buscar as cotações: ${(e as Error).message}` })
+    throw erroApi(502, msg('erros.buscarCotacoes', { motivo: msgDeErro(e) }))
   }
   // Ainda carregando: devolve uma tabela vazia (a tela mostra "Buscando as cotações")
   return hub.snapshot ?? { updatedAt: new Date().toISOString(), fundamentalsAt: null, rows: [], warnings: [], demo: false }

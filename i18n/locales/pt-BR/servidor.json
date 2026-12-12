@@ -1,0 +1,89 @@
+{
+  "servidor": {
+    "iniciando": "Iniciando…",
+    "listaB3": "Montando a lista de empresas da B3…",
+    "atualizandoCotacoes": "Atualizando cotações…",
+    "cotacoesAtualizadas": "Cotações atualizadas",
+    "balancos": "Baixando balanços da CVM: {tipo} {ano}",
+    "setores": "Buscando setores na B3: {empresa}",
+    "proventos": "Buscando proventos: {acao}",
+    "tudoCarregado": "Balanços, setores e proventos carregados",
+    "ifix": "Buscando a carteira do IFIX na B3…",
+    "informes": "Baixando os informes dos fundos na CVM…",
+    "rendimentos": "Baixando 6 anos de rendimentos mensais na CVM…",
+    "liquidez": "Buscando rendimentos e liquidez: {fundo}",
+    "avisos": {
+      "semProventos": "Sem histórico de proventos no Yahoo para {n} ação: {acoes}. | Sem histórico de proventos no Yahoo para {n} ações: {acoes}.",
+      "semListaB3": "A B3 não devolveu a lista de empresas ({motivo}); usando só o cadastro da CVM, que tem falhas.",
+      "semIbovespa": "A B3 não devolveu a carteira do Ibovespa ({motivo}); o filtro do Ibovespa pode ficar desatualizado.",
+      "semBalanco": "Não consegui o {tipo} {ano} da CVM ({motivo})."
+    }
+  },
+  "historico": {
+    "naoBaixado": "Histórico de 10 anos ainda não baixado.",
+    "baixandoB3": "Baixando as cotações oficiais da B3…",
+    "cotacoes": "Baixando as cotações de {ano} (COTAHIST da B3)…",
+    "cotacoesProntas": "Cotações de {ano} prontas",
+    "indices": "Baixando Ibovespa, CDI e poupança…",
+    "indicesProntos": "Ibovespa, CDI e poupança prontos",
+    "anuais": "Lendo os balanços anuais de {ano} (CVM)…",
+    "anuaisProntos": "Balanços anuais de {ano} prontos",
+    "trimestrais": "Lendo os balanços trimestrais de {ano} (CVM)…",
+    "trimestraisProntos": "Balanços trimestrais de {ano} prontos",
+    "codigos": "Lendo os códigos de negociação de cada empresa (CVM)…",
+    "acoes": "Lendo a quantidade de ações de {ano} (Formulário de Referência da CVM)…",
+    "montando": "Montando o histórico de {acao} ({feito} de {total})",
+    "empresaPronta": "{acao} pronto",
+    "pronto": "Histórico pronto: {acoes} ações de {empresas} empresas, de {inicio} até hoje.",
+    "prontoSemB3": "Histórico pronto: {acoes} ações de {empresas} empresas, de {inicio} até hoje. {semB3} sem desdobramentos da B3 (desdobramento só pelo preço e pela quantidade de ações)."
+  },
+  "erros": {
+    "outro": "{texto}",
+    "atualizarCotacoes": "Não consegui atualizar as cotações: {motivo}",
+    "buscarCotacoes": "Não consegui buscar as cotações: {motivo}",
+    "montarCarteira": "Não consegui montar a carteira: {motivo}",
+    "montarHistorico": "Não consegui montar o histórico: {motivo}",
+    "semAoVivo": "Sem atualização ao vivo no modo demonstração.",
+    "fiisSemServidor": "A triagem de fundos imobiliários só funciona com o servidor rodando.",
+    "poucosPregoes": "Não há pregões suficientes nesse período.",
+    "backteste": {
+      "entre": "{campo} precisa estar entre {min} e {max}.",
+      "mes": "Use meses no formato AAAA-MM.",
+      "ordem": "O início precisa ser antes do fim."
+    },
+    "fonte": {
+      "rede": "erro de rede",
+      "semConexao": "sem conexão com {site} ({motivo})",
+      "respondeu": "{site} respondeu {status}",
+      "pagina": "{site} devolveu uma página em vez de dados (limite de pedidos?)",
+      "semCotacoes": "o Yahoo não devolveu nenhuma cotação",
+      "poucasCotacoes": "a B3 devolveu poucas cotações",
+      "listaB3Vazia": "a B3 devolveu a lista de empresas vazia",
+      "ibovespaVazio": "a B3 devolveu a carteira do Ibovespa vazia",
+      "ifixVazio": "a B3 devolveu a carteira do IFIX vazia",
+      "formatoB3": "arquivo da B3 em formato inesperado",
+      "semInformes": "a CVM não devolveu os informes dos fundos imobiliários",
+      "semCadastroCvm": "a CVM não devolveu o cadastro das empresas",
+      "semCadastroGeral": "a CVM não devolveu o cadastro geral",
+      "serieIbovespaVazia": "o Yahoo devolveu a série do Ibovespa vazia",
+      "semCadastro": "sem cadastro na CVM nem na B3",
+      "semBalancos": "sem balanços na CVM"
+    },
+    "carteira": {
+      "semAtivos": "O arquivo precisa ter uma lista \"ativos\".",
+      "movimentacoesLista": "\"movimentacoes\" precisa ser uma lista.",
+      "ativo": "Ativo {i}",
+      "ativoNomeado": "Ativo {i} ({nome})",
+      "movimentacao": "Movimentação {i}",
+      "classe": "{onde}: classe precisa ser {classes}.",
+      "nome": "{onde}: falta o nome.",
+      "numero": "{onde}: \"{campo}\" precisa ser um número.",
+      "semValor": "{onde}: informe \"investido\", \"valorAtual\" ou \"quantidade\".",
+      "data": "{onde}: \"{campo}\" no formato AAAA-MM-DD.",
+      "tipo": "{onde}: \"tipo\" precisa ser compra ou venda.",
+      "semAtivo": "{onde}: falta o \"ativo\".",
+      "ativoDesconhecido": "Movimentação de {data}: ativo \"{ativo}\" não está na carteira (para um novo, informe \"classe\").",
+      "contaDesconhecida": "Movimentação de {data}: conta \"{conta}\" não está na carteira."
+    }
+  }
+}

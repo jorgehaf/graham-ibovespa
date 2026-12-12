@@ -1,28 +1,33 @@
 <script setup lang="ts">
 import type { Verdict } from '#shared/types'
-import { compareFii, FII_CRITERIA, FII_TIPO_LABEL, type FiiRow } from '#shared/fii'
+import { compareFii, FII_CRITERIOS, type FiiRow } from '#shared/fii'
+
+const { t, tm, setor, idioma, fmtNum, fmtBRL, fmtPct, fmtCurto, fmtData, fmtMes } = useTexto()
 
 const props = defineProps<{ rows: FiiRow[] }>()
 
 /* ------------------------------- Colunas ------------------------------- */
 
 type ColId = 'resultado' | 'setor' | 'tipo' | 'price' | 'vpCota' | 'pvp' | 'dy12m' | 'patrimonio' | 'volumeDiario' | 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'c6'
-interface Col { id: ColId, label: string, title: string, width: number, align: 'left' | 'right' | 'center' }
+interface Col { id: ColId, width: number, align: 'left' | 'right' | 'center' }
 
 const COLS: Col[] = [
-  { id: 'resultado', label: 'Resultado', title: 'Quantos critérios o fundo reprova', width: 92, align: 'center' },
-  { id: 'setor', label: 'Setor', title: 'Segmento informado pelo fundo à CVM', width: 140, align: 'left' },
-  { id: 'tipo', label: 'Tipo', title: 'Tijolo, papel, fundo de fundos ou híbrido, pela composição do ativo', width: 110, align: 'left' },
-  { id: 'price', label: 'Cotação', title: 'Cotação atual', width: 84, align: 'right' },
-  { id: 'vpCota', label: 'VP/cota', title: 'Valor patrimonial por cota, do último informe mensal à CVM', width: 84, align: 'right' },
-  { id: 'pvp', label: 'P/VP', title: 'Cotação ÷ valor patrimonial por cota', width: 70, align: 'right' },
-  { id: 'dy12m', label: 'Rend. 12m', title: 'Rendimentos dos últimos 12 meses ÷ cotação (isento de IR)', width: 92, align: 'right' },
-  { id: 'patrimonio', label: 'Patrimônio', title: 'Patrimônio líquido do fundo, em R$', width: 96, align: 'right' },
-  { id: 'volumeDiario', label: 'Liquidez', title: 'Média negociada por dia nas últimas 13 semanas, em R$', width: 84, align: 'right' },
-  ...([1, 2, 3, 4, 5, 6] as const).map(i => ({
-    id: `c${i}` as ColId, label: String(i), title: `${FII_CRITERIA[i].short}: ${FII_CRITERIA[i].long}`, width: 44, align: 'center' as const
-  }))
+  { id: 'resultado', width: 92, align: 'center' },
+  { id: 'setor', width: 140, align: 'left' },
+  { id: 'tipo', width: 110, align: 'left' },
+  { id: 'price', width: 84, align: 'right' },
+  { id: 'vpCota', width: 84, align: 'right' },
+  { id: 'pvp', width: 70, align: 'right' },
+  { id: 'dy12m', width: 92, align: 'right' },
+  { id: 'patrimonio', width: 96, align: 'right' },
+  { id: 'volumeDiario', width: 84, align: 'right' },
+  ...FII_CRITERIOS.map(i => ({ id: `c${i}` as ColId, width: 44, align: 'center' as const }))
 ]
+const ehCriterio = (id: ColId) => /^c\d$/.test(id)
+const rotulo = (id: ColId) => (ehCriterio(id) ? id.slice(1) : t(`fiis.colunas.${id}`))
+const dicaColuna = (id: ColId) => (ehCriterio(id)
+  ? t('fiis.colunas.criterioDica', { curto: t(`fiis.criterios.${id}.curto`), longo: t(`fiis.criterios.${id}.longo`) })
+  : t(`fiis.colunas.${id}Dica`))
 const POR_ID = Object.fromEntries(COLS.map(c => [c.id, c])) as Record<ColId, Col>
 const FUNDO_LARGURA = 230
 const MIN_LARGURA = 40
@@ -124,8 +129,8 @@ const sortDe = (id: ColId): SortKey => (id === 'resultado' ? 'default' : id)
 const VERDICT_RANK: Record<Verdict, number> = { pass: 0, caveat: 1, fail: 2 }
 function sortValue(r: FiiRow, k: Exclude<SortKey, 'default'>): string | number | null {
   if (k === 'ticker') return r.ticker
-  if (k === 'tipo') return FII_TIPO_LABEL[r.tipo]
-  if (k === 'setor') return r.segmento
+  if (k === 'tipo') return t(`fiis.tipos.${r.tipo}`)
+  if (k === 'setor') return setor(r.segmento) || null
   if (/^c\d$/.test(k)) {
     const c = r.criteria.find(x => x.id === Number(k.slice(1)))
     return c ? VERDICT_RANK[c.verdict] : null
@@ -144,7 +149,7 @@ const sorted = computed(() => {
     if (va == null && vb == null) return compareFii(a, b)
     if (va == null) return 1
     if (vb == null) return -1
-    const d = typeof va === 'string' ? va.localeCompare(String(vb), 'pt-BR') : va - (vb as number)
+    const d = typeof va === 'string' ? va.localeCompare(String(vb), idioma.value) : va - (vb as number)
     return d !== 0 ? dir * d : compareFii(a, b)
   })
 })
@@ -168,14 +173,8 @@ function toggle(t: string) {
   open.value = s
 }
 
-function fmtMi(v: number | null) {
-  if (v == null) return '–'
-  if (v >= 1e9) return `${fmtNum(v / 1e9, 1)} bi`
-  if (v >= 1e6) return `${fmtNum(v / 1e6, 1)} mi`
-  return `${fmtNum(v / 1e3, 0)} mil`
-}
 const criterio = (r: FiiRow, id: ColId) => r.criteria.find(c => `c${c.id}` === id)!
-const resultadoTexto = (r: FiiRow) => (r.failures === 0 ? 'Passa em tudo' : `Falha em ${r.failures} ${r.failures === 1 ? 'critério' : 'critérios'}`)
+const resultadoTexto = (r: FiiRow) => (r.failures === 0 ? t('resultado.aprovada') : t('fiis.falhaEm', { n: r.failures }, r.failures))
 
 const statusInvestUrl = (t: string) => `https://statusinvest.com.br/fundos-imobiliarios/${t.toLowerCase()}`
 </script>
@@ -190,8 +189,8 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/fundos-imobi
       <thead>
         <tr>
           <th class="left sticky-col !z-3 relative" :aria-sort="ariaSort('ticker')">
-            <span class="inline-block w-7 text-right mr-2" title="Posição na ordem atual da tabela">#</span><button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Fundo{{ arrow('ticker') }}</button>
-            <span class="resize" title="Arraste para mudar a largura" @pointerdown="iniciarResize($event, 'fundo')" @click.stop />
+            <span class="inline-block w-7 text-right mr-2" :title="t('comum.posicao')">#</span><button class="hover:text-[var(--ink)]" @click="setSort('ticker')">{{ t('fiis.colunas.fundo') }}{{ arrow('ticker') }}</button>
+            <span class="resize" :title="t('fiis.colunas.largura')" @pointerdown="iniciarResize($event, 'fundo')" @click.stop />
           </th>
           <th
             v-for="c in colunas"
@@ -205,10 +204,10 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/fundos-imobi
             @drop.prevent="onDrop(c.id)"
             @dragend="onDragEnd"
           >
-            <button class="hover:text-[var(--ink)] cursor-grab truncate max-w-full" :title="`${c.title}. Arraste para mudar de lugar.`" @click="setSort(sortDe(c.id))">
-              {{ c.label }}{{ arrow(sortDe(c.id)) }}
+            <button class="hover:text-[var(--ink)] cursor-grab truncate max-w-full" :title="t('fiis.colunas.arraste', { dica: dicaColuna(c.id) })" @click="setSort(sortDe(c.id))">
+              {{ rotulo(c.id) }}{{ arrow(sortDe(c.id)) }}
             </button>
-            <span class="resize" title="Arraste para mudar a largura" draggable="false" @pointerdown="iniciarResize($event, c.id)" @dragstart.prevent @click.stop />
+            <span class="resize" :title="t('fiis.colunas.largura')" draggable="false" @pointerdown="iniciarResize($event, c.id)" @dragstart.prevent @click.stop />
           </th>
         </tr>
       </thead>
@@ -228,8 +227,8 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/fundos-imobi
                 <div class="min-w-0">
                   <div class="font-semibold text-[var(--ink)] flex items-center gap-1">
                     {{ r.ticker }}
-                    <UTooltip v-if="r.naCarteira" text="Está na sua carteira">
-                      <span class="ml-0.5 px-1.5 py-px rounded-full text-[0.6875rem] leading-4 font-medium whitespace-nowrap bg-[var(--band)] text-[var(--ink-2)] border border-[var(--band-edge)]">na carteira</span>
+                    <UTooltip v-if="r.naCarteira" :text="t('fiis.naCarteiraDica')">
+                      <span class="ml-0.5 px-1.5 py-px rounded-full text-[0.6875rem] leading-4 font-medium whitespace-nowrap bg-[var(--band)] text-[var(--ink-2)] border border-[var(--band-edge)]">{{ t('fiis.naCarteira') }}</span>
                     </UTooltip>
                   </div>
                   <div class="text-xs text-[var(--ink-3)] truncate" :title="r.nome">{{ r.nome }}</div>
@@ -246,15 +245,15 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/fundos-imobi
                   <span v-else class="res res-fantasma num" :aria-label="resultadoTexto(r)">{{ r.failures }}</span>
                 </UTooltip>
               </template>
-              <span v-else-if="c.id === 'setor'" class="text-[var(--ink-2)]" :title="r.segmento ?? ''">{{ r.segmento ?? '–' }}</span>
-              <span v-else-if="c.id === 'tipo'" class="text-[var(--ink-2)]">{{ FII_TIPO_LABEL[r.tipo] }}</span>
+              <span v-else-if="c.id === 'setor'" class="text-[var(--ink-2)]" :title="setor(r.segmento)">{{ setor(r.segmento) || '—' }}</span>
+              <span v-else-if="c.id === 'tipo'" class="text-[var(--ink-2)]">{{ t(`fiis.tipos.${r.tipo}`) }}</span>
               <template v-else-if="c.id === 'price'">{{ fmtNum(r.price) }}</template>
               <template v-else-if="c.id === 'vpCota'">{{ fmtNum(r.vpCota) }}</template>
               <span v-else-if="c.id === 'pvp'" :class="r.pvp != null && r.pvp < 1 ? 'text-[var(--pass)] font-medium' : ''">{{ fmtNum(r.pvp) }}</span>
               <template v-else-if="c.id === 'dy12m'">{{ fmtPct(r.dy12m, 1) }}</template>
-              <template v-else-if="c.id === 'patrimonio'">{{ fmtMi(r.patrimonio) }}</template>
-              <template v-else-if="c.id === 'volumeDiario'">{{ fmtMi(r.volumeDiario) }}</template>
-              <UTooltip v-else :text="criterio(r, c.id).detail">
+              <template v-else-if="c.id === 'patrimonio'">{{ fmtCurto(r.patrimonio) }}</template>
+              <template v-else-if="c.id === 'volumeDiario'">{{ fmtCurto(r.volumeDiario) }}</template>
+              <UTooltip v-else :text="tm(criterio(r, c.id).detail)">
                 <VerdictIcon :verdict="criterio(r, c.id).verdict" />
               </UTooltip>
             </td>
@@ -266,18 +265,19 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/fundos-imobi
                   <div v-for="c in r.criteria" :key="c.id" class="flex items-start gap-3">
                     <VerdictIcon :verdict="c.verdict" />
                     <div>
-                      <div class="font-medium">{{ c.id }}. {{ FII_CRITERIA[c.id].short }}</div>
-                      <div class="text-sm text-[var(--ink-2)]">{{ c.detail }}</div>
+                      <div class="font-medium">{{ c.id }}. {{ t(`fiis.criterios.c${c.id}.curto`) }}</div>
+                      <div class="text-sm text-[var(--ink-2)]">{{ tm(c.detail) }}</div>
                     </div>
                   </div>
                 </div>
                 <p class="mt-4 text-sm text-[var(--ink-2)]">
-                  <template v-if="r.ultimoRend">
-                    Último rendimento: <strong class="text-[var(--ink)]">{{ fmtBRL(r.ultimoRend.valor, 2) }}</strong> por cota, data ex {{ fmtDate(r.ultimoRend.data) }}.
-                  </template>
-                  <template v-if="r.dataRef"> Informe da CVM de {{ r.dataRef.slice(5, 7) }}/{{ r.dataRef.slice(0, 4) }}.</template>
-                  <template v-if="!r.ifix"> Fora do IFIX hoje.</template>
-                  <a :href="statusInvestUrl(r.ticker)" target="_blank" rel="noopener" class="ml-2 text-[var(--color-ribbon-600)] dark:text-[var(--color-ribbon-300)] underline underline-offset-2">Ver no Status Invest</a>
+                  <i18n-t v-if="r.ultimoRend" keypath="fiis.ultimoRendimento" tag="span" scope="global">
+                    <template #valor><strong class="text-[var(--ink)]">{{ fmtBRL(r.ultimoRend.valor) }}</strong></template>
+                    <template #data>{{ fmtData(r.ultimoRend.data) }}</template>
+                  </i18n-t>
+                  <template v-if="r.dataRef">{{ ' ' + t('fiis.informe', { mes: fmtMes(r.dataRef) }) }}</template>
+                  <template v-if="!r.ifix">{{ ' ' + t('fiis.foraDoIfix') }}</template>
+                  <a :href="statusInvestUrl(r.ticker)" target="_blank" rel="noopener" class="ml-2 text-[var(--color-ribbon-600)] dark:text-[var(--color-ribbon-300)] underline underline-offset-2">{{ t('comum.statusInvest') }}</a>
                 </p>
               </div>
             </td>

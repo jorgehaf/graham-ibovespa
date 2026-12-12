@@ -1,0 +1,101 @@
+{
+  "classes": {
+    "exterior": "Exterior",
+    "renda-fixa": "Renda fixa",
+    "fii": "Fundos imobiliários",
+    "acoes": "Ações",
+    "cripto": "Bitcoin"
+  },
+  "modelos": {
+    "sua": "Sua meta",
+    "graham": "Graham: metade e metade",
+    "quatro": "25% em cada (sem Bitcoin)",
+    "cinco": "20% em cada",
+    "cripto10": "22,5% em cada + 10% Bitcoin"
+  },
+  "carteira": {
+    "titulo": "Meus investimentos",
+    "arquivoComProblema": "O arquivo da carteira tem problemas",
+    "patrimonio": "Patrimônio",
+    "sobreInvestido": "sobre {valor} investidos",
+    "semCusto": "Sem o valor investido, fora do ganho: {ativos}.",
+    "semPreco": "Sem cotação agora, entram pelo valor investido: {ativos}.",
+    "atualizado": "Atualizado às {hora}",
+    "dolar": "dólar a {valor}",
+    "vazia": {
+      "titulo": "Sua carteira ainda está vazia",
+      "onde": "Os investimentos ficam num arquivo só seu, nesta máquina, que não vai para o GitHub:",
+      "formato": "Formato (os valores são de exemplo):",
+      "investido": "{campo}: quanto você pagou no total, em reais.",
+      "cotacao": "Ações e FIIs usam a cotação da B3; cripto, o preço em reais; exterior, o preço em dólar vezes o dólar do dia.",
+      "rendaFixa": "Renda fixa com {desde} e {taxaCdi} é calculada pelo CDI de cada dia. Para Tesouro, fundo ou previdência, use {valorAtual}.",
+      "metas": "{campo} é opcional: quanto de cada classe você quer ter (0.4 = 40%)."
+    },
+    "distribuicao": {
+      "titulo": "Onde está o dinheiro",
+      "comparar": "Comparar com",
+      "grafico": "Distribuição da carteira: {classes}",
+      "classe": "Classe",
+      "atual": "Atual",
+      "meta": "Meta",
+      "valor": "Valor",
+      "ganho": "Ganho",
+      "paraMeta": "Para a meta",
+      "faltam": "faltam {valor}",
+      "sobram": "sobram {valor}",
+      "naMedida": "na medida"
+    },
+    "ativos": {
+      "titulo": "Quanto cada um está rendendo",
+      "filtro": "Mostrar só uma classe",
+      "todos": "Todos",
+      "ordenar": "Ordenar",
+      "semInvestido": "sem valor investido",
+      "precoMedio": "PM {valor}",
+      "investido": "Investido {valor}",
+      "nota": "Ganho = valor hoje menos o que você pagou, sem IR e sem os proventos já recebidos."
+    },
+    "ordem": {
+      "classe": "Por classe",
+      "valor-desc": "Maior valor",
+      "valor-asc": "Menor valor",
+      "ganho-desc": "Maior lucro (R$)",
+      "ganho-asc": "Maior prejuízo (R$)",
+      "pct-desc": "Maior lucro (%)",
+      "pct-asc": "Maior prejuízo (%)"
+    },
+    "fonte": {
+      "cotacao": "Cotação ao vivo",
+      "cdi": "Calculado pelo CDI (bruto, antes do IR)",
+      "manual": "Valor atual informado por você",
+      "sem-preco": "Sem cotação: entra pelo valor investido"
+    },
+    "evolucao": {
+      "titulo": "Evolução",
+      "nota": "Uma barra por mês, com o valor do último dia em que a tela abriu naquele mês.",
+      "patrimonio": "Patrimônio",
+      "ganhoSerie": "Ganho (juros e valorização)",
+      "ganho": "Ganho: {valor}",
+      "semGanho": "Sem o ganho: {valor}",
+      "total": "Total: {valor}",
+      "grafico": "Evolução do patrimônio: {meses}",
+      "graficoMes": "{mes} {valor}, ganho {ganho}"
+    },
+    "movimentacoes": {
+      "titulo": "Movimentações",
+      "nenhuma": "Nenhuma compra ou venda registrada ainda.",
+      "data": "Data",
+      "operacao": "Operação",
+      "ativo": "Ativo",
+      "quantidade": "Quantidade",
+      "preco": "Preço",
+      "total": "Total",
+      "dinheiro": "Dinheiro",
+      "resultado": "Resultado da venda",
+      "compra": "Compra",
+      "venda": "Venda",
+      "saiuDe": "saiu de {conta}",
+      "foiPara": "foi para {conta}"
+    }
+  }
+}

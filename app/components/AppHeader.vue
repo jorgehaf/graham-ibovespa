@@ -1,12 +1,14 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
-const links = [
-  { to: '/', label: 'Início' },
-  { to: '/graham', label: 'Graham' },
-  { to: '/fiis', label: 'FIIs' },
-  { to: '/backteste', label: 'Backteste' },
-  { to: '/metodologia', label: 'Como funciona' }
-]
+const { t } = useTexto()
+const localePath = useLocalePath()
+const links = computed(() => [
+  { to: localePath('index'), label: t('menu.inicio') },
+  { to: localePath('graham'), label: t('menu.graham') },
+  { to: localePath('fiis'), label: t('menu.fiis') },
+  { to: localePath('backteste'), label: t('menu.backteste') },
+  { to: localePath('metodologia'), label: t('menu.metodologia') }
+])
 const refreshing = ref(false)
 async function refresh() {
   refreshing.value = true
@@ -21,10 +23,10 @@ async function refresh() {
 <template>
   <header class="border-b border-[var(--band-edge)]">
     <div class="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-3 sm:py-0 sm:h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
-      <NuxtLink to="/" class="flex items-baseline gap-2 shrink-0">
-        <span class="font-semibold text-lg tracking-tight">Graham na B3</span>
+      <NuxtLink :to="localePath('index')" class="flex items-baseline gap-2 shrink-0">
+        <span class="font-semibold text-lg tracking-tight">{{ t('comum.marca') }}</span>
       </NuxtLink>
-      <nav aria-label="Principal" class="order-last w-full sm:order-none sm:w-auto flex items-center gap-1 text-sm overflow-x-auto -mx-1 px-1">
+      <nav :aria-label="t('menu.principal')" class="order-last w-full sm:order-none sm:w-auto flex items-center gap-1 text-sm overflow-x-auto -mx-1 px-1">
         <NuxtLink
           v-for="l in links"
           :key="l.to"
@@ -44,9 +46,10 @@ async function refresh() {
           color="neutral"
           icon="i-lucide-refresh-cw"
           :loading="refreshing"
-          aria-label="Atualizar cotações agora"
+          :aria-label="t('menu.atualizar')"
           @click="refresh"
         />
+        <LanguageSwitch />
         <UColorModeButton size="sm" />
       </div>
     </div>

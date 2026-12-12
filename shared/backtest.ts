@@ -1,3 +1,4 @@
+import { msg, MsgError, pct, type Msg } from './msg'
 import type {
   BacktestParams, BacktestResult, BenchmarkResult, CurvePoint, OpenPosition, StrategyKey, StrategyResult, Trade
 } from './types'
@@ -248,10 +249,8 @@ function isFirstOfMonth(calendar: number[], i: number, start: number): boolean {
   return i === start || ymOf(calendar[i]!) !== ymOf(calendar[i - 1]!)
 }
 
-const LABELS: Record<StrategyKey, (p: BacktestParams) => string> = {
-  target: p => p.sellRule === 'graham'
-    ? `Regra do Graham: vende com +${Math.round(p.target * 100)}% ou em 2 anos`
-    : `Suas regras: vende com +${Math.round(p.target * 100)}%`
+const LABELS: Record<StrategyKey, (p: BacktestParams) => Msg> = {
+  target: p => msg(p.sellRule === 'graham' ? 'backteste.estrategia.graham' : 'backteste.estrategia.meta', { meta: pct(p.target, 0, true) })
 }
 
 export function runStrategy(
@@ -349,7 +348,7 @@ export function runStrategy(
 
     // Ação que parou de negociar (incorporada, fechou o capital, quebrou) sai pelo último preço
     for (const tk of [...pos.keys()]) {
-      if (i > byTicker.get(tk)!.lastIdx + DELIST_DAYS) sell(tk, 1, i, 'saiu da bolsa')
+      if (i > byTicker.get(tk)!.lastIdx + DELIST_DAYS) sell(tk, 1, i, 'deslistada')
     }
 
     // Regra da meta: vende quando o preço (com dividendos) sobe a meta desde a compra
@@ -441,10 +440,10 @@ export function runBenchmarks(market: BtMarket, capital: number, range: { start:
       curves.poupanca.push({ date, value: poup })
     }
   }
-  const make = (key: BenchmarkResult['key'], label: string, v: number): BenchmarkResult => ({
-    key, label, curve: curves[key], finalValue: v, totalReturn: v / capital - 1, maxDrawdown: dd[key]
+  const make = (key: BenchmarkResult['key'], v: number): BenchmarkResult => ({
+    key, curve: curves[key], finalValue: v, totalReturn: v / capital - 1, maxDrawdown: dd[key]
   })
-  return [make('ibov', 'Ibovespa', ib), make('cdi', 'CDI', cdi), make('poupanca', 'Poupança', poup)]
+  return [make('ibov', ib), make('cdi', cdi), make('poupanca', poup)]
 }
 
 /** Roda as três estratégias e os três comparativos no mesmo período. */
@@ -455,7 +454,7 @@ export function runBacktest(tickers: BtTicker[], market: BtMarket, params: Backt
   const start = calendar.findIndex(d => d >= startInt)
   let end = -1
   for (let i = 0; i < calendar.length; i++) if (calendar[i]! <= endInt) end = i
-  if (start < 0 || end <= start) throw new Error('Não há pregões suficientes nesse período.')
+  if (start < 0 || end <= start) throw new MsgError(msg('erros.poucosPregoes'))
 
   const cache = new Map<number, Candidate[]>()
   const opts = { minScore: params.minScore, pool: POOL_SIZE, excludeRetail: params.excludeRetail, onlyIbov: params.market === 'ibov' }
@@ -468,10 +467,10 @@ export function runBacktest(tickers: BtTicker[], market: BtMarket, params: Backt
   const strategies = (['target'] as const).map(k => runStrategy(k, tickers, market, params, range, screen))
   const benchmarks = runBenchmarks(market, params.capital, range)
 
-  const notes: string[] = []
-  const delisted = strategies.reduce((n, s) => n + s.trades.filter(t => t.reason === 'saiu da bolsa').length, 0)
+  const notes: Msg[] = []
+  const delisted = strategies.reduce((n, s) => n + s.trades.filter(t => t.reason === 'deslistada').length, 0)
   if (delisted > 0) {
-    notes.push(`${delisted} ${delisted === 1 ? 'venda foi' : 'vendas foram'} pelo último preço de ações que pararam de negociar (incorporação, fechamento de capital ou recuperação judicial).`)
+    notes.push(msg('backteste.notas.deslistadas', { n: delisted }))
   }
   return {
     params,

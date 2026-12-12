@@ -1,0 +1,97 @@
+{
+  "metodologia": {
+    "aba": "How it works: Graham on B3",
+    "titulo": "The 7 defensive-investor criteria, applied to B3",
+    "intro": "In The Intelligent Investor, Benjamin Graham listed what a stock needs to offer an investor who does not want to chase fads. The screener applies those rules to every stock traded on B3, the Brazilian stock exchange, with the amounts updated for today’s Brazil.",
+    "leitura": {
+      "titulo": "How to read the result",
+      "itens": {
+        "passa": {
+          "titulo": "Passes all",
+          "texto": "means no criterion failed. A caveat is not a failure: banks and insurers get one on the current ratio, which does not apply to their balance sheets."
+        },
+        "precoJusto": {
+          "titulo": "Graham fair price",
+          "texto": "= √(22.5 × earnings per share × book value per share). It is the same as asking for P/E × P/B of at most 22.5. Upside shows how far the price has to rise to reach the fair price (negative once it is past it)."
+        },
+        "cara": {
+          "titulo": "Overvalued",
+          "texto": "means the price is above the Graham fair price (P/E × P/B above 22.5). It is not a signal to sell: it warns that the price is already higher than Graham’s formula accepts. This status outranks the others, so it shows even when the stock passes every other criterion."
+        },
+        "tempo": {
+          "titulo": "Time in status:",
+          "texto": "the badge next to the ticker says how long the stock has had today’s result. The first time, it is estimated from month-by-month history (6 of the 7 criteria, as in the backtest); if the history does not show the same result, the count starts on the day the stock first appeared here. From then on, every change of result resets the count."
+        },
+        "pvp": {
+          "titulo": "P/B below 1",
+          "texto": "means paying less than book value. That is not the same as “below what it is worth”: sometimes the market is pricing in a real risk."
+        }
+      }
+    },
+    "fontes": {
+      "titulo": "Where the numbers come from",
+      "itens": {
+        "bolsa": {
+          "titulo": "Who is listed:",
+          "texto": "B3’s list of companies, matched against the registry of the CVM, Brazil’s securities regulator. Only stocks traded in the last 45 days are kept."
+        },
+        "balancos": {
+          "titulo": "Financial statements:",
+          "texto": "CVM open data, as filed by the companies. Annual statements since 2010 plus the latest quarter; 12-month earnings combine the last full year with this year to date."
+        },
+        "cotacoes": {
+          "titulo": "Quotes and dividends:",
+          "texto": "Yahoo Finance, delayed by a few minutes. When Yahoo shows no dividends for a year, it is checked against the dividends paid in the cash flow statement filed with the CVM."
+        },
+        "setor": {
+          "titulo": "Sector:",
+          "texto": "B3’s sector classification."
+        }
+      }
+    },
+    "aoVivo": {
+      "titulo": "Live updates",
+      "texto": "The server running on your machine fetches quotes every 5 minutes during the trading session (10:00 AM to 6:30 PM, Brasília time) and hourly outside it, and pushes changes to the screen right away. Statements, sectors and dividends are downloaded once a day and kept on disk, so the second start is much faster."
+    },
+    "fiis": {
+      "titulo": "Real estate funds (FIIs)",
+      "intro": "FIIs are Brazil’s listed real estate funds, similar to REITs. The FIIs tab checks the funds in the IFIX index and those in your portfolio against six criteria, adapted from Graham, Décio Bazin (income) and Brad Thomas (US REITs). Each one passes, gets a caveat or fails:",
+      "criterios": {
+        "c1": "P/NAV below 1 passes; up to 1.05 gets a caveat. Net asset value comes from the fund’s appraisal report, which may be optimistic.",
+        "c2": "distributions over the last 12 months divided by today’s price, against the 12-month CDI (Brazil’s interbank rate) minus 15% income tax. Fund distributions are tax-free for individuals. Down to 85% of the threshold gets a caveat.",
+        "c3": "based on the monthly reports filed with the CVM over the last 5 years. A fund passes if it paid every month (up to 2 misses allowed) and never cut more than 20% from one year to the next. Cuts are measured against net asset value, so that a unit split does not look like a cut. Months without a report do not count against the fund.",
+        "c4": "net assets of R$ 1 billion and R$ 2 million traded per day pass; half of that gets a caveat.",
+        "c5": "debt (excluding distributions payable) up to 15% of assets passes, up to 30% gets a caveat. For funds that own properties, physical vacancy counts too: up to 10% passes, up to 20% gets a caveat.",
+        "c6": "a property fund passes with 5 or more properties and none above 30% of revenue; a mortgage fund or fund of funds, with 20 or more holdings and none above 15% of the total. Diversifying across funds (10 to 30 in a portfolio) is up to you."
+      },
+      "tipo": "The type (property, mortgage, fund of funds or hybrid) comes from the asset mix in the latest report: more than 60% in one class sets the type. Defaults in mortgage funds are not included, because the CVM report does not carry that number."
+    },
+    "backteste": {
+      "titulo": "Backtest",
+      "texto": "On the first trading day of each month, the test reruns the screener using only what was already public that day. Each statement counts from the day after it was filed with the CVM, and market cap uses the official price of the day (B3’s COTAHIST files) and the share count at the time (before 2020, from the annual Reference Form). “All of B3” covers the 150 most traded companies of the previous 12 months; “Ibovespa only” covers those that would have been in the index at the time, rebuilt from B3’s own rule (rebalanced in January, May and September, traded on 95% of days, price of R$ 1 or more, from the most traded down until 85% of volume). Both include companies that later went bankrupt, were acquired or went private; a stock that stops trading is sold at its last price. Returns include cash dividends and the splits reported to B3. Every month the test buys a fixed amount of each top stock not yet in the portfolio. It only sells by the chosen rule, never because a stock dropped out of the ranking:",
+      "meta": {
+        "titulo": "Sell target:",
+        "texto": "sells when the stock has risen by the target since it was bought."
+      },
+      "graham": {
+        "titulo": "Graham’s rule:",
+        "texto": "sells when the stock reaches the target (50% to 100%) or after 2 years in the portfolio, at a gain or a loss."
+      },
+      "caixa": "Sale proceeds stay in cash until the next month’s purchases. The result is compared with the Ibovespa, the CDI and a savings account."
+    },
+    "limitacoes": {
+      "titulo": "Limitations",
+      "itens": {
+        "incorporacao": "A stock sold because it was delisted goes at its last price. In a merger the shareholder receives shares of the acquirer, which the test does not follow.",
+        "cisoes": "Spin-offs and capital reductions paid in shares look like a price drop. Dividends are counted gross, before the tax withheld on interest on equity (JCP).",
+        "reapresentacao": "Figures come from the latest version of each statement filed with the CVM, but only count from the date of the first filing. A restatement may correct the past with information the market only had later.",
+        "liquidez": "The historical current ratio is not part of the backtest, which uses 6 of the 7 criteria.",
+        "ibovespa": "Past Ibovespa portfolios are an approximation: B3 also weighs the number of trades, and here only volume counts. In the live screener, the filter uses the official portfolio of the day.",
+        "semDono": "Some stocks delisted before 2018 have no identified owner in the open data and are left out (KROT3, PARC3, BRIN3, VAGR3, MLFT4, DMMO3 and CCPR3).",
+        "yahoo": "Live quotes and the Ibovespa series come from Yahoo Finance, which has no official API; the address may change and break the fetch. The CVM and B3 are official sources.",
+        "preenchimento": "Data-entry errors in statements filed with the CVM carry over to the screener. The most common ones (controlling shareholders’ earnings set to zero, share count in thousands) are corrected.",
+        "recomendacao": "This is not investment advice."
+      }
+    }
+  }
+}

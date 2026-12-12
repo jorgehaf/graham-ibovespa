@@ -51,6 +51,20 @@ depois aponte um CNAME (ex.: `graham.seudominio.com`) para o serviço.
 A versão ao vivo é para rodar localmente: ela usa endpoints não oficiais do Yahoo Finance, que costumam bloquear IPs de servidores na nuvem, e publicar esses
 dados num site aberto pode ir contra os termos de uso deles.
 
+## Idiomas
+
+O site tem português (`/`) e inglês (`/en`). Na primeira visita segue o idioma do navegador; o botão
+PT/EN no topo troca, e a escolha fica guardada num cookie.
+
+- Os textos ficam em `i18n/locales/pt-BR` e `i18n/locales/en-US`, um arquivo por assunto, com as
+  mesmas chaves nos dois.
+- Os cálculos e o servidor não escrevem frases: devolvem uma chave e os valores, e a tela traduz e
+  formata números, dinheiro e datas (`shared/msg.ts`, `shared/formato.ts`, `app/composables/useTexto.ts`).
+- `npm run test` falha se faltar uma chave, uma variável ou um plural em um dos idiomas.
+
+Para um idioma novo, copie uma das pastas, traduza os arquivos e inclua o idioma em `nuxt.config.ts`,
+em `shared/formato.ts` e, para os componentes, em `app/app.vue`.
+
 ## Configuração
 
 Copie `.env.example` para `.env` se quiser mudar algo:
@@ -122,6 +136,7 @@ dos 7 critérios).
 app/       telas: Nuxt 4, Vue 3, Nuxt UI, Chart.js
 server/    API, fontes de dados, cache em disco e atualização ao vivo (SSE)
 shared/    critérios de Graham e motor do backteste, em TypeScript puro
+i18n/      textos em português e inglês
 tests/     testes (Vitest)
 ```
 

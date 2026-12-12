@@ -1,0 +1,89 @@
+{
+  "servidor": {
+    "iniciando": "Starting…",
+    "listaB3": "Building B3’s list of companies…",
+    "atualizandoCotacoes": "Updating quotes…",
+    "cotacoesAtualizadas": "Quotes updated",
+    "balancos": "Downloading CVM financial statements: {tipo} {ano}",
+    "setores": "Fetching sectors from B3: {empresa}",
+    "proventos": "Fetching dividends: {acao}",
+    "tudoCarregado": "Financial statements, sectors and dividends loaded",
+    "ifix": "Fetching the IFIX portfolio from B3…",
+    "informes": "Downloading the funds’ CVM reports…",
+    "rendimentos": "Downloading 6 years of monthly distributions from the CVM…",
+    "liquidez": "Fetching distributions and liquidity: {fundo}",
+    "avisos": {
+      "semProventos": "No dividend history on Yahoo for {n} stock: {acoes}. | No dividend history on Yahoo for {n} stocks: {acoes}.",
+      "semListaB3": "B3 did not return its list of companies ({motivo}); using only the CVM registry, which has gaps.",
+      "semIbovespa": "B3 did not return the Ibovespa portfolio ({motivo}); the Ibovespa filter may be out of date.",
+      "semBalanco": "Could not get {tipo} {ano} from the CVM ({motivo})."
+    }
+  },
+  "historico": {
+    "naoBaixado": "The 10-year history has not been downloaded yet.",
+    "baixandoB3": "Downloading B3’s official quotes…",
+    "cotacoes": "Downloading {ano} quotes (B3’s COTAHIST)…",
+    "cotacoesProntas": "{ano} quotes ready",
+    "indices": "Downloading Ibovespa, CDI and savings rates…",
+    "indicesProntos": "Ibovespa, CDI and savings rates ready",
+    "anuais": "Reading {ano} annual statements (CVM)…",
+    "anuaisProntos": "{ano} annual statements ready",
+    "trimestrais": "Reading {ano} quarterly statements (CVM)…",
+    "trimestraisProntos": "{ano} quarterly statements ready",
+    "codigos": "Reading each company’s tickers (CVM)…",
+    "acoes": "Reading {ano} share counts (CVM Reference Form)…",
+    "montando": "Building the history of {acao} ({feito} of {total})",
+    "empresaPronta": "{acao} ready",
+    "pronto": "History ready: {acoes} stocks from {empresas} companies, from {inicio} to today.",
+    "prontoSemB3": "History ready: {acoes} stocks from {empresas} companies, from {inicio} to today. {semB3} without split data from B3 (splits inferred from price and share count only)."
+  },
+  "erros": {
+    "outro": "{texto}",
+    "atualizarCotacoes": "Could not update the quotes: {motivo}",
+    "buscarCotacoes": "Could not fetch the quotes: {motivo}",
+    "montarCarteira": "Could not build the portfolio: {motivo}",
+    "montarHistorico": "Could not build the history: {motivo}",
+    "semAoVivo": "There are no live updates in demo mode.",
+    "fiisSemServidor": "The real estate fund screener only works with the server running.",
+    "poucosPregoes": "There are not enough trading days in this period.",
+    "backteste": {
+      "entre": "{campo} must be between {min} and {max}.",
+      "mes": "Use months in the YYYY-MM format.",
+      "ordem": "The start must come before the end."
+    },
+    "fonte": {
+      "rede": "network error",
+      "semConexao": "no connection to {site} ({motivo})",
+      "respondeu": "{site} answered {status}",
+      "pagina": "{site} returned a web page instead of data (rate limit?)",
+      "semCotacoes": "Yahoo returned no quotes",
+      "poucasCotacoes": "B3 returned too few quotes",
+      "listaB3Vazia": "B3 returned an empty list of companies",
+      "ibovespaVazio": "B3 returned an empty Ibovespa portfolio",
+      "ifixVazio": "B3 returned an empty IFIX portfolio",
+      "formatoB3": "B3 file in an unexpected format",
+      "semInformes": "the CVM did not return the real estate fund reports",
+      "semCadastroCvm": "the CVM did not return its company registry",
+      "semCadastroGeral": "the CVM did not return its general registry",
+      "serieIbovespaVazia": "Yahoo returned an empty Ibovespa series",
+      "semCadastro": "not registered with the CVM or B3",
+      "semBalancos": "no financial statements at the CVM"
+    },
+    "carteira": {
+      "semAtivos": "The file needs an \"ativos\" list.",
+      "movimentacoesLista": "\"movimentacoes\" must be a list.",
+      "ativo": "Asset {i}",
+      "ativoNomeado": "Asset {i} ({nome})",
+      "movimentacao": "Transaction {i}",
+      "classe": "{onde}: \"classe\" must be one of {classes}.",
+      "nome": "{onde}: \"nome\" is missing.",
+      "numero": "{onde}: \"{campo}\" must be a number.",
+      "semValor": "{onde}: fill in \"investido\", \"valorAtual\" or \"quantidade\".",
+      "data": "{onde}: \"{campo}\" must be in the YYYY-MM-DD format.",
+      "tipo": "{onde}: \"tipo\" must be compra or venda.",
+      "semAtivo": "{onde}: \"ativo\" is missing.",
+      "ativoDesconhecido": "Transaction on {data}: asset \"{ativo}\" is not in the portfolio (for a new one, fill in \"classe\").",
+      "contaDesconhecida": "Transaction on {data}: account \"{conta}\" is not in the portfolio."
+    }
+  }
+}

@@ -4,6 +4,7 @@
  * - DFP: demonstrações anuais; ITR: trimestrais
  * Os zips são grandes (12 a 30 MB); o cache guarda só os números já extraídos.
  */
+import { msg, MsgError } from '#shared/msg'
 import { unzipSync } from 'fflate'
 import {
   extractFinancials, extractListedCompanies, extractTickerOwners, parseCvmRegistry, parseFreCapital, parseReceived, preferConsolidated,
@@ -35,7 +36,7 @@ export async function getListedCompanies(): Promise<ListedCompany[]> {
       const list = extractListedCompanies(files[`fca_cia_aberta_geral_${y}.csv`] ?? '', files[`fca_cia_aberta_valor_mobiliario_${y}.csv`] ?? '')
       for (const c of list) byCnpj.set(c.cnpj, c)
     }
-    if (!byCnpj.size) throw new Error('CVM não devolveu o cadastro das empresas')
+    if (!byCnpj.size) throw new MsgError(msg('erros.fonte.semCadastroCvm'))
     return [...byCnpj.values()]
   })
 }
@@ -68,7 +69,7 @@ export async function getTickerOwners(from: number): Promise<Map<string, TickerO
 export async function getCvmRegistry(): Promise<Map<string, Omit<TickerOwner, 'ticker' | 'year' | 'unit'>>> {
   const list = await cached('cvm:cadastro', 7 * DAY, async () => {
     const buf = await fetchBuffer('https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv', { gapMs: 200 })
-    if (!buf) throw new Error('CVM não devolveu o cadastro geral')
+    if (!buf) throw new MsgError(msg('erros.fonte.semCadastroGeral'))
     return [...parseCvmRegistry(latin1.decode(buf)).values()]
   })
   return new Map(list.map(c => [c.cvmCode, c]))

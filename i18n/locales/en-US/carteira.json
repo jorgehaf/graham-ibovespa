@@ -1,0 +1,101 @@
+{
+  "classes": {
+    "exterior": "International",
+    "renda-fixa": "Fixed income",
+    "fii": "Real estate funds",
+    "acoes": "Stocks",
+    "cripto": "Bitcoin"
+  },
+  "modelos": {
+    "sua": "Your target",
+    "graham": "Graham: half and half",
+    "quatro": "25% each (no Bitcoin)",
+    "cinco": "20% each",
+    "cripto10": "22.5% each + 10% Bitcoin"
+  },
+  "carteira": {
+    "titulo": "My investments",
+    "arquivoComProblema": "The portfolio file has problems",
+    "patrimonio": "Net worth",
+    "sobreInvestido": "on {valor} invested",
+    "semCusto": "No invested amount, left out of the gain: {ativos}.",
+    "semPreco": "No quote right now, counted at the invested amount: {ativos}.",
+    "atualizado": "Updated at {hora}",
+    "dolar": "US dollar at {valor}",
+    "vazia": {
+      "titulo": "Your portfolio is still empty",
+      "onde": "Your investments live in a private file on this machine, which never goes to GitHub:",
+      "formato": "Format (the amounts are examples):",
+      "investido": "{campo}: the total you paid, in Brazilian reais.",
+      "cotacao": "Stocks and FIIs use the B3 quote; crypto, the price in reais; international assets, the price in US dollars times the day’s exchange rate.",
+      "rendaFixa": "Fixed income with {desde} and {taxaCdi} is calculated from each day’s CDI. For government bonds, funds or pension plans, use {valorAtual}.",
+      "metas": "{campo} is optional: how much of each class you want to hold (0.4 = 40%)."
+    },
+    "distribuicao": {
+      "titulo": "Where the money is",
+      "comparar": "Compare with",
+      "grafico": "Portfolio allocation: {classes}",
+      "classe": "Class",
+      "atual": "Current",
+      "meta": "Target",
+      "valor": "Value",
+      "ganho": "Gain",
+      "paraMeta": "To target",
+      "faltam": "{valor} short",
+      "sobram": "{valor} over",
+      "naMedida": "on target"
+    },
+    "ativos": {
+      "titulo": "How each one is doing",
+      "filtro": "Show a single class",
+      "todos": "All",
+      "ordenar": "Sort",
+      "semInvestido": "no invested amount",
+      "precoMedio": "avg. cost {valor}",
+      "investido": "Invested {valor}",
+      "nota": "Gain = today’s value minus what you paid, before income tax and excluding dividends already received."
+    },
+    "ordem": {
+      "classe": "By class",
+      "valor-desc": "Highest value",
+      "valor-asc": "Lowest value",
+      "ganho-desc": "Largest gain (R$)",
+      "ganho-asc": "Largest loss (R$)",
+      "pct-desc": "Largest gain (%)",
+      "pct-asc": "Largest loss (%)"
+    },
+    "fonte": {
+      "cotacao": "Live quote",
+      "cdi": "Calculated from the CDI (gross, before income tax)",
+      "manual": "Current value entered by you",
+      "sem-preco": "No quote: counted at the invested amount"
+    },
+    "evolucao": {
+      "titulo": "Over time",
+      "nota": "One bar per month, with the value on the last day the page was opened that month.",
+      "patrimonio": "Net worth",
+      "ganhoSerie": "Gain (interest and appreciation)",
+      "ganho": "Gain: {valor}",
+      "semGanho": "Without the gain: {valor}",
+      "total": "Total: {valor}",
+      "grafico": "Net worth over time: {meses}",
+      "graficoMes": "{mes} {valor}, gain {ganho}"
+    },
+    "movimentacoes": {
+      "titulo": "Transactions",
+      "nenhuma": "No purchase or sale recorded yet.",
+      "data": "Date",
+      "operacao": "Side",
+      "ativo": "Asset",
+      "quantidade": "Quantity",
+      "preco": "Price",
+      "total": "Total",
+      "dinheiro": "Cash",
+      "resultado": "Gain on sale",
+      "compra": "Buy",
+      "venda": "Sell",
+      "saiuDe": "from {conta}",
+      "foiPara": "to {conta}"
+    }
+  }
+}

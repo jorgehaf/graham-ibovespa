@@ -1,15 +1,39 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 const isDemo = process.env.NUXT_PUBLIC_DEMO === 'true'
 
+// Um arquivo de textos por assunto, com os mesmos nomes em cada idioma (i18n/locales)
+const textos = (idioma: string) =>
+  ['comum', 'carteira', 'graham', 'fiis', 'backteste', 'metodologia', 'servidor', 'setores'].map(a => `${idioma}/${a}.json`)
+
+const paginas = ['/', '/graham', '/fiis', '/backteste', '/metodologia']
+const paginasEn = ['/en', '/en/graham', '/en/fiis', '/en/backtest', '/en/methodology']
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   devtools: { enabled: false },
 
-  modules: ['@nuxt/ui'],
+  modules: ['@nuxt/ui', '@nuxtjs/i18n'],
   css: ['~/assets/css/main.css'],
 
   // Fontes vêm de pacotes npm (@fontsource), então tudo funciona offline.
   ui: { fonts: false },
+
+  i18n: {
+    locales: [
+      { code: 'pt', language: 'pt-BR', name: 'Português (Brasil)', files: textos('pt-BR') },
+      { code: 'en', language: 'en-US', name: 'English (US)', files: textos('en-US') }
+    ],
+    defaultLocale: 'pt',
+    // Português sem prefixo, inglês em /en
+    strategy: 'prefix_except_default',
+    customRoutes: 'config',
+    pages: {
+      backteste: { pt: '/backteste', en: '/backtest' },
+      metodologia: { pt: '/metodologia', en: '/methodology' }
+    },
+    // Na primeira visita à página inicial segue o idioma do navegador; depois, o último escolhido
+    detectBrowserLanguage: { useCookie: true, cookieKey: 'idioma', redirectOn: 'root' }
+  },
 
   icon: {
     serverBundle: 'local',
@@ -25,11 +49,6 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { lang: 'pt-BR' },
-      title: 'Graham na B3',
-      meta: [
-        { name: 'description', content: 'Triagem das ações do Ibovespa pelos critérios de Benjamin Graham, atualizando ao vivo, e backteste de 10 anos.' }
-      ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]
     }
   },
@@ -50,7 +69,7 @@ export default defineNuxtConfig({
       cache: { driver: 'fs', base: './.data/cache' }
     },
     prerender: isDemo
-      ? { routes: ['/', '/graham', '/fiis', '/backteste', '/metodologia', '/api/screener', '/api/backtest/demo'], crawlLinks: true }
+      ? { routes: [...paginas, ...paginasEn, '/api/screener', '/api/backtest/demo'], crawlLinks: true }
       : undefined
   },
 
