@@ -1,0 +1,52 @@
+{
+  "comum": {
+    "marca": "Graham na B3",
+    "descricao": "Triagem das ações do Ibovespa pelos critérios de Benjamin Graham, atualizando ao vivo, e backteste de 10 anos.",
+    "semDado": "n/d",
+    "holdingDe": "Holding de {setor}",
+    "demonstracao": "Demonstração",
+    "soIbovespa": "Só Ibovespa",
+    "todaB3": "Toda a B3",
+    "statusInvest": "Ver no Status Invest",
+    "posicao": "Posição na ordem atual da tabela"
+  },
+  "menu": {
+    "principal": "Principal",
+    "inicio": "Início",
+    "graham": "Graham",
+    "fiis": "FIIs",
+    "backteste": "Backteste",
+    "metodologia": "Como funciona",
+    "atualizar": "Atualizar cotações agora",
+    "idioma": "Idioma"
+  },
+  "rodape": {
+    "fontes": "Dados de CVM, B3, Yahoo Finance e Banco Central. O Yahoo não é fonte oficial e pode mudar ou atrasar.",
+    "aviso": "Estudo pessoal, não é recomendação de investimento."
+  },
+  "aoVivo": {
+    "demonstracao": "Demonstração: dados de {data}",
+    "conectando": "Conectando ao servidor…",
+    "semConexao": "Sem conexão com o servidor local",
+    "progresso": "{texto} ({feito} de {total})",
+    "aberto": "Ao vivo, atualizado às {hora}",
+    "fechado": "Pregão fechado, atualizado às {hora}"
+  },
+  "veredito": {
+    "pass": "Passa",
+    "caveat": "Ressalva",
+    "fail": "Não passa"
+  },
+  "resultado": {
+    "todos": "Todos os resultados",
+    "cara": "Superestimada",
+    "aprovada": "Passa em tudo",
+    "falha": "Falha em {n}",
+    "filtro": {
+      "aprovada": "Passam em tudo",
+      "quase": "Falham em 1",
+      "reprovada": "Falham em 2 ou mais",
+      "cara": "Superestimadas"
+    }
+  }
+}

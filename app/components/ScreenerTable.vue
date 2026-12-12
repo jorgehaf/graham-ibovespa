@@ -1,32 +1,26 @@
 <script setup lang="ts">
 import type { CriterionId, ScreenerRow, Verdict } from '#shared/types'
-import { CRITERIA_LABELS, compareRows } from '#shared/graham'
+import { compareRows } from '#shared/graham'
+
+const { t, tm, setor, idioma, fmtNum, fmtBRL, fmtPct, fmtData, fmtMesLongo } = useTexto()
 
 const props = defineProps<{ rows: ScreenerRow[], desde?: Record<string, { outcome: string, since: string, fonte: 'historico' | 'registro' | 'inicio' }> }>()
 
-const OUTCOME_TEXTO: Record<string, string> = { aprovada: 'Passa em tudo', quase: 'Falha em 1', reprovada: 'Falha em 2 ou mais', cara: 'Superestimada' }
 const hojeIso = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).toLocaleDateString('sv-SE')
 /** Dias corridos no status atual; só quando o registro é do mesmo status da linha */
 function diasNoStatus(r: ScreenerRow): { dias: number, dica: string } | null {
   const d = props.desde?.[r.ticker]
   if (!d || d.outcome !== r.outcome) return null
   const dias = Math.max(0, Math.round((Date.parse(hojeIso()) - Date.parse(d.since)) / 86_400_000))
-  const quando = d.fonte === 'historico'
-    ? `desde ${fmtMonthLong(d.since)} (estimado pelo histórico mês a mês)`
-    : d.fonte === 'inicio'
-      ? `contando desde ${fmtDate(d.since)}: o histórico não tem o mesmo status para estimar antes`
-      : `desde ${fmtDate(d.since)}`
-  return { dias, dica: `${OUTCOME_TEXTO[r.outcome]} ${quando}` }
-}
-function fmtMonthLong(iso: string) {
-  const m = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
-  return `${m[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`
+  const status = t(`graham.status.${r.outcome}`)
+  return { dias, dica: t(`graham.status.${d.fonte}`, { status, mes: fmtMesLongo(d.since), data: fmtData(d.since) }) }
 }
 function fmtDias(n: number) {
-  if (n < 1) return 'hoje'
-  if (n < 60) return `${n} ${n === 1 ? 'dia' : 'dias'}`
-  if (n < 730) return `${Math.round(n / 30.4)} meses`
-  return `${(n / 365.25).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} anos`
+  if (n < 1) return t('graham.status.hoje')
+  if (n < 60) return t('graham.status.dias', { n }, n)
+  if (n < 730) return t('graham.status.meses', { n: Math.round(n / 30.4) })
+  const anos = Math.round(n / 36.525) / 10
+  return t('graham.status.anos', { v: fmtNum(anos, anos % 1 ? 1 : 0) })
 }
 
 type NumKey = 'pl' | 'pvp' | 'plTimesPvp' | 'price' | 'fairPrice' | 'upside'
@@ -49,7 +43,7 @@ const VERDICT_RANK: Record<Verdict, number> = { pass: 0, caveat: 1, fail: 2 }
 
 function sortValue(r: ScreenerRow, k: Exclude<SortKey, 'default'>): string | number | null {
   if (k === 'ticker') return r.ticker
-  if (k === 'sector') return r.subsector || r.sector || null
+  if (k === 'sector') return setor(r.subsector || r.sector) || null
   if (k.startsWith('c')) {
     const c = r.criteria.find(x => x.id === Number(k.slice(1)))
     return c ? VERDICT_RANK[c.verdict] : null
@@ -69,7 +63,7 @@ const sorted = computed(() => {
     if (va == null && vb == null) return compareRows(a, b)
     if (va == null) return 1
     if (vb == null) return -1
-    const d = typeof va === 'string' ? va.localeCompare(String(vb), 'pt-BR') : va - (vb as number)
+    const d = typeof va === 'string' ? va.localeCompare(String(vb), idioma.value) : va - (vb as number)
     return d !== 0 ? dir * d : compareRows(a, b)
   })
 })
@@ -108,14 +102,7 @@ watch(() => props.rows, (rows) => {
   }
 }, { immediate: true })
 
-const headers: { key: NumKey, label: string, title: string }[] = [
-  { key: 'pl', label: 'P/L', title: 'Preço ÷ lucro por ação (últimos 12 meses)' },
-  { key: 'pvp', label: 'P/VP', title: 'Preço ÷ valor patrimonial por ação' },
-  { key: 'plTimesPvp', label: 'P/L × P/VP', title: 'Graham aceita até 22,5' },
-  { key: 'price', label: 'Preço', title: 'Cotação atual' },
-  { key: 'fairPrice', label: 'Preço justo', title: '√(22,5 × LPA × VPA)' },
-  { key: 'upside', label: 'Potencial', title: 'Quanto o preço precisa subir para chegar no preço justo' }
-]
+const headers: NumKey[] = ['pl', 'pvp', 'plTimesPvp', 'price', 'fairPrice', 'upside']
 
 const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.toLowerCase()}`
 </script>
@@ -126,21 +113,21 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
       <thead>
         <tr>
           <th class="left sticky-col !z-3" :aria-sort="ariaSort('ticker')">
-            <span class="inline-block w-7 text-right mr-2" title="Posição na ordem atual da tabela">#</span><button class="hover:text-[var(--ink)]" @click="setSort('ticker')">Ação{{ arrow('ticker') }}</button>
+            <span class="inline-block w-7 text-right mr-2" :title="t('comum.posicao')">#</span><button class="hover:text-[var(--ink)]" @click="setSort('ticker')">{{ t('graham.colunas.acao') }}{{ arrow('ticker') }}</button>
           </th>
           <th class="left" :aria-sort="ariaSort('default')">
-            <button class="hover:text-[var(--ink)]" title="Menos critérios reprovados primeiro" @click="setSort('default')">Graham{{ arrow('default') }}</button>
+            <button class="hover:text-[var(--ink)]" :title="t('graham.colunas.grahamDica')" @click="setSort('default')">{{ t('graham.colunas.graham') }}{{ arrow('default') }}</button>
           </th>
-          <th v-for="h in headers" :key="h.key" :aria-sort="ariaSort(h.key)">
-            <button class="hover:text-[var(--ink)]" :title="h.title" @click="setSort(h.key)">{{ h.label }}{{ arrow(h.key) }}</button>
+          <th v-for="h in headers" :key="h" :aria-sort="ariaSort(h)">
+            <button class="hover:text-[var(--ink)]" :title="t(`graham.colunas.${h}Dica`)" @click="setSort(h)">{{ t(`graham.colunas.${h}`) }}{{ arrow(h) }}</button>
           </th>
           <th v-for="id in 7" :key="`c${id}`" class="center" :aria-sort="ariaSort(critKey(id))">
-            <UTooltip :text="`${id}. ${CRITERIA_LABELS[id]!.long}`">
+            <UTooltip :text="`${id}. ${t(`graham.criterios.c${id}.longo`)}`">
               <button class="hover:text-[var(--ink)] whitespace-nowrap" @click="setSort(critKey(id))">{{ id }}{{ arrow(critKey(id)) }}</button>
             </UTooltip>
           </th>
           <th class="left" :aria-sort="ariaSort('sector')">
-            <button class="hover:text-[var(--ink)]" @click="setSort('sector')">Setor{{ arrow('sector') }}</button>
+            <button class="hover:text-[var(--ink)]" @click="setSort('sector')">{{ t('graham.colunas.setor') }}{{ arrow('sector') }}</button>
           </th>
         </tr>
       </thead>
@@ -160,8 +147,8 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
                 <div>
                   <div class="font-semibold text-[var(--ink)] flex items-center gap-1">
                     {{ r.ticker }}
-                    <UTooltip v-if="r.attention" :text="`Atenção: ${r.attention}`">
-                      <UIcon name="i-lucide-triangle-alert" class="size-3.5 text-[var(--caveat)]" :aria-label="`Atenção: ${r.attention}`" />
+                    <UTooltip v-if="r.attention" :text="t('graham.atencao.dica', { setor: t(`graham.atencao.${r.attention}`) })">
+                      <UIcon name="i-lucide-triangle-alert" class="size-3.5 text-[var(--caveat)]" :aria-label="t('graham.atencao.dica', { setor: t(`graham.atencao.${r.attention}`) })" />
                     </UTooltip>
                     <UTooltip v-if="diasNoStatus(r)" :text="diasNoStatus(r)!.dica">
                       <span
@@ -176,7 +163,7 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
             </td>
             <td class="left">
               <OutcomeBadge v-if="r.complete || r.outcome === 'cara'" :outcome="r.outcome" :failures="r.failures" />
-              <UIcon v-else name="i-lucide-loader-circle" class="size-4 animate-spin text-[var(--ink-3)]" aria-label="Carregando o histórico" />
+              <UIcon v-else name="i-lucide-loader-circle" class="size-4 animate-spin text-[var(--ink-3)]" :aria-label="t('graham.carregando')" />
             </td>
             <td>{{ fmtNum(r.pl) }}</td>
             <td>{{ fmtNum(r.pvp) }}</td>
@@ -189,10 +176,10 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
               {{ fmtPct(r.upside, 0, true) }}
             </td>
             <td v-for="c in r.criteria" :key="c.id" class="center">
-              <UIcon v-if="c.pending" name="i-lucide-loader-circle" class="size-3.5 animate-spin text-[var(--ink-3)]" aria-label="Carregando o histórico" />
+              <UIcon v-if="c.pending" name="i-lucide-loader-circle" class="size-3.5 animate-spin text-[var(--ink-3)]" :aria-label="t('graham.carregando')" />
               <VerdictIcon v-else :verdict="c.verdict" />
             </td>
-            <td class="left text-[var(--ink-2)]" :title="[r.sector, r.subsector, r.segment].filter(Boolean).join(' / ')">{{ r.subsector || r.sector }}</td>
+            <td class="left text-[var(--ink-2)]" :title="[r.sector, r.subsector, r.segment].filter(Boolean).map(setor).join(' / ')">{{ setor(r.subsector || r.sector) }}</td>
           </tr>
           <tr v-if="open.has(r.ticker)" class="details">
             <td :colspan="16" class="!px-4 !py-4">
@@ -200,17 +187,19 @@ const statusInvestUrl = (t: string) => `https://statusinvest.com.br/acoes/${t.to
                 <div v-for="c in r.criteria" :key="c.id" class="flex items-start gap-3">
                   <VerdictIcon :verdict="c.verdict" />
                   <div>
-                    <div class="font-medium">{{ c.id }}. {{ CRITERIA_LABELS[c.id]!.short }}</div>
-                    <div class="text-sm text-[var(--ink-2)]">{{ c.detail }}</div>
+                    <div class="font-medium">{{ c.id }}. {{ t(`graham.criterios.c${c.id}.curto`) }}</div>
+                    <div class="text-sm text-[var(--ink-2)]">{{ tm(c.detail) }}</div>
                   </div>
                 </div>
               </div>
               <p class="mt-4 text-sm text-[var(--ink-2)]">
-                <template v-if="r.fairPrice">
-                  Preço justo de Graham: √(22,5 × LPA {{ fmtNum(r.lpa) }} × VPA {{ fmtNum(r.vpa) }}) = <strong class="text-[var(--ink)]">{{ fmtBRL(r.fairPrice) }}</strong>.
-                </template>
-                <template v-else>Sem preço justo: o lucro ou o patrimônio por ação é negativo.</template>
-                <a :href="statusInvestUrl(r.ticker)" target="_blank" rel="noopener" class="ml-2 text-[var(--color-ribbon-600)] dark:text-[var(--color-ribbon-300)] underline underline-offset-2">Ver no Status Invest</a>
+                <i18n-t v-if="r.fairPrice" keypath="graham.precoJusto" tag="span" scope="global">
+                  <template #lpa>{{ fmtNum(r.lpa) }}</template>
+                  <template #vpa>{{ fmtNum(r.vpa) }}</template>
+                  <template #preco><strong class="text-[var(--ink)]">{{ fmtBRL(r.fairPrice) }}</strong></template>
+                </i18n-t>
+                <template v-else>{{ t('graham.semPrecoJusto') }}</template>
+                <a :href="statusInvestUrl(r.ticker)" target="_blank" rel="noopener" class="ml-2 text-[var(--color-ribbon-600)] dark:text-[var(--color-ribbon-300)] underline underline-offset-2">{{ t('comum.statusInvest') }}</a>
               </p>
             </td>
           </tr>

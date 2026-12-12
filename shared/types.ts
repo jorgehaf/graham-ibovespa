@@ -1,3 +1,5 @@
+import type { Msg } from './msg'
+
 /** Resultado de um critério de Graham. */
 export type Verdict = 'pass' | 'caveat' | 'fail'
 
@@ -6,14 +8,17 @@ export type CriterionId = 1 | 2 | 3 | 4 | 5 | 6 | 7
 export interface Criterion {
   id: CriterionId
   verdict: Verdict
-  /** Texto curto com o número que decidiu o critério, ex.: "Liquidez corrente 1,67". */
-  detail: string
+  /** O número que decidiu o critério, ex.: "Liquidez corrente 1,67" */
+  detail: Msg
   /** O dado que decide o critério (histórico de lucros ou proventos) ainda está chegando */
   pending?: boolean
 }
 
 /** 'cara' = superestimada: preço acima do preço justo de Graham (P/L × P/VP acima de 22,5) */
 export type Outcome = 'aprovada' | 'quase' | 'reprovada' | 'cara'
+
+/** Setores que pedem atenção: cíclicos, de commodity ou que dependem de crédito ao consumidor */
+export type Attention = 'aviacao' | 'varejo' | 'construcao' | 'turismo' | 'frigorifico' | 'commodity'
 
 /** Uma linha da triagem: uma ação do Ibovespa avaliada pelos 7 critérios. */
 export interface ScreenerRow {
@@ -45,7 +50,7 @@ export interface ScreenerRow {
   /** false enquanto o histórico (lucros e dividendos) ainda não foi baixado */
   complete: boolean
   /** Setor que você prefere evitar (aviação, varejo, construção civil, turismo e lazer, frigorífico, commodity) */
-  attention: string | null
+  attention: Attention | null
 }
 
 export interface ScreenerSnapshot {
@@ -54,8 +59,8 @@ export interface ScreenerSnapshot {
   /** ISO de quando os históricos (lucros, dividendos) foram baixados */
   fundamentalsAt: string | null
   rows: ScreenerRow[]
-  /** Erros de fonte de dados, em português, para mostrar na tela */
-  warnings: string[]
+  /** Erros de fonte de dados, para mostrar na tela */
+  warnings: Msg[]
   demo: boolean
 }
 
@@ -63,12 +68,12 @@ export type MarketPhase = 'open' | 'closed'
 
 export interface LiveStatus {
   phase: MarketPhase
-  /** O que o servidor está fazendo agora, em português */
-  message: string
+  /** O que o servidor está fazendo agora */
+  message: Msg
   loading: boolean
   progress: { done: number, total: number } | null
   nextRefreshAt: string | null
-  error: string | null
+  error: Msg | null
 }
 
 /* ---------------------------------- Backteste ---------------------------------- */
@@ -113,7 +118,7 @@ export interface Trade {
   /** lucro/prejuízo da venda em R$ (antes do IR) */
   pnl: number | null
   pnlPct: number | null
-  reason: 'ranking' | 'meta' | 'prazo' | 'saiu da bolsa'
+  reason: 'ranking' | 'meta' | 'prazo' | 'deslistada'
 }
 
 export interface OpenPosition {
@@ -125,7 +130,7 @@ export interface OpenPosition {
 
 export interface StrategyResult {
   key: StrategyKey
-  label: string
+  label: Msg
   curve: CurvePoint[]
   finalValue: number
   totalReturn: number
@@ -144,7 +149,6 @@ export interface StrategyResult {
 
 export interface BenchmarkResult {
   key: 'ibov' | 'cdi' | 'poupanca'
-  label: string
   curve: CurvePoint[]
   finalValue: number
   totalReturn: number
@@ -158,7 +162,7 @@ export interface BacktestResult {
   benchmarks: BenchmarkResult[]
   /** Retratos antigos: avaliações que usaram preço ajustado no lugar do preço sem ajuste */
   valuationFallbacks?: number
-  notes: string[]
+  notes: Msg[]
   demo: boolean
 }
 
@@ -166,7 +170,8 @@ export interface HistoryStatus {
   state: 'idle' | 'loading' | 'ready' | 'error'
   done: number
   total: number
-  message: string
+  message: Msg
   loadedAt: string | null
-  errors: string[]
+  /** Empresas que ficaram de fora */
+  errors: { ticker: string, error: Msg }[]
 }

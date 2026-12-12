@@ -8,6 +8,7 @@ import { barrasEvolucao, type PontoHistorico } from '#shared/carteira'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
+const { t, idioma, fmtBRL, fmtBRLCurto, fmtMes, fmtMesLongo } = useTexto()
 const props = defineProps<{ pontos: PontoHistorico[] }>()
 
 const colorMode = useColorMode()
@@ -26,17 +27,17 @@ const barras = computed(() => barrasEvolucao(props.pontos))
 
 // Azul: o patrimônio sem o ganho. Laranja, em cima: o ganho (juros e valorização).
 const data = computed<ChartData<'bar'>>(() => ({
-  labels: barras.value.map(b => b.rotulo),
+  labels: barras.value.map(b => fmtMes(b.mes)),
   datasets: [
     {
-      label: 'Patrimônio',
+      label: t('carteira.evolucao.patrimonio'),
       data: barras.value.map(b => b.valor - b.ganho),
       backgroundColor: palette.value['--series-1'] || '#257de0',
       stack: 'a',
       maxBarThickness: 56
     },
     {
-      label: 'Ganho (juros e valorização)',
+      label: t('carteira.evolucao.ganhoSerie'),
       data: barras.value.map(b => b.ganho),
       backgroundColor: palette.value['--series-2'] || '#f47230',
       // 2px na cor do fundo separando as duas partes
@@ -51,6 +52,7 @@ const data = computed<ChartData<'bar'>>(() => ({
 }))
 
 const options = computed<ChartOptions<'bar'>>(() => ({
+  locale: idioma.value,
   responsive: true,
   maintainAspectRatio: false,
   animation: false,
@@ -71,13 +73,13 @@ const options = computed<ChartOptions<'bar'>>(() => ({
       padding: 10,
       usePointStyle: true,
       callbacks: {
-        title: items => barras.value[items[0]!.dataIndex]!.mes,
+        title: items => fmtMesLongo(barras.value[items[0]!.dataIndex]!.mes),
         label: (ctx) => {
           const b = barras.value[ctx.dataIndex]!
-          if (ctx.datasetIndex === 1) return ` Ganho: ${b.ganhoReal == null ? '—' : fmtBRL(b.ganhoReal)}`
-          return ` Sem o ganho: ${fmtBRL(b.valor - b.ganho)}`
+          if (ctx.datasetIndex === 1) return ` ${t('carteira.evolucao.ganho', { valor: fmtBRL(b.ganhoReal) })}`
+          return ` ${t('carteira.evolucao.semGanho', { valor: fmtBRL(b.valor - b.ganho) })}`
         },
-        footer: items => `Total: ${fmtBRL(barras.value[items[0]!.dataIndex]!.valor)}`
+        footer: items => t('carteira.evolucao.total', { valor: fmtBRL(barras.value[items[0]!.dataIndex]!.valor) })
       }
     }
   },
@@ -93,7 +95,7 @@ const options = computed<ChartOptions<'bar'>>(() => ({
       beginAtZero: true,
       grid: { color: palette.value['--chart-grid'] },
       border: { display: false },
-      ticks: { color: palette.value['--ink-2'], font: { size: 12 }, callback: v => fmtMoneyShort(Number(v)) }
+      ticks: { color: palette.value['--ink-2'], font: { size: 12 }, callback: v => fmtBRLCurto(Number(v)) }
     }
   }
 }))
@@ -105,7 +107,7 @@ const options = computed<ChartOptions<'bar'>>(() => ({
       :data="data"
       :options="options"
       role="img"
-      :aria-label="`Evolução do patrimônio: ${barras.map(b => `${b.rotulo} ${fmtBRL(b.valor)}, ganho ${fmtBRL(b.ganhoReal)}`).join('; ')}`"
+      :aria-label="t('carteira.evolucao.grafico', { meses: barras.map(b => t('carteira.evolucao.graficoMes', { mes: fmtMes(b.mes), valor: fmtBRL(b.valor), ganho: fmtBRL(b.ganhoReal) })).join('; ') })"
     />
   </div>
 </template>

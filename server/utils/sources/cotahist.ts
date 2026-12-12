@@ -4,6 +4,7 @@
  * Os arquivos são grandes (o de um ano passa de 300 MB descompactado): a leitura é em partes e o
  * cache guarda só fechamento e volume das ações.
  */
+import { msg, MsgError } from '#shared/msg'
 import { Inflate } from 'fflate'
 import { parseCotahistLine, QuoteCollector, type QuoteFile } from '#shared/history'
 import { fetchBuffer } from '../http'
@@ -18,7 +19,7 @@ const BASE = 'https://bvmf.bmfbovespa.com.br/InstDados/SerHist'
 function parseZip(buf: Uint8Array): QuoteFile {
   const out = new QuoteCollector()
   const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
-  if (view.getUint32(0, true) !== 0x04034b50 || view.getUint16(8, true) !== 8) throw new Error('arquivo da B3 em formato inesperado')
+  if (view.getUint32(0, true) !== 0x04034b50 || view.getUint16(8, true) !== 8) throw new MsgError(msg('erros.fonte.formatoB3'))
   const start = 30 + view.getUint16(26, true) + view.getUint16(28, true)
   const decoder = new TextDecoder('latin1')
   let rest = ''

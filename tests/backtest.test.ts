@@ -109,7 +109,7 @@ describe('runBacktest', () => {
 
   it('só roda a carteira da regra de venda, sem troca mensal', () => {
     expect(r.strategies.map(s => s.key)).toEqual(['target'])
-    expect(target.trades.every(t => t.side === 'compra' || t.reason === 'meta' || t.reason === 'saiu da bolsa')).toBe(true)
+    expect(target.trades.every(t => t.side === 'compra' || t.reason === 'meta' || t.reason === 'deslistada')).toBe(true)
   })
 
   it('cobra 15% de IR quando as vendas do mês passam de R$ 20 mil', () => {
@@ -132,14 +132,14 @@ describe('runBacktest', () => {
     const gone = { ...ticker('SAIU3', i => 10 * Math.pow(1.0005, Math.min(i, stop))), lastIdx: stop, names: [['VELHO3', calendar[0]!], ['SAIU3', calendar[50]!]] as [string, number][] }
     const r2 = runBacktest([gone, flat], market, { ...base, target: 5 })
     const t = r2.strategies.find(s => s.key === 'target')!
-    const sale = t.trades.find(x => x.reason === 'saiu da bolsa')!
+    const sale = t.trades.find(x => x.reason === 'deslistada')!
     expect(sale.date).toBe(`${String(calendar[stop + DELIST_DAYS + 1]).slice(0, 4)}-${String(calendar[stop + DELIST_DAYS + 1]).slice(4, 6)}-${String(calendar[stop + DELIST_DAYS + 1]).slice(6)}`)
     expect(sale.price).toBeCloseTo(10 * Math.pow(1.0005, stop), 6)
     // Comprou com o código antigo e vendeu com o novo
     expect(t.trades.find(x => x.side === 'compra' && x.ticker === 'VELHO3')).toBeDefined()
     expect(sale.ticker).toBe('SAIU3')
     expect(t.open.find(o => o.ticker === 'SAIU3')).toBeUndefined()
-    expect(r2.notes.some(n => n.includes('pararam de negociar'))).toBe(true)
+    expect(r2.notes.some(n => n.key === 'backteste.notas.deslistadas')).toBe(true)
   })
 
   it('a curva começa no capital e termina no valor final', () => {
@@ -167,7 +167,7 @@ describe('regra de venda do Graham (meta ou 2 anos)', () => {
     expect(sale.reason).toBe('prazo')
     expect(sale.date).toBe('2024-01-03')
     expect(sale.pnlPct!).toBeLessThan(0)
-    expect(t.label).toContain('2 anos')
+    expect(t.label.key).toBe('backteste.estrategia.graham')
   })
 
   it('só com a meta, segura até o fim', () => {

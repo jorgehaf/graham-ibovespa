@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { FII_TIPO_LABEL, type FiiRow, type FiiTipo } from '#shared/fii'
+import { FII_TIPOS, type FiiRow, type FiiTipo } from '#shared/fii'
+import type { Msg } from '#shared/msg'
 
-useHead({ title: 'Triagem de fundos imobiliários' })
+const { t, tm, fmtPct } = useTexto()
+useHead({ title: () => t('fiis.titulo') })
 
 interface Resposta {
   loading: boolean
-  message: string
+  message: Msg | null
   progress: { done: number, total: number } | null
-  error: string | null
+  error: Msg | null
   rows: FiiRow[]
   semInforme: string[]
   cdi12m: number | null
@@ -31,16 +33,19 @@ const search = ref('')
 const outcome = ref<'todas' | FiiRow['outcome']>('todas')
 const tipo = ref<'todos' | FiiTipo>('todos')
 const soCarteira = ref(false)
-const outcomeItems = [
-  { label: 'Todos os resultados', value: 'todas' },
-  { label: 'Passam em tudo', value: 'aprovada' },
-  { label: 'Falham em 1', value: 'quase' },
-  { label: 'Falham em 2 ou mais', value: 'reprovada' }
-]
-const tipoItems = [
-  { label: 'Todos os tipos', value: 'todos' },
-  ...(Object.keys(FII_TIPO_LABEL) as FiiTipo[]).map(t => ({ label: FII_TIPO_LABEL[t], value: t }))
-]
+const outcomeItems = computed(() => [
+  { label: t('resultado.todos'), value: 'todas' },
+  ...['aprovada', 'quase', 'reprovada'].map(o => ({ label: t(`resultado.filtro.${o}`), value: o }))
+])
+const tipoItems = computed(() => [
+  { label: t('fiis.filtros.todosTipos'), value: 'todos' },
+  ...FII_TIPOS.map(x => ({ label: t(`fiis.tipos.${x}`), value: x }))
+])
+const andamento = computed(() => {
+  const texto = data.value?.message ? tm(data.value.message) : t('fiis.buscando')
+  const p = data.value?.progress
+  return p ? t('aoVivo.progresso', { texto, feito: p.done, total: p.total }) : texto
+})
 
 const tabela = ref<{ restaurar: () => void, personalizado: boolean } | null>(null)
 
@@ -57,53 +62,51 @@ const visible = computed(() => {
 
 <template>
   <div>
-    <h1 class="sr-only">Triagem de fundos imobiliários</h1>
+    <h1 class="sr-only">{{ t('fiis.titulo') }}</h1>
     <div class="pt-6" />
 
     <div v-if="carregando && !data?.error" class="mb-6 max-w-md text-sm text-[var(--ink-2)]">
-      {{ data?.message || 'Buscando os fundos do IFIX…' }}
-      <template v-if="data?.progress">({{ data.progress.done }} de {{ data.progress.total }})</template>
+      {{ andamento }}
       <UProgress v-if="data?.progress" class="mt-2" :model-value="data.progress.done" :max="data.progress.total" />
-      <p class="mt-2 text-[var(--ink-3)]">A primeira carga leva cerca de um minuto; depois fica guardada por um dia.</p>
+      <p class="mt-2 text-[var(--ink-3)]">{{ t('fiis.primeiraCarga') }}</p>
     </div>
     <UAlert
       v-if="data?.error"
       color="error"
       variant="subtle"
       icon="i-lucide-circle-alert"
-      title="Não foi possível carregar os fundos"
-      :description="data.error"
+      :title="t('fiis.erroTitulo')"
+      :description="tm(data.error)"
       class="mb-6"
     />
 
     <div class="flex flex-wrap items-center gap-3 mb-4">
-      <UInput v-model="search" icon="i-lucide-search" placeholder="Buscar fundo" class="w-56" aria-label="Buscar fundo" />
-      <USelect v-model="outcome" :items="outcomeItems" value-key="value" class="w-48" aria-label="Filtrar por resultado" />
-      <USelect v-model="tipo" :items="tipoItems" value-key="value" class="w-44" aria-label="Filtrar por tipo" />
-      <USwitch v-model="soCarteira" label="Só os da minha carteira" />
-      <span class="ml-auto text-sm text-[var(--ink-3)] num">{{ visible.length }} de {{ rows.length }} fundos</span>
+      <UInput v-model="search" icon="i-lucide-search" :placeholder="t('fiis.filtros.buscar')" class="w-56" :aria-label="t('fiis.filtros.buscar')" />
+      <USelect v-model="outcome" :items="outcomeItems" value-key="value" class="w-48" :aria-label="t('fiis.filtros.resultado')" />
+      <USelect v-model="tipo" :items="tipoItems" value-key="value" class="w-44" :aria-label="t('fiis.filtros.tipo')" />
+      <USwitch v-model="soCarteira" :label="t('fiis.filtros.soCarteira')" />
+      <span class="ml-auto text-sm text-[var(--ink-3)] num">{{ t('fiis.contagem', { visiveis: visible.length, total: rows.length }) }}</span>
       <UButton
         v-if="tabela?.personalizado"
         size="sm"
         variant="ghost"
         color="neutral"
         icon="i-lucide-rotate-ccw"
-        label="Restaurar colunas"
+        :label="t('fiis.restaurar')"
         @click="tabela?.restaurar()"
       />
     </div>
 
     <FiiTable v-if="visible.length" ref="tabela" :rows="visible" />
     <div v-else-if="!carregando" class="rounded-lg border border-[var(--band-edge)] p-10 text-center text-[var(--ink-2)]">
-      Nenhum fundo com esses filtros. Tire um filtro para ver mais.
+      {{ t('fiis.vazio') }}
     </div>
 
     <p class="mt-4 text-sm text-[var(--ink-3)] max-w-3xl">
-      Fundos do IFIX e os da sua carteira. Clique numa linha para ver os números de cada critério.
-      Arraste o título de uma coluna para mudar a ordem e puxe a borda direita dele para afinar ou alargar.
-      <template v-if="data?.cdi12m != null">O piso de rendimento é o CDI dos últimos 12 meses ({{ fmtPct(data.cdi12m, 1) }}) menos 15% de imposto de renda.</template>
-      Patrimônio, dívidas, imóveis e títulos vêm dos informes dos fundos à CVM; rendimentos, liquidez e cotação, do Yahoo Finance.
-      <template v-if="data?.semInforme?.length">Sem informe na CVM com o mesmo código, ficaram de fora: {{ data.semInforme.join(', ') }}.</template>
+      {{ t('fiis.nota') }}
+      <template v-if="data?.cdi12m != null">{{ t('fiis.notaPiso', { cdi: fmtPct(data.cdi12m, 1) }) }}</template>
+      {{ t('fiis.notaFontes') }}
+      <template v-if="data?.semInforme?.length">{{ t('fiis.notaSemInforme', { fundos: data.semInforme.join(', ') }) }}</template>
     </p>
   </div>
 </template>

@@ -7,6 +7,7 @@
  */
 import type { ScreenerRow, ScreenerSnapshot } from '#shared/types'
 import { compareRows, evaluateGraham } from '#shared/graham'
+import { msg, msgDeErro, MsgError, type Msg } from '#shared/msg'
 import { currentYearBR, marketPhase } from '#shared/market'
 import { assembleCompany, fixShareScale, marketCapOf, mergeUniverse, type CompanyFundamentals, type ListedCompany } from '#shared/cvm'
 import { getListedCompanies, getStatements, type FinancialsByCnpj } from './sources/cvm'
@@ -22,7 +23,7 @@ interface State {
   companies: ListedCompany[]
   /** Quando o universo (empresas e códigos com cotação) foi montado */
   universeAt?: number
-  universeWarnings?: string[]
+  universeWarnings?: Msg[]
   /** Carteira do Ibovespa: código e peso em % */
   ibov?: Map<string, number>
   quotes: Record<string, YahooQuote>
@@ -33,7 +34,7 @@ interface State {
   statementsLoaded: boolean
   fundamentalsAt: number | null
   failedDividends: string[]
-  statementWarnings: string[]
+  statementWarnings: Msg[]
 }
 
 // No globalThis para sobreviver ao recarregamento do servidor em modo dev
@@ -117,11 +118,11 @@ function buildRows(): ScreenerRow[] {
   return rows.sort(compareRows)
 }
 
-function warningsNow(): string[] {
+function warningsNow(): Msg[] {
   const w = [...(s.universeWarnings ?? []), ...s.statementWarnings]
   if (s.failedDividends.length) {
     const list = s.failedDividends
-    w.push(`Sem histórico de proventos no Yahoo para ${list.length} ${list.length === 1 ? 'ação' : 'ações'}: ${list.slice(0, 12).join(', ')}${list.length > 12 ? '…' : ''}.`)
+    w.push(msg('servidor.avisos.semProventos', { n: list.length, acoes: list.slice(0, 12).join(', ') + (list.length > 12 ? '…' : '') }))
   }
   return w
 }
@@ -143,11 +144,11 @@ function publish() {
  * os que têm negócio recente.
  */
 async function buildUniverse(): Promise<void> {
-  hub.setStatus({ loading: true, message: 'Montando a lista de empresas da B3…' })
-  const warnings: string[] = []
+  hub.setStatus({ loading: true, message: msg('servidor.listaB3') })
+  const warnings: Msg[] = []
   const cvm = await getListedCompanies()
-  const b3 = await getListedIssuers().catch((e: Error) => {
-    warnings.push(`A B3 não devolveu a lista de empresas (${e.message}); usando só o cadastro da CVM, que tem falhas.`)
+  const b3 = await getListedIssuers().catch((e) => {
+    warnings.push(msg('servidor.avisos.semListaB3', { motivo: msgDeErro(e) }))
     return []
   })
   const candidates = mergeUniverse(cvm, b3)
@@ -155,8 +156,8 @@ async function buildUniverse(): Promise<void> {
   s.companies = candidates
     .map(c => ({ ...c, tickers: c.tickers.filter(t => isLive(quotes[t.ticker])) }))
     .filter(c => c.tickers.length)
-  s.ibov = await getIbovespaPortfolio().catch((e: Error) => {
-    warnings.push(`A B3 não devolveu a carteira do Ibovespa (${e.message}); o filtro do Ibovespa pode ficar desatualizado.`)
+  s.ibov = await getIbovespaPortfolio().catch((e) => {
+    warnings.push(msg('servidor.avisos.semIbovespa', { motivo: msgDeErro(e) }))
     return s.ibov
   })
   s.universeAt = Date.now()
@@ -165,18 +166,18 @@ async function buildUniverse(): Promise<void> {
 
 /** Atualiza as cotações (uns 25 pedidos de 20 ações) e recalcula a tabela. */
 export async function refreshQuotes(force = false): Promise<void> {
-  hub.setStatus({ loading: true, message: 'Atualizando cotações…', phase: marketPhase(), error: null })
+  hub.setStatus({ loading: true, message: msg('servidor.atualizandoCotacoes'), phase: marketPhase(), error: null })
   try {
     if (!s.companies.length || Date.now() - (s.universeAt ?? 0) > DAY) await buildUniverse()
     // A carteira do Ibovespa muda a cada quatro meses; o cache dela vale 12 horas
     s.ibov = await getIbovespaPortfolio().catch(() => s.ibov)
     const tickers = s.companies.flatMap(c => c.tickers.map(t => t.ticker))
     s.quotes = await getYahooQuotes(tickers, force ? 0 : undefined)
-    if (!Object.keys(s.quotes).length) throw new Error('o Yahoo não devolveu nenhuma cotação')
+    if (!Object.keys(s.quotes).length) throw new MsgError(msg('erros.fonte.semCotacoes'))
     publish()
-    hub.setStatus({ loading: false, message: 'Cotações atualizadas', error: null })
+    hub.setStatus({ loading: false, message: msg('servidor.cotacoesAtualizadas'), error: null })
   } catch (e) {
-    hub.setStatus({ loading: false, error: `Não consegui atualizar as cotações: ${(e as Error).message}` })
+    hub.setStatus({ loading: false, error: msg('erros.atualizarCotacoes', { motivo: msgDeErro(e) }) })
     throw e
   }
 }
@@ -186,7 +187,7 @@ export function loadFundamentals(): Promise<void> {
   if (loadingFundamentals) return loadingFundamentals
   loadingFundamentals = (async () => {
     const year = new Date().getUTCFullYear()
-    const warnings: string[] = []
+    const warnings: Msg[] = []
 
     // 1. Balanços: DFP desde 2010 (início dos dados abertos; os anos antigos servem para os
     //    dividendos pagos) e os ITR deste ano e do anterior
@@ -199,12 +200,12 @@ export function loadFundamentals(): Promise<void> {
     const itrs: FinancialsByCnpj[] = []
     for (let i = 0; i < files.length; i++) {
       const f = files[i]!
-      hub.setStatus({ loading: true, message: `Baixando balanços da CVM: ${f.kind} ${f.year}`, progress: { done: i, total: files.length } })
+      hub.setStatus({ loading: true, message: msg('servidor.balancos', { tipo: f.kind, ano: f.year }), progress: { done: i, total: files.length } })
       try {
         const data = await getStatements(f.kind, f.year)
         if (data) (f.kind === 'DFP' ? dfps : itrs).push(data)
       } catch (e) {
-        warnings.push(`Não consegui o ${f.kind} ${f.year} da CVM (${(e as Error).message}).`)
+        warnings.push(msg('servidor.avisos.semBalanco', { tipo: f.kind, ano: f.year, motivo: msgDeErro(e) }))
       }
     }
     for (const c of s.companies) {
@@ -232,7 +233,7 @@ export function loadFundamentals(): Promise<void> {
     publish()
     const total = live.length + tickers.length
     let done = 0
-    const step = (message: string) => {
+    const step = (message: Msg) => {
       done++
       hub.setStatus({ loading: true, message, progress: { done, total } })
       if (done % 10 === 0) publish()
@@ -242,20 +243,20 @@ export function loadFundamentals(): Promise<void> {
       (async () => {
         for (const c of live) {
           try { s.classes.set(c.cnpj, await getClassification(c.cvmCode)) } catch { /* fica o setor da CVM */ }
-          step(`Buscando setores na B3: ${c.name}`)
+          step(msg('servidor.setores', { empresa: c.name }))
         }
       })(),
       (async () => {
         for (const t of tickers) {
           try { s.dividends.set(t, await getYahooDividends(t)) } catch { failed.push(t) }
-          step(`Buscando proventos: ${t}`)
+          step(msg('servidor.proventos', { acao: t }))
         }
       })()
     ])
     s.failedDividends = failed
     s.fundamentalsAt = Date.now()
     publish()
-    hub.setStatus({ loading: false, progress: null, message: 'Balanços, setores e proventos carregados' })
+    hub.setStatus({ loading: false, progress: null, message: msg('servidor.tudoCarregado') })
   })().finally(() => { loadingFundamentals = null })
   return loadingFundamentals
 }

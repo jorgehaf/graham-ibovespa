@@ -1,0 +1,108 @@
+{
+  "backteste": {
+    "titulo": "Backteste: Graham na B3 desde 2017",
+    "manchete": "{capital} em {inicio} seguindo as suas regras viraram {final} em {fim}.",
+    "mancheteVazia": "E se você tivesse seguido o Graham desde 2017?",
+    "comparacao": "No mesmo período, o Ibovespa virou {ibov}, o CDI {cdi} e a poupança {poupanca}.",
+    "explicacao": "Todo mês o teste refaz a triagem só com os balanços que já tinham saído, compra as melhores, vende quando batem a meta e compara com Ibovespa, CDI e poupança.",
+    "demoTexto": "Resultado fixo do teste de {inicio} a {fim} com os parâmetros padrão. Rode o projeto na sua máquina para testar outras regras.",
+    "campos": {
+      "comeco": "Começo",
+      "fim": "Fim",
+      "capital": "Capital inicial",
+      "valorPorAcao": "Valor por ação",
+      "regra": "Regra de venda",
+      "regraMeta": "Meta de venda",
+      "regraMetaAjuda": "Vende só quando bate a meta",
+      "regraGraham": "Graham: meta ou 2 anos",
+      "regraGrahamAjuda": "Vende na meta ou com 2 anos, no lucro ou no prejuízo",
+      "meta": "Meta de venda",
+      "metaGrahamAjuda": "De 50% a 100%",
+      "acoes": "Ações",
+      "acoesAjuda": "Ibovespa de cada época ou as 150 mais negociadas",
+      "criterios": "Critérios mínimos",
+      "criteriosAjuda": "Dos 6 que dá para checar no passado",
+      "qualquer": "Qualquer um",
+      "deSeis": "{v} de 6",
+      "semVarejo": "Sem varejo e aéreas",
+      "caixaCdi": "Caixa rende CDI"
+    },
+    "rodar": "Rodar backteste",
+    "baixarERodar": "Baixar histórico e rodar",
+    "primeiraVez": "Na primeira vez são baixados 10 anos de cerca de 75 empresas. Leva uns 6 minutos; depois fica guardado na pasta .data.",
+    "grafico": "Gráfico da evolução da carteira",
+    "suasRegras": "Suas regras",
+    "suasRegrasGrafico": "Suas regras (vende com a meta)",
+    "indices": {
+      "ibov": "Ibovespa",
+      "cdi": "CDI",
+      "poupanca": "Poupança"
+    },
+    "estrategia": {
+      "meta": "Suas regras: vende com {meta}",
+      "graham": "Regra do Graham: vende com {meta} ou em 2 anos"
+    },
+    "resumo": {
+      "titulo": "Resultado contra Ibovespa, CDI e poupança",
+      "como": "Como investiu",
+      "valorFinal": "Valor final",
+      "retorno": "Retorno",
+      "aoAno": "Ao ano",
+      "maiorQueda": "Maior queda",
+      "maiorQuedaDica": "Maior queda do pico até o fundo",
+      "ir": "IR pago",
+      "irDica": "Imposto pago nos meses com vendas acima de R$ 20 mil",
+      "nota": "As estratégias já descontam IR (15% nos meses com vendas acima de R$ 20 mil) e 0,05% de custo por operação. Ibovespa e CDI aparecem sem imposto.",
+      "anoAAno": "Ver os valores ano a ano"
+    },
+    "anos": {
+      "quando": "Quando",
+      "fimDe": "Fim de {ano}",
+      "em": "Em {data}"
+    },
+    "regra": {
+      "titulo": "Como foi a sua regra",
+      "operacoes": "{compras} compras e {vendas} vendas.",
+      "meses": "Em média, {tempo} até bater a meta.",
+      "mesesValor": "{v} meses",
+      "caixa": "{pct} do dinheiro ficou em caixa, em média, esperando a próxima compra.",
+      "maisCompradas": "Mais compradas"
+    },
+    "presas": {
+      "titulo": "Ficaram presas no fim",
+      "nenhuma": "Nenhuma: tudo bateu a meta.",
+      "acao": "Ação",
+      "desde": "Desde",
+      "valor": "Valor hoje",
+      "resultado": "Resultado"
+    },
+    "operacoes": {
+      "titulo": "Todas as operações da sua regra",
+      "data": "Data",
+      "acao": "Ação",
+      "operacao": "Operação",
+      "preco": "Preço",
+      "valor": "Valor",
+      "resultado": "Resultado",
+      "motivo": "Motivo",
+      "compra": "Compra",
+      "venda": "Venda",
+      "mostrando": "Mostrando {visiveis} de {total} operações, da mais recente para a mais antiga.",
+      "mais": "Mostrar mais",
+      "motivos": {
+        "ranking": "Entrou no ranking",
+        "meta": "Bateu a meta",
+        "prazo": "2 anos na carteira",
+        "deslistada": "Saiu da bolsa"
+      }
+    },
+    "notas": {
+      "titulo": "Antes de levar a sério",
+      "deslistadas": "{n} venda foi pelo último preço de ações que pararam de negociar (incorporação, fechamento de capital ou recuperação judicial). | {n} vendas foram pelo último preço de ações que pararam de negociar (incorporação, fechamento de capital ou recuperação judicial).",
+      "demo": "Modo demonstração: resultado fixo do backteste de {inicio} a {fim}, com os parâmetros padrão.",
+      "demoSemOperacoes": "Lista de operações não incluída na demonstração.",
+      "universo": "Cada mês usa as empresas daquela época, inclusive as que depois quebraram ou saíram da bolsa. A carteira do Ibovespa de cada época é refeita pela regra do índice, porque a B3 não publica as antigas. Compare com o Ibovespa e o CDI, mais do que o valor final.",
+      "criterios": "Liquidez corrente histórica não entra no teste: são 6 dos 7 critérios. Passado não garante futuro."
+    }
+  }
+}

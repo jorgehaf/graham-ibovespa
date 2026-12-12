@@ -1,0 +1,91 @@
+{
+  "fiis": {
+    "titulo": "Real estate fund screener (FIIs)",
+    "buscando": "Fetching the IFIX funds…",
+    "primeiraCarga": "The first load takes about a minute; after that it is kept for a day.",
+    "erroTitulo": "Could not load the funds",
+    "contagem": "{visiveis} of {total} funds",
+    "vazio": "No funds match these filters. Remove a filter to see more.",
+    "restaurar": "Reset columns",
+    "nota": "FIIs are Brazil’s listed real estate funds, similar to REITs. This list has the funds in the IFIX index plus those in your portfolio. Click a row to see the numbers behind each criterion. Drag a column title to reorder it, or pull its right edge to resize it.",
+    "notaPiso": "The yield threshold is the 12-month CDI, Brazil’s interbank rate ({cdi}), minus 15% income tax.",
+    "notaFontes": "Net assets, debt, properties and holdings come from the funds’ reports to the CVM; distributions, liquidity and quotes, from Yahoo Finance.",
+    "notaSemInforme": "Left out for lack of a CVM report under the same ticker: {fundos}.",
+    "filtros": {
+      "buscar": "Search fund",
+      "resultado": "Filter by result",
+      "tipo": "Filter by type",
+      "todosTipos": "All types",
+      "soCarteira": "Only those in my portfolio"
+    },
+    "tipos": {
+      "tijolo": "Property",
+      "papel": "Mortgage",
+      "fof": "Fund of funds",
+      "hibrido": "Hybrid"
+    },
+    "colunas": {
+      "fundo": "Fund",
+      "resultado": "Result",
+      "resultadoDica": "How many criteria the fund fails",
+      "setor": "Sector",
+      "setorDica": "Segment the fund reports to the CVM",
+      "tipo": "Type",
+      "tipoDica": "Property, mortgage, fund of funds or hybrid, based on the asset mix",
+      "price": "Price",
+      "priceDica": "Current quote, in Brazilian reais",
+      "vpCota": "NAV/unit",
+      "vpCotaDica": "Net asset value per unit, from the latest monthly CVM report",
+      "pvp": "P/NAV",
+      "pvpDica": "Price ÷ net asset value per unit",
+      "dy12m": "12m yield",
+      "dy12mDica": "Distributions over the last 12 months ÷ price (tax-free for individuals)",
+      "patrimonio": "Net assets",
+      "patrimonioDica": "The fund’s net assets, in R$",
+      "volumeDiario": "Liquidity",
+      "volumeDiarioDica": "Average traded per day over the last 13 weeks, in R$",
+      "criterioDica": "{curto}: {longo}",
+      "arraste": "{dica}. Drag to move.",
+      "largura": "Drag to resize"
+    },
+    "naCarteira": "in portfolio",
+    "naCarteiraDica": "It is in your portfolio",
+    "falhaEm": "Fails {n} criterion | Fails {n} criteria",
+    "ultimoRendimento": "Latest distribution: {valor} per unit, ex-date {data}.",
+    "informe": "CVM report from {mes}.",
+    "foraDoIfix": "Not in the IFIX today.",
+    "criterios": {
+      "c1": { "curto": "Margin of safety", "longo": "P/NAV below 1: paying less than the fund’s properties or securities are worth" },
+      "c2": { "curto": "Yield", "longo": "12-month yield above the CDI (Brazil’s interbank rate) after income tax" },
+      "c3": { "curto": "Track record", "longo": "Distributions paid every month for the last 5 years, with no large cuts" },
+      "c4": { "curto": "Size and liquidity", "longo": "Net assets above R$ 1 billion and more than R$ 2 million traded per day" },
+      "c5": { "curto": "Financial strength", "longo": "Little debt in the fund and, for property funds, low vacancy" },
+      "c6": { "curto": "Diversification", "longo": "Several properties or securities, with none weighing too much" }
+    },
+    "detalhe": {
+      "umaParte": "{a}.",
+      "duasPartes": "{a}; {b}.",
+      "abaixoVp": "P/NAV {pvp}: units trade {diferenca} below net asset value ({vp}).",
+      "acimaVp": "P/NAV {pvp}: units trade {diferenca} above net asset value ({vp}).",
+      "semCotacao": "No quote to calculate the yield.",
+      "rendimento": "Yielded {dy} in 12 months ({valor} per unit), tax-free. The CDI after income tax returned {piso}.",
+      "pagouTodosInformes": "Paid in {pagos} of the 60 months to {fim}",
+      "pagouComInforme": "Paid in {pagos} of the {informados} months with a CVM report, out of the 60 to {fim}",
+      "maiorQueda": "largest year-over-year drop: {queda}",
+      "semQueda": "no year-over-year drop",
+      "tamanho": "Net assets of {patrimonio}; trades {volume} per day on average.",
+      "dividas": "Debt at {valor} of assets",
+      "vacancia": "vacancy at {valor} of floor area",
+      "imoveis": "{n} property, the largest with {maior} of revenue | {n} properties, the largest with {maior} of revenue",
+      "imoveisSemReceita": "{n} property (the fund does not report revenue per property) | {n} properties (the fund does not report revenue per property)",
+      "titulos": "{n} security or fund, the largest with {maior} of the total | {n} securities or funds, the largest with {maior} of the total",
+      "falta": {
+        "vpCota": "No net asset value per unit in the fund’s CVM report.",
+        "patrimonio": "No net assets in the fund’s CVM report.",
+        "volume": "No trading volume on Yahoo Finance.",
+        "balanco": "No balance sheet in the fund’s CVM report.",
+        "carteira": "No detailed portfolio in the fund’s CVM report."
+      }
+    }
+  }
+}

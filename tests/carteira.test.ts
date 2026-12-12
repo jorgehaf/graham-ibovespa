@@ -92,8 +92,8 @@ describe('evolução', () => {
       { data: '2026-12-08', valor: 100, ganho: 10 },
       { data: '2026-12-07', valor: 90, ganho: 1 }
     ])
-    expect(b.map(x => x.rotulo)).toEqual(['dez/2026', 'jan/2027'])
-    expect(b[0]).toMatchObject({ mes: 'dezembro de 2026', valor: 100, ganho: 10, ganhoReal: 10 })
+    expect(b.map(x => x.mes)).toEqual(['2026-12', '2027-01'])
+    expect(b[0]).toMatchObject({ mes: '2026-12', valor: 100, ganho: 10, ganhoReal: 10 })
     expect(b[1]).toMatchObject({ ganho: 0, ganhoReal: -5 })
   })
 
@@ -103,7 +103,7 @@ describe('evolução', () => {
       return { data: d.toISOString().slice(0, 10), valor: i, ganho: 0 }
     })
     const b = barrasEvolucao(pts)
-    expect(b.map(x => x.rotulo)).toEqual(['nov/2026', 'dez/2026'])
+    expect(b.map(x => x.mes)).toEqual(['2026-11', '2026-12'])
     expect(b[0]!.valor).toBe(29)
   })
 })

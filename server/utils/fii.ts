@@ -4,6 +4,7 @@
  * de novo até ficar pronta.
  */
 import { avaliarFii, compareFii, type FiiRow } from '#shared/fii'
+import { msg, msgDeErro, type Msg } from '#shared/msg'
 import { getIfixPortfolio } from './sources/b3'
 import { getCvmFiis, getCvmHistorico, type CvmFii } from './sources/cvm-fii'
 import { getYahooFiiHistory, getYahooQuotes } from './sources/yahoo'
@@ -18,9 +19,9 @@ interface Base {
 
 export interface FiiResposta {
   loading: boolean
-  message: string
+  message: Msg | null
   progress: { done: number, total: number } | null
-  error: string | null
+  error: Msg | null
   rows: FiiRow[]
   semInforme: string[]
   cdi12m: number | null
@@ -33,18 +34,18 @@ const state = {
   base: null as Base | null,
   baseAt: 0,
   loading: null as Promise<void> | null,
-  message: '',
+  message: null as Msg | null,
   progress: null as FiiResposta['progress'],
-  error: null as string | null
+  error: null as Msg | null
 }
 
 async function carregarBase(): Promise<void> {
   state.error = null
-  state.message = 'Buscando a carteira do IFIX na B3…'
+  state.message = msg('servidor.ifix')
   const ifix = await getIfixPortfolio()
-  state.message = 'Baixando os informes dos fundos na CVM…'
+  state.message = msg('servidor.informes')
   const cvm = await getCvmFiis()
-  state.message = 'Baixando 6 anos de rendimentos mensais na CVM…'
+  state.message = msg('servidor.rendimentos')
   const historico = await getCvmHistorico()
   const porTicker = new Map<string, CvmFii>()
   for (const c of cvm) {
@@ -58,7 +59,7 @@ async function carregarBase(): Promise<void> {
   const lista = [...new Set([...ifix.keys(), ...daCarteira])]
   for (let i = 0; i < lista.length; i++) {
     const t = lista[i]!
-    state.message = `Buscando rendimentos e liquidez: ${t}`
+    state.message = msg('servidor.liquidez', { fundo: t })
     state.progress = { done: i, total: lista.length }
     const c = porTicker.get(t)
     if (!c) { semInforme.push(t); continue }
@@ -68,14 +69,14 @@ async function carregarBase(): Promise<void> {
   state.base = { fundos, semInforme }
   state.baseAt = Date.now()
   state.progress = null
-  state.message = ''
+  state.message = null
 }
 
 function garantirBase() {
   const velha = Date.now() - state.baseAt > 12 * 3600_000
   if ((state.base && !velha) || state.loading) return
   state.loading = carregarBase()
-    .catch((e) => { state.error = `Não foi possível carregar os fundos: ${(e as Error).message}` })
+    .catch((e) => { state.error = msgDeErro(e) })
     .finally(() => { state.loading = null })
 }
 

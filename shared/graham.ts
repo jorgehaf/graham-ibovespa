@@ -1,15 +1,5 @@
-import type { Criterion, Outcome, ScreenerRow, Verdict } from './types'
-
-/** Os 7 critérios do investidor defensivo de Graham, como aparecem na tela. */
-export const CRITERIA_LABELS: Record<number, { short: string, long: string }> = {
-  1: { short: 'Empresa grande', long: 'Receita anual de pelo menos R$ 3 bi ou valor de mercado de pelo menos R$ 10 bi' },
-  2: { short: 'Finanças sólidas', long: 'Liquidez corrente de pelo menos 2 (bancos e seguradoras ficam com ressalva)' },
-  3: { short: 'Lucro 10 anos', long: 'Lucro em cada um dos últimos 10 anos' },
-  4: { short: 'Dividendos 20 anos', long: 'Dividendos pagos em todos os últimos 20 anos' },
-  5: { short: 'Lucro cresceu', long: 'Lucro médio dos últimos 3 anos pelo menos 1/3 maior que o de 10 anos atrás' },
-  6: { short: 'P/L médio ≤ 15', long: 'Preço de no máximo 15 vezes o lucro médio dos últimos 3 anos' },
-  7: { short: 'P/VP ≤ 1,5', long: 'Preço de no máximo 1,5 vez o valor patrimonial' }
-}
+import { brlCurto, msg, num, pct, type Msg } from './msg'
+import type { Attention, Criterion, Outcome, ScreenerRow, Verdict } from './types'
 
 export const BIG_REVENUE = 3e9
 export const BIG_MARKET_CAP = 10e9
@@ -42,20 +32,20 @@ const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
  * Setores que pedem atenção: lucro que sobe e desce com o ciclo, o preço de commodity ou o
  * crédito ao consumidor. A ação continua na lista; só ganha o aviso.
  */
-export function attentionOf(sector: string, subsector: string, segment: string): string | null {
+export function attentionOf(sector: string, subsector: string, segment: string): Attention | null {
   const se = norm(sector)
   const sub = norm(subsector)
   const seg = norm(segment)
-  if (seg.includes('transporte aereo')) return 'Aviação civil'
-  if (sub === 'comercio' && se.includes('consumo ciclico')) return 'Varejo'
-  if (sub.includes('comercio e distribuicao') && (se.includes('consumo nao ciclico') || se.includes('saude'))) return 'Varejo'
-  if (sub.includes('construcao civil') || seg.includes('construcao pesada')) return 'Construção civil'
-  if (sub.includes('viagens e lazer') || sub.includes('hoteis e restaurantes')) return 'Turismo e lazer'
-  if (seg.includes('carnes e derivados')) return 'Frigorífico'
+  if (seg.includes('transporte aereo')) return 'aviacao'
+  if (sub === 'comercio' && se.includes('consumo ciclico')) return 'varejo'
+  if (sub.includes('comercio e distribuicao') && (se.includes('consumo nao ciclico') || se.includes('saude'))) return 'varejo'
+  if (sub.includes('construcao civil') || seg.includes('construcao pesada')) return 'construcao'
+  if (sub.includes('viagens e lazer') || sub.includes('hoteis e restaurantes')) return 'turismo'
+  if (seg.includes('carnes e derivados')) return 'frigorifico'
   if (
     sub.includes('mineracao') || sub.includes('siderurgia') || sub.includes('madeira e papel') || sub.includes('agropecuaria')
     || seg.includes('exploracao, refino') || seg.includes('petroquimicos') || seg.includes('acucar e alcool') || seg.includes('fertilizantes')
-  ) return 'Commodity'
+  ) return 'commodity'
   return null
 }
 
@@ -83,8 +73,9 @@ export interface GrahamInput {
   year: number
 }
 
-const nf = (n: number, digits = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
-const bi = (n: number) => `R$ ${nf(n / 1e9, 1)} bi`
+const d = (nome: string, params?: Msg['params']) => msg(`graham.detalhe.${nome}`, params)
+/** 2023–25 */
+const periodo = (de: number, ate: number) => `${de}–${String(ate).slice(2)}`
 
 export function fairPrice(lpa: number | null, vpa: number | null): number | null {
   if (lpa == null || vpa == null || lpa <= 0 || vpa <= 0) return null
@@ -108,10 +99,10 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
     const rev = ly != null ? input.annualRevenue?.[ly] ?? null : null
     const mc = input.marketCap
     let verdict: Verdict = 'fail'
-    let detail = 'Sem dado de receita ou valor de mercado'
-    if ((rev ?? 0) >= BIG_REVENUE) { verdict = 'pass'; detail = `Receita ${ly}: ${bi(rev!)}` }
-    else if ((mc ?? 0) >= BIG_MARKET_CAP) { verdict = 'pass'; detail = `Valor de mercado: ${bi(mc!)}` }
-    else if (rev != null || mc != null) detail = `Receita ${rev != null ? bi(rev) : 'n/d'}, valor de mercado ${mc != null ? bi(mc) : 'n/d'}`
+    let detail = d('semTamanho')
+    if ((rev ?? 0) >= BIG_REVENUE) { verdict = 'pass'; detail = d('receita', { ano: ly!, valor: brlCurto(rev!) }) }
+    else if ((mc ?? 0) >= BIG_MARKET_CAP) { verdict = 'pass'; detail = d('valorMercado', { valor: brlCurto(mc!) }) }
+    else if (rev != null || mc != null) detail = d('receitaEValor', { receita: rev != null ? brlCurto(rev) : msg('comum.semDado'), valor: mc != null ? brlCurto(mc) : msg('comum.semDado') })
     criteria.push({ id: 1, verdict, detail })
   }
 
@@ -119,27 +110,27 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
   {
     const cr = input.currentRatio
     let verdict: Verdict
-    let detail: string
-    if (financial) { verdict = 'caveat'; detail = 'Banco, seguradora ou holding: liquidez corrente não se aplica' }
-    else if (cr == null || cr <= 0) { verdict = 'caveat'; detail = 'Sem dado de liquidez corrente' }
-    else if (cr >= 2) { verdict = 'pass'; detail = `Liquidez corrente ${nf(cr)}` }
-    else if (cr >= 1.5) { verdict = 'caveat'; detail = `Liquidez corrente ${nf(cr)}, abaixo de 2` }
-    else { verdict = 'fail'; detail = `Liquidez corrente ${nf(cr)}` }
+    let detail: Msg
+    if (financial) { verdict = 'caveat'; detail = d('liquidezFinanceira') }
+    else if (cr == null || cr <= 0) { verdict = 'caveat'; detail = d('liquidezSemDado') }
+    else if (cr >= 2) { verdict = 'pass'; detail = d('liquidez', { valor: num(cr) }) }
+    else if (cr >= 1.5) { verdict = 'caveat'; detail = d('liquidezAbaixo', { valor: num(cr) }) }
+    else { verdict = 'fail'; detail = d('liquidez', { valor: num(cr) }) }
     criteria.push({ id: 2, verdict, detail })
   }
 
   // 3. Lucro em cada um dos últimos 10 anos
   {
     let verdict: Verdict = 'fail'
-    let detail = 'Histórico de lucros ainda não carregado'
+    let detail = d('lucrosCarregando')
     if (ni && ly != null) {
       const years = Array.from({ length: 10 }, (_, i) => ly - 9 + i)
       const known = years.filter(y => ni[y] != null)
       const positive = known.filter(y => ni[y]! > 0)
       verdict = known.length === 10 && positive.length === 10 ? 'pass' : 'fail'
       detail = known.length === 10
-        ? `Lucro em ${positive.length} dos 10 anos (${ly - 9}–${ly})`
-        : `Só ${known.length} anos de histórico, ${positive.length} com lucro`
+        ? d('lucroAnos', { n: positive.length, de: ly - 9, ate: ly })
+        : d('lucroPoucosAnos', { n: known.length, lucro: positive.length })
     }
     criteria.push({ id: 3, verdict, detail })
   }
@@ -147,7 +138,7 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
   // 4. Dividendos por 20 anos seguidos
   {
     let verdict: Verdict = 'fail'
-    let detail = 'Histórico de dividendos ainda não carregado'
+    let detail = d('dividendosCarregando')
     const dv = input.dividendsByYear
     if (dv) {
       // A série de proventos (Yahoo e fluxo de caixa da CVM) começa em 2008; anos antes não contam contra a empresa.
@@ -155,9 +146,9 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
       const missing: number[] = []
       for (let y = from; y <= input.year - 1; y++) if (!((dv[y] ?? 0) > 0)) missing.push(y)
       const paid = input.year - from - missing.length
-      if (missing.length === 0) { verdict = 'pass'; detail = `Pagou em todos os anos de ${from} a ${input.year - 1}` }
-      else if (missing.every(y => y <= 2009)) { verdict = 'caveat'; detail = `Falta ${missing.join(' e ')}, início da série de dados` }
-      else { verdict = 'fail'; detail = `Pagou em ${paid} de ${input.year - from} anos; faltou ${missing.slice(-3).join(', ')}` }
+      if (missing.length === 0) { verdict = 'pass'; detail = d('dividendosTodos', { de: from, ate: input.year - 1 }) }
+      else if (missing.every(y => y <= 2009)) { verdict = 'caveat'; detail = d('dividendosInicio', { anos: missing.join(', ') }) }
+      else { verdict = 'fail'; detail = d('dividendosFaltou', { pagos: paid, total: input.year - from, anos: missing.slice(-3).join(', ') }) }
     }
     criteria.push({ id: 4, verdict, detail })
   }
@@ -166,7 +157,7 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
   let avgRecent: number | null = null
   {
     let verdict: Verdict = 'fail'
-    let detail = 'Histórico de lucros ainda não carregado'
+    let detail = d('lucrosCarregando')
     if (ni && ly != null) {
       const recent = [ly - 2, ly - 1, ly].map(y => ni[y])
       const old = [ly - 9, ly - 8, ly - 7].map(y => ni[y])
@@ -176,21 +167,21 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
         if (avgOld > 0) {
           const growth = avgRecent / avgOld - 1
           verdict = growth >= 1 / 3 ? 'pass' : 'fail'
-          detail = `${growth >= 0 ? '+' : ''}${nf(growth * 100, 0)}% (média ${ly - 2}–${String(ly).slice(2)} vs ${ly - 9}–${String(ly - 7).slice(2)})`
-        } else detail = 'Lucro médio de 10 anos atrás era negativo'
-      } else detail = 'Menos de 10 anos de histórico'
+          detail = d('crescimento', { variacao: pct(growth, 0, true), recente: periodo(ly - 2, ly), antigo: periodo(ly - 9, ly - 7) })
+        } else detail = d('crescimentoNegativo')
+      } else detail = d('crescimentoPoucosAnos')
     }
     criteria.push({ id: 5, verdict, detail })
   }
   {
     let verdict: Verdict = 'fail'
-    let detail = 'Lucro médio de 3 anos indisponível'
+    let detail = d('lucroMedioSemDado')
     if (avgRecent != null && input.marketCap != null) {
-      if (avgRecent <= 0) detail = 'Lucro médio de 3 anos negativo'
+      if (avgRecent <= 0) detail = d('lucroMedioNegativo')
       else {
         const m = input.marketCap / avgRecent
         verdict = m <= 15 ? 'pass' : 'fail'
-        detail = `Preço a ${nf(m, 1)}× o lucro médio ${ly! - 2}–${String(ly).slice(2)}`
+        detail = d('precoLucro', { vezes: num(m, 1), periodo: periodo(ly! - 2, ly!) })
       }
     }
     criteria.push({ id: 6, verdict, detail })
@@ -200,10 +191,10 @@ export function evaluateGraham(input: GrahamInput): ScreenerRow {
   {
     const pvp = input.pvp
     let verdict: Verdict = 'fail'
-    let detail = 'Sem P/VP'
+    let detail = d('pvpSemDado')
     if (pvp != null) {
       verdict = pvp > 0 && pvp <= 1.5 ? 'pass' : 'fail'
-      detail = pvp > 0 ? `P/VP ${nf(pvp)}` : `P/VP ${nf(pvp)} (patrimônio negativo)`
+      detail = d(pvp > 0 ? 'pvp' : 'pvpNegativo', { valor: num(pvp) })
     }
     criteria.push({ id: 7, verdict, detail })
   }

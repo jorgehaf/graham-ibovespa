@@ -1,3 +1,4 @@
+import { msg, MsgError } from '#shared/msg'
 import type { B3Issuer } from '#shared/cvm'
 import { brDate, brNumber } from '#shared/history'
 import { fetchJson } from '../http'
@@ -21,7 +22,7 @@ export async function getListedIssuers(): Promise<B3Issuer[]> {
     const issuers = all
       .filter(r => r.type === '1' && r.status === 'A' && /^[A-Z0-9]{4}$/.test(r.issuingCompany?.trim() ?? ''))
       .map(r => ({ issuer: r.issuingCompany.trim(), cvmCode: String(Number(r.codeCVM)), cnpj: r.cnpj, name: r.companyName.trim() }))
-    if (!issuers.length) throw new Error('B3 devolveu a lista de empresas vazia')
+    if (!issuers.length) throw new MsgError(msg('erros.fonte.listaB3Vazia'))
     return issuers
   })
 }
@@ -152,7 +153,7 @@ export async function getIbovespaPortfolio(): Promise<Map<string, number>> {
       `https://sistemaswebb3-listados.b3.com.br/indexProxy/indexCall/GetPortfolioDay/${b64}`,
       { gapMs: 350 }
     )
-    if (!j.results?.length) throw new Error('a B3 devolveu a carteira do Ibovespa vazia')
+    if (!j.results?.length) throw new MsgError(msg('erros.fonte.ibovespaVazio'))
     return j.results.map(r => [r.cod.trim(), brNumber(r.part)] as [string, number])
   })
   return new Map(list)
@@ -166,7 +167,7 @@ export async function getIfixPortfolio(): Promise<Map<string, number>> {
       `https://sistemaswebb3-listados.b3.com.br/indexProxy/indexCall/GetPortfolioDay/${b64}`,
       { gapMs: 350 }
     )
-    if (!j.results?.length) throw new Error('a B3 devolveu a carteira do IFIX vazia')
+    if (!j.results?.length) throw new MsgError(msg('erros.fonte.ifixVazio'))
     return j.results.map(r => [r.cod.trim(), brNumber(r.part)] as [string, number])
   })
   return new Map(list)

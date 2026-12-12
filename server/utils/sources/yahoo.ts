@@ -4,6 +4,7 @@
  * - histórico de proventos por ação
  * - fechamentos SEM ajuste por proventos (só desdobramentos), para o P/L e o P/VP do backteste
  */
+import { msg, MsgError } from '#shared/msg'
 import { fetchJson, type SourceError } from '../http'
 import { cached, DAY, HOUR, MINUTE, peekCached } from '../cache'
 
@@ -111,7 +112,7 @@ export async function getIbovespaDaily(from: Date, to: Date): Promise<{ d: numbe
       out.d.push(day)
       out.p.push(c)
     })
-    if (out.d.length < 20) throw new Error('Yahoo devolveu a série do Ibovespa vazia')
+    if (out.d.length < 20) throw new MsgError(msg('erros.fonte.serieIbovespaVazia'))
     return out
   })
 }

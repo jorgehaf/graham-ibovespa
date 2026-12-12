@@ -4,6 +4,7 @@
  * - trimestral: cada imóvel (área, vacância, fatia da receita) e cada título da carteira
  * Fica só o informe mais recente de cada fundo.
  */
+import { msg, MsgError } from '#shared/msg'
 import { unzipSync } from 'fflate'
 import { tickerDoIsin, tipoFii, type FiiTipo } from '#shared/fii'
 import { fetchBuffer } from '../http'
@@ -152,7 +153,7 @@ export async function getCvmFiis(): Promise<CvmFii[]> {
         maiorTitulo: totalTit > 0 ? maiorTit / totalTit : null
       })
     }
-    if (!out.length) throw new Error('a CVM não devolveu os informes dos fundos imobiliários')
+    if (!out.length) throw new MsgError(msg('erros.fonte.semInformes'))
     return out
   })
 }

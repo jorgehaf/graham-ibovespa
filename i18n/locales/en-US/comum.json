@@ -1,0 +1,52 @@
+{
+  "comum": {
+    "marca": "Graham on B3",
+    "descricao": "Ibovespa stocks screened against Benjamin Graham’s criteria, updated live, plus a 10-year backtest.",
+    "semDado": "n/a",
+    "holdingDe": "{setor} holding",
+    "demonstracao": "Demo",
+    "soIbovespa": "Ibovespa only",
+    "todaB3": "All of B3",
+    "statusInvest": "View on Status Invest",
+    "posicao": "Position in the table’s current order"
+  },
+  "menu": {
+    "principal": "Main",
+    "inicio": "Home",
+    "graham": "Graham",
+    "fiis": "FIIs",
+    "backteste": "Backtest",
+    "metodologia": "How it works",
+    "atualizar": "Refresh quotes now",
+    "idioma": "Language"
+  },
+  "rodape": {
+    "fontes": "Data from CVM, B3, Yahoo Finance and Brazil’s Central Bank. Yahoo is not an official source and may change or lag.",
+    "aviso": "Personal study, not investment advice."
+  },
+  "aoVivo": {
+    "demonstracao": "Demo: data from {data}",
+    "conectando": "Connecting to the server…",
+    "semConexao": "No connection to the local server",
+    "progresso": "{texto} ({feito} of {total})",
+    "aberto": "Live, updated at {hora}",
+    "fechado": "Market closed, updated at {hora}"
+  },
+  "veredito": {
+    "pass": "Pass",
+    "caveat": "Caveat",
+    "fail": "Fail"
+  },
+  "resultado": {
+    "todos": "All results",
+    "cara": "Overvalued",
+    "aprovada": "Passes all",
+    "falha": "Fails {n}",
+    "filtro": {
+      "aprovada": "Pass all",
+      "quase": "Fail 1",
+      "reprovada": "Fail 2 or more",
+      "cara": "Overvalued"
+    }
+  }
+}

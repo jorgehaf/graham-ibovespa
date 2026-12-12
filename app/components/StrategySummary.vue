@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BenchmarkResult, StrategyResult } from '#shared/types'
 
+const { t, tm, fmtBRL, fmtPct } = useTexto()
 const props = defineProps<{ strategies: StrategyResult[], benchmarks: BenchmarkResult[], capital: number, years: number }>()
 
 const colorOf: Record<string, string | null> = {
@@ -9,11 +10,11 @@ const colorOf: Record<string, string | null> = {
 
 const rows = computed(() => [
   ...props.strategies.map(s => ({
-    key: s.key, label: s.label, final: s.finalValue, ret: s.totalReturn, cagr: s.cagr as number | null,
+    key: s.key, label: tm(s.label), final: s.finalValue, ret: s.totalReturn, cagr: s.cagr as number | null,
     dd: s.maxDrawdown, taxes: s.taxes as number | null
   })),
   ...props.benchmarks.map(b => ({
-    key: b.key, label: b.label, final: b.finalValue, ret: b.totalReturn,
+    key: b.key, label: t(`backteste.indices.${b.key}`), final: b.finalValue, ret: b.totalReturn,
     cagr: props.years > 0 ? Math.pow(b.finalValue / props.capital, 1 / props.years) - 1 : null,
     dd: b.maxDrawdown, taxes: null as number | null
   }))
@@ -25,12 +26,12 @@ const rows = computed(() => [
     <table class="ledger">
       <thead>
         <tr>
-          <th class="left">Como investiu</th>
-          <th>Valor final</th>
-          <th>Retorno</th>
-          <th>Ao ano</th>
-          <th title="Maior queda do pico até o fundo">Maior queda</th>
-          <th title="Imposto pago nos meses com vendas acima de R$ 20 mil">IR pago</th>
+          <th class="left">{{ t('backteste.resumo.como') }}</th>
+          <th>{{ t('backteste.resumo.valorFinal') }}</th>
+          <th>{{ t('backteste.resumo.retorno') }}</th>
+          <th>{{ t('backteste.resumo.aoAno') }}</th>
+          <th :title="t('backteste.resumo.maiorQuedaDica')">{{ t('backteste.resumo.maiorQueda') }}</th>
+          <th :title="t('backteste.resumo.irDica')">{{ t('backteste.resumo.ir') }}</th>
         </tr>
       </thead>
       <tbody>

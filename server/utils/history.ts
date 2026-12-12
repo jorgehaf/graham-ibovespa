@@ -9,6 +9,7 @@
 import type { BtMarket, BtTicker } from '#shared/backtest'
 import { fixShareScale, kindFromTicker, ownerAt, type ListedTicker, type TickerOwner } from '#shared/cvm'
 import { isRetailOrAirline } from '#shared/graham'
+import { msg, msgDeErro, MsgError, type Msg } from '#shared/msg'
 import {
   alignCloses, asOf, forwardFill, ibovespaLike, issuerOfIsin, liquidUniverse, marketCapAt, mergeQuoteFiles, pointInTime,
   stockEventMultiplier, totalReturn, withCapitalHistory, type CapitalPoint, type ClassQuotes, type Filing, type QuoteFile, type QuoteSeries
@@ -39,7 +40,7 @@ export function startHistoryLoad(): Promise<void> {
   if (g.__grahamHistoryJob) return g.__grahamHistoryJob
   g.__grahamHistoryJob = loadHistory()
     .catch((e) => {
-      hub.setHistory({ state: 'error', message: `Não consegui montar o histórico: ${(e as Error).message}` })
+      hub.setHistory({ state: 'error', message: msg('erros.montarHistorico', { motivo: msgDeErro(e) }) })
     })
     .finally(() => { g.__grahamHistoryJob = null })
   return g.__grahamHistoryJob
@@ -70,7 +71,7 @@ async function loadHistory(): Promise<void> {
   const to = new Date()
   const thisYear = to.getUTCFullYear()
   const fromInt = toInt(HISTORY_FROM.toISOString())
-  const errors: string[] = []
+  const errors: { ticker: string, error: Msg }[] = []
   // Um ano antes do início, para medir a liquidez dos primeiros meses
   const quoteYears: number[] = []
   for (let y = HISTORY_FROM.getUTCFullYear() - 1; y <= thisYear; y++) quoteYears.push(y)
@@ -81,19 +82,19 @@ async function loadHistory(): Promise<void> {
 
   let done = 0
   let total = quoteYears.length + dfpYears.length + itrYears.length + 1
-  const step = (message: string) => hub.setHistory({ done: ++done, total, message })
-  hub.setHistory({ state: 'loading', done: 0, total, message: 'Baixando as cotações oficiais da B3…', errors: [] })
+  const step = (message: Msg) => hub.setHistory({ done: ++done, total, message })
+  hub.setHistory({ state: 'loading', done: 0, total, message: msg('historico.baixandoB3'), errors: [] })
 
   // 1. Cotações (COTAHIST): um arquivo por ano, grande na primeira vez
   const files: QuoteFile[] = []
   for (const y of quoteYears) {
-    hub.setHistory({ message: `Baixando as cotações de ${y} (COTAHIST da B3)…` })
+    hub.setHistory({ message: msg('historico.cotacoes', { ano: y }) })
     files.push(...await getCotahistYear(y))
-    step(`Cotações de ${y} prontas`)
+    step(msg('historico.cotacoesProntas', { ano: y }))
   }
   const quotes = mergeQuoteFiles(files)
   const calendar = quotes.days.filter(d => d >= fromInt)
-  if (calendar.length < 60) throw new Error('a B3 devolveu poucas cotações')
+  if (calendar.length < 60) throw new MsgError(msg('erros.fonte.poucasCotacoes'))
   const months = [...new Set(calendar.map(d => Math.floor(d / 100)))]
   const firstIdxOfMonth = new Map<number, number>()
   calendar.forEach((d, i) => { const ym = Math.floor(d / 100); if (!firstIdxOfMonth.has(ym)) firstIdxOfMonth.set(ym, i) })
@@ -106,7 +107,7 @@ async function loadHistory(): Promise<void> {
   total += issuers.length
 
   // 3. Ibovespa, CDI e poupança
-  hub.setHistory({ message: 'Baixando Ibovespa, CDI e poupança…' })
+  hub.setHistory({ message: msg('historico.indices') })
   const [ibovRaw, cdi, poupanca] = await Promise.all([
     getIbovespaDaily(HISTORY_FROM, to),
     getCdiMonthly(HISTORY_FROM, to),
@@ -115,7 +116,7 @@ async function loadHistory(): Promise<void> {
   const ibovBy = new Map(ibovRaw.d.map((d, i) => [d, ibovRaw.p[i]!]))
   let lastIbov = ibovRaw.p.find((_, i) => ibovRaw.d[i]! >= calendar[0]!) ?? ibovRaw.p[0]!
   const ibov = calendar.map(d => (lastIbov = ibovBy.get(d) ?? lastIbov))
-  step('Ibovespa, CDI e poupança prontos')
+  step(msg('historico.indicesProntos'))
 
   // 4. Balanços da CVM, com a data de entrega
   const filingsBy = new Map<string, Filing[]>()
@@ -133,14 +134,14 @@ async function loadHistory(): Promise<void> {
     }
   }
   for (const y of dfpYears) {
-    hub.setHistory({ message: `Lendo os balanços anuais de ${y} (CVM)…` })
+    hub.setHistory({ message: msg('historico.anuais', { ano: y }) })
     addFilings(await getFilings('DFP', y), true)
-    step(`Balanços anuais de ${y} prontos`)
+    step(msg('historico.anuaisProntos', { ano: y }))
   }
   for (const y of itrYears) {
-    hub.setHistory({ message: `Lendo os balanços trimestrais de ${y} (CVM)…` })
+    hub.setHistory({ message: msg('historico.trimestrais', { ano: y }) })
     addFilings(await getFilings('ITR', y), false)
-    step(`Balanços trimestrais de ${y} prontos`)
+    step(msg('historico.trimestraisProntos', { ano: y }))
   }
 
   // Composição das units, pelo cadastro atual da CVM (só para empresas que ainda estão na bolsa)
@@ -150,14 +151,14 @@ async function loadHistory(): Promise<void> {
   } catch { /* sem o cadastro, units sem classe própria ficam de fora */ }
 
   // Dono de cada código, ano a ano (FCA), para achar o CNPJ até de quem saiu da bolsa
-  hub.setHistory({ message: 'Lendo os códigos de negociação de cada empresa (CVM)…' })
+  hub.setHistory({ message: msg('historico.codigos') })
   const tickerOwners = await getTickerOwners(HISTORY_FROM.getUTCFullYear() - 1)
   const registry = await getCvmRegistry()
 
   // Quantidade de ações antes de 2020 (os balanços só trazem a partir daí): Formulário de Referência
   const capitalBy = new Map<string, Map<number, CapitalPoint>>()
   for (let y = HISTORY_FROM.getUTCFullYear() - 1; y <= 2021; y++) {
-    hub.setHistory({ message: `Lendo a quantidade de ações de ${y} (Formulário de Referência da CVM)…` })
+    hub.setHistory({ message: msg('historico.acoes', { ano: y }) })
     for (const [cnpj, list] of Object.entries(await getFreCapital(y))) {
       let m = capitalBy.get(cnpj)
       if (!m) capitalBy.set(cnpj, m = new Map())
@@ -171,7 +172,7 @@ async function loadHistory(): Promise<void> {
   for (const issuer of issuers) {
     const isins = Object.keys(quotes.series).filter(i => issuerOfIsin(i) === issuer && kindFromTicker(quotes.series[i]!.names.at(-1)![0]))
     const label = quotes.series[[...chosenIsins].find(i => issuerOfIsin(i) === issuer)!]!.names.at(-1)![0]
-    hub.setHistory({ message: `Montando o histórico de ${label} (${done - quoteYears.length - dfpYears.length - itrYears.length} de ${issuers.length})` })
+    hub.setHistory({ message: msg('historico.montando', { acao: label, feito: done - quoteYears.length - dfpYears.length - itrYears.length, total: issuers.length }) })
     try {
       // Empresa dona do papel: o FCA da CVM de cada ano diz de quem era cada código
       const votes = new Map<string, { o: TickerOwner, n: number }>()
@@ -212,9 +213,9 @@ async function loadHistory(): Promise<void> {
         else if (!detail) detail = await getCompanyDetail(events.cvmCode)
       }
       const cnpj = owner?.cnpj ?? detail?.cnpj
-      if (!cnpj) throw new Error('sem cadastro na CVM nem na B3')
+      if (!cnpj) throw new MsgError(msg('erros.fonte.semCadastro'))
       const filings = filingsBy.get(cnpj)
-      if (!filings?.length) throw new Error('sem balanços na CVM')
+      if (!filings?.length) throw new MsgError(msg('erros.fonte.semBalancos'))
       const pit = pointInTime(filings)
       const tradingName = detail?.tradingName || events?.tradingName
       const cash = tradingName ? await getCashDividends(tradingName) : []
@@ -280,9 +281,9 @@ async function loadHistory(): Promise<void> {
         })
       }
     } catch (e) {
-      errors.push(`${label}: ${(e as Error).message}`)
+      errors.push({ ticker: label, error: msgDeErro(e) })
     }
-    step(`${label} pronto`)
+    step(msg('historico.empresaPronta', { acao: label }))
   }
 
   g.__grahamDataset = { tickers, market: { calendar, ibov, cdi, poupanca }, loadedAt: Date.now() }
@@ -291,8 +292,9 @@ async function loadHistory(): Promise<void> {
     done: total,
     total,
     loadedAt: new Date().toISOString(),
-    message: `Histórico pronto: ${tickers.length} ações de ${issuers.length - errors.length} empresas, de ${String(calendar[0]).slice(0, 4)} até hoje.`
-      + (noB3.length ? ` ${noB3.length} sem desdobramentos da B3 (desdobramento só pelo preço e pela quantidade de ações).` : ''),
+    message: msg(noB3.length ? 'historico.prontoSemB3' : 'historico.pronto', {
+      acoes: tickers.length, empresas: issuers.length - errors.length, inicio: Math.floor(calendar[0]! / 10000), semB3: noB3.length
+    }),
     errors
   })
 }
