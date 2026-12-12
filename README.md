@@ -1,169 +1,175 @@
-# Graham na B3
+# Graham on B3
 
-Triagem das ações da B3 (todas ou só as do Ibovespa) pelos 7 critérios do investidor defensivo de Benjamin Graham,
-atualizando sozinha durante o pregão, e um backteste de 10 anos que compara a estratégia com
-Ibovespa, CDI e poupança.
+[Leia em português](README.pt-BR.md)
 
-![Triagem](docs/triagem.png)
+Screens the stocks on B3, the Brazilian stock exchange (all of them or only those in the Ibovespa
+index), against Benjamin Graham's 7 criteria for the defensive investor, and updates itself during
+the trading session. A 10-year backtest compares the strategy with the Ibovespa, the CDI (Brazil's
+interbank rate) and a savings account.
 
-![Backteste](docs/backteste.png)
+![Screener](docs/screener.png)
 
-## Rodar na sua máquina
+![Backtest](docs/backtest.png)
 
-Precisa de Node 20.19 ou mais novo.
+## Run it on your machine
+
+You need Node 20.19 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra http://localhost:3000. Se o `npm install` reclamar de um módulo nativo faltando, apague
-`node_modules` e `package-lock.json` e rode de novo.
+Open http://localhost:3000. If `npm install` complains about a missing native module, delete
+`node_modules` and `package-lock.json` and run it again.
 
-- **Triagem:** cerca de 400 ações. As cotações aparecem em segundos. Na primeira vez, o servidor
-  baixa os balanços da CVM desde 2010 (uns 250 MB em zips), o setor de cada empresa na B3 e os
-  proventos no Yahoo. Leva uns 5 minutos e fica guardado em disco (balanços antigos por 30 dias,
-  o resto por um dia).
-- **Ao vivo:** o servidor busca as cotações a cada 5 minutos durante o pregão e de hora em hora
-  fora dele, e empurra as mudanças para a tela (Server-Sent Events). O preço que mudou pisca.
-- **Backteste:** na primeira vez, o botão baixa 10 anos de cotações oficiais da B3 (COTAHIST),
-  balanços da CVM e proventos de cerca de 250 empresas: perto de 1 GB e alguns minutos. O que foi
-  extraído fica no cache em disco; depois, cada teste roda na hora.
+- **Screener:** about 400 stocks. Quotes show up within seconds. On the first run, the server
+  downloads the financial statements filed since 2010 with the CVM, Brazil's securities regulator
+  (about 250 MB of zip files), each company's sector from B3 and the dividends from Yahoo. It takes
+  about 5 minutes and stays on disk (old statements for 30 days, the rest for one day).
+- **Live updates:** the server fetches quotes every 5 minutes during the trading session and hourly
+  outside it, and pushes the changes to the screen (Server-Sent Events). A price that changed
+  flashes.
+- **Backtest:** the first time, the button downloads 10 years of official B3 quotes (COTAHIST), CVM
+  statements and dividends for about 250 companies: close to 1 GB and a few minutes. The extracted
+  data stays in the disk cache; after that, each test runs instantly.
 
-### Modo demonstração
+### Demo mode
 
 ```bash
 npm run demo
 ```
 
-Usa um retrato fixo de 30/11/2026, sem buscar nada na internet.
+Uses a fixed snapshot from November 30, 2026, and fetches nothing from the internet.
 
-### Site estático para um subdomínio
+### Static site for a subdomain
 
 ```bash
 npm run generate:demo
 ```
 
-Gera `.output/public`, um site estático com o modo demonstração. Na Vercel, Netlify ou Cloudflare
-Pages, use `npm run generate:demo` como comando de build e `.output/public` como pasta de saída;
-depois aponte um CNAME (ex.: `graham.seudominio.com`) para o serviço.
+Generates `.output/public`, a static site in demo mode. On Vercel, Netlify or Cloudflare Pages, use
+`npm run generate:demo` as the build command and `.output/public` as the output folder; then point a
+CNAME (e.g. `graham.yourdomain.com`) to the service.
 
-A versão ao vivo é para rodar localmente: ela usa endpoints não oficiais do Yahoo Finance, que costumam bloquear IPs de servidores na nuvem, e publicar esses
-dados num site aberto pode ir contra os termos de uso deles.
+The live version is meant to run locally: it uses unofficial Yahoo Finance endpoints, which often
+block cloud server IPs, and publishing that data on an open site may go against their terms of use.
 
-## Idiomas
+## Languages
 
-O site tem português (`/`) e inglês (`/en`). Na primeira visita segue o idioma do navegador; o
-seletor com bandeiras no topo troca, e a escolha fica guardada num cookie.
+The site is in Portuguese (`/`) and English (`/en`). The first visit follows the browser's language;
+the flag selector at the top switches it, and the choice is kept in a cookie.
 
-- Os textos ficam em `i18n/locales/pt-BR` e `i18n/locales/en-US`, um arquivo por assunto, com as
-  mesmas chaves nos dois.
-- Os cálculos e o servidor não escrevem frases: devolvem uma chave e os valores, e a tela traduz e
-  formata números, dinheiro e datas (`shared/msg.ts`, `shared/formato.ts`, `app/composables/useTexto.ts`).
-- `npm run test` falha se faltar uma chave, uma variável ou um plural em um dos idiomas.
+- The texts are in `i18n/locales/pt-BR` and `i18n/locales/en-US`, one file per subject, with the same
+  keys in both.
+- The calculations and the server do not write sentences: they return a key and its values, and the
+  screen translates and formats numbers, money and dates (`shared/msg.ts`, `shared/formato.ts`,
+  `app/composables/useTexto.ts`).
+- `npm run test` fails if a key, a variable or a plural is missing in one of the languages.
 
-Para um idioma novo, copie uma das pastas, traduza os arquivos, inclua o idioma em `nuxt.config.ts`,
-em `shared/formato.ts` e, para os componentes, em `app/app.vue`, e a bandeira em
+To add a language, copy one of the folders, translate the files, add the language to
+`nuxt.config.ts`, to `shared/formato.ts` and, for the components, to `app/app.vue`, and its flag to
 `app/components/FlagIcon.vue`.
 
-## Configuração
+## Settings
 
-Copie `.env.example` para `.env` se quiser mudar algo:
+Copy `.env.example` to `.env` if you want to change anything:
 
-| Variável | Padrão | O que faz |
+| Variable | Default | What it does |
 | --- | --- | --- |
-| `NUXT_REFRESH_MINUTES` | `5` | Minutos entre atualizações durante o pregão |
-| `NUXT_CLOSED_REFRESH_MINUTES` | `60` | Minutos entre atualizações com o mercado fechado |
-| `NUXT_PUBLIC_DEMO` | `false` | Liga o modo demonstração |
-| `NUXT_CARTEIRA_DIR` | `dados-pessoais` | Pasta da carteira pessoal (fora do git) |
+| `NUXT_REFRESH_MINUTES` | `5` | Minutes between updates during the trading session |
+| `NUXT_CLOSED_REFRESH_MINUTES` | `60` | Minutes between updates while the market is closed |
+| `NUXT_PUBLIC_DEMO` | `false` | Turns on demo mode |
+| `NUXT_CARTEIRA_DIR` | `dados-pessoais` | Folder of your personal portfolio (outside git) |
 
-## Início: sua carteira
+## Home: your portfolio
 
-A página inicial mostra a sua carteira: patrimônio, ganho de cada ativo, distribuição por classe
-contra a meta e a evolução dia a dia. Os dados ficam em `dados-pessoais/carteira.json`, que o
-`.gitignore` deixa fora do repositório; a página vazia mostra o formato. Ações e FIIs usam a
-cotação da B3, cripto e exterior o preço em dólar convertido pelo dólar do dia (Yahoo Finance), e
-renda fixa em % do CDI é calculada pelo CDI diário do Banco Central (valor bruto). A cada dia que a
-página abre, o total é guardado em `dados-pessoais/historico.json` para o gráfico de evolução.
+The home page shows your portfolio: net worth, the gain on each asset, the split by class against
+the target and the day-by-day history. The data is in `dados-pessoais/carteira.json`, which
+`.gitignore` keeps out of the repository; the empty page shows the format. Stocks and FIIs (Brazil's
+listed real estate funds) use the B3 quote, crypto and foreign assets use the price in US dollars
+converted at the day's rate (Yahoo Finance), and fixed income paid as a % of the CDI is calculated
+from the Central Bank's daily CDI (gross value). Each day the page is opened, the total is saved in
+`dados-pessoais/historico.json` for the history chart.
 
-## Os critérios
+## The criteria
 
-| # | Critério | Regra usada |
+| # | Criterion | Rule used |
 | --- | --- | --- |
-| 1 | Empresa grande | Receita anual ≥ R$ 3 bi ou valor de mercado ≥ R$ 10 bi |
-| 2 | Finanças sólidas | Liquidez corrente ≥ 2 (entre 1,5 e 2 é ressalva; bancos e seguradoras ficam com ressalva) |
-| 3 | Lucro 10 anos | Lucro em cada um dos últimos 10 anos fechados |
-| 4 | Dividendos 20 anos | Proventos em todos os últimos 20 anos (a série começa em 2008) |
-| 5 | Lucro cresceu | Média dos últimos 3 anos pelo menos 1/3 maior que a de 10 anos atrás |
-| 6 | P/L médio ≤ 15 | Valor de mercado ≤ 15 × lucro médio dos últimos 3 anos |
-| 7 | P/VP ≤ 1,5 | Preço ≤ 1,5 × valor patrimonial |
+| 1 | Large company | Annual revenue ≥ R$ 3 billion or market cap ≥ R$ 10 billion |
+| 2 | Strong finances | Current ratio ≥ 2 (between 1.5 and 2 is a caveat; banks and insurers get a caveat) |
+| 3 | 10 years of earnings | A profit in each of the last 10 full years |
+| 4 | 20 years of dividends | Dividends in every one of the last 20 years (the series starts in 2008) |
+| 5 | Earnings growth | Average of the last 3 years at least 1/3 higher than that of 10 years ago |
+| 6 | Average P/E ≤ 15 | Market cap ≤ 15 × average earnings of the last 3 years |
+| 7 | P/B ≤ 1.5 | Price ≤ 1.5 × book value |
 
-Preço justo de Graham: √(22,5 × LPA × VPA).
+Graham fair price: √(22.5 × EPS × BVPS).
 
-## Backteste
+## Backtest
 
-No primeiro pregão de cada mês, o teste refaz a triagem só com o que já era público naquele dia:
-cada balanço vale a partir do dia seguinte à entrega na CVM, e o valor de mercado usa o preço
-oficial do dia com o número de ações da época (antes de 2020, pelo Formulário de Referência).
-O universo de cada mês tem duas opções: **Só Ibovespa**, a carteira do índice naquela época,
-refeita pela regra da B3 (a B3 não publica as carteiras antigas), ou **Toda a B3**, as 150
-empresas mais negociadas nos 12 meses anteriores (uma classe por empresa). Nos dois casos entram
-as que depois quebraram, foram compradas ou fecharam o capital.
+On the first trading day of each month, the test reruns the screener using only what was already
+public that day: each statement counts from the day after it was filed with the CVM, and market cap
+uses the official price of the day with the share count at the time (before 2020, from the annual
+Reference Form). There are two options for each month's universe: **Ibovespa only**, the index
+portfolio at that time, rebuilt from B3's rule (B3 does not publish the old portfolios), or **All of
+B3**, the 150 most traded companies of the previous 12 months (one share class per company). Both
+include the ones that later went bankrupt, were acquired or went private.
 
-Todo mês compra um valor fixo de cada uma das melhores que ainda não estão na carteira. Só vende
-pela regra escolhida, nunca porque a ação saiu do ranking:
+Every month it buys a fixed amount of each of the top stocks not yet in the portfolio. It only sells
+by the chosen rule, never because a stock dropped out of the ranking:
 
-- **Meta de venda:** vende quando a ação sobe a meta desde a compra (padrão +10%).
-- **Regra do Graham:** vende quando sobe a meta (de 50% a 100%) ou com 2 anos na carteira, no
-  lucro ou no prejuízo.
+- **Sell target:** sells when the stock has risen by the target since it was bought (default +10%).
+- **Graham's rule:** sells when it has risen by the target (50% to 100%) or after 2 years in the
+  portfolio, at a gain or a loss.
 
-O dinheiro da venda fica em caixa até a compra do mês seguinte. O resultado é comparado com
-Ibovespa, CDI e poupança.
+Sale proceeds stay in cash until the next month's purchases. The result is compared with the
+Ibovespa, the CDI and a savings account.
 
-Desconta 15% de IR nos meses com vendas acima de R$ 20 mil e 0,05% por operação. O ganho é o
-retorno total: preço oficial mais proventos em dinheiro reinvestidos no dia ex, corrigido pelos
-desdobramentos, grupamentos e bonificações informados à B3 (um evento só vale se o preço confirmar;
-um salto sem evento vale como desdobramento se a quantidade de ações na CVM confirmar). Ação que
-para de negociar por um mês é vendida pelo último preço.
+It deducts 15% income tax in months with sales above R$ 20,000 and 0.05% per trade. The gain is the
+total return: official price plus cash dividends reinvested on the ex-date, adjusted for the splits,
+reverse splits and bonus shares reported to B3 (an event only counts if the price confirms it; a jump
+with no event counts as a split if the share count at the CVM confirms it). A stock that stops
+trading for a month is sold at its last price.
 
-Limitações: numa incorporação o teste vende pelo último preço em vez de acompanhar as ações da
-compradora; cisões aparecem como queda; proventos entram brutos; os números de cada balanço são os
-da versão mais recente, valendo da primeira entrega; liquidez corrente histórica não entra (são 6
-dos 7 critérios).
+Limitations: in a merger, the test sells at the last price instead of following the acquirer's
+shares; spin-offs look like a price drop; dividends are counted gross; the figures in each statement
+come from its latest version, counted from the first filing; the historical current ratio is left out
+(6 of the 7 criteria are used).
 
-## Estrutura
+## Structure
 
 ```
-app/       telas: Nuxt 4, Vue 3, Nuxt UI, Chart.js
-server/    API, fontes de dados, cache em disco e atualização ao vivo (SSE)
-shared/    critérios de Graham e motor do backteste, em TypeScript puro
-i18n/      textos em português e inglês
-tests/     testes (Vitest)
+app/       screens: Nuxt 4, Vue 3, Nuxt UI, Chart.js
+server/    API, data sources, disk cache and live updates (SSE)
+shared/    Graham's criteria and the backtest engine, in plain TypeScript
+i18n/      texts in Portuguese and English
+tests/     tests (Vitest)
 ```
 
 ## Scripts
 
 ```bash
-npm run test        # testes da lógica de Graham e do backteste
-npm run typecheck   # checagem de tipos
-npm run build       # build de produção (node .output/server/index.mjs)
+npm run test        # tests of Graham's logic and the backtest
+npm run typecheck   # type check
+npm run build       # production build (node .output/server/index.mjs)
 ```
 
-## Fontes de dados
+## Data sources
 
-Triagem:
+Screener:
 
-- B3: lista de empresas listadas e classificação setorial.
-- CVM (dados abertos, oficial): cadastro (FCA), demonstrações anuais (DFP) e trimestrais (ITR),
-  com lucro, receita, patrimônio, ativo e passivo circulante, número de ações e dividendos pagos.
-- Yahoo Finance: cotações e proventos por ação (não oficial).
+- B3: list of listed companies and sector classification.
+- CVM (open data, official): company registry (FCA), annual (DFP) and quarterly (ITR) statements,
+  with earnings, revenue, equity, current assets and liabilities, share count and dividends paid.
+- Yahoo Finance: quotes and dividends per share (unofficial).
 
-Backteste:
+Backtest:
 
-- B3 (oficial): série histórica de cotações (COTAHIST), desdobramentos, grupamentos,
-  bonificações e proventos em dinheiro de cada empresa, inclusive as que saíram da bolsa.
-- CVM (dados abertos, oficial): demonstrações anuais e trimestrais com a data de entrega.
-- Yahoo Finance: série do Ibovespa (não oficial).
-- Banco Central (SGS): CDI (série 12) e poupança (série 25).
+- B3 (official): historical quotes (COTAHIST), splits, reverse splits, bonus shares and cash
+  dividends of each company, including those that left the exchange.
+- CVM (open data, official): annual and quarterly statements with their filing dates.
+- Yahoo Finance: Ibovespa series (unofficial).
+- Central Bank of Brazil (SGS): CDI (series 12) and savings account (series 25).
 
-Estudo pessoal. Não é recomendação de investimento.
+Personal study. Not investment advice.
