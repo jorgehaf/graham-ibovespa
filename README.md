@@ -53,8 +53,8 @@ dados num site aberto pode ir contra os termos de uso deles.
 
 ## Idiomas
 
-O site tem português (`/`) e inglês (`/en`). Na primeira visita segue o idioma do navegador; o botão
-PT/EN no topo troca, e a escolha fica guardada num cookie.
+O site tem português (`/`) e inglês (`/en`). Na primeira visita segue o idioma do navegador; o
+seletor com bandeiras no topo troca, e a escolha fica guardada num cookie.
 
 - Os textos ficam em `i18n/locales/pt-BR` e `i18n/locales/en-US`, um arquivo por assunto, com as
   mesmas chaves nos dois.
@@ -62,8 +62,9 @@ PT/EN no topo troca, e a escolha fica guardada num cookie.
   formata números, dinheiro e datas (`shared/msg.ts`, `shared/formato.ts`, `app/composables/useTexto.ts`).
 - `npm run test` falha se faltar uma chave, uma variável ou um plural em um dos idiomas.
 
-Para um idioma novo, copie uma das pastas, traduza os arquivos e inclua o idioma em `nuxt.config.ts`,
-em `shared/formato.ts` e, para os componentes, em `app/app.vue`.
+Para um idioma novo, copie uma das pastas, traduza os arquivos, inclua o idioma em `nuxt.config.ts`,
+em `shared/formato.ts` e, para os componentes, em `app/app.vue`, e a bandeira em
+`app/components/FlagIcon.vue`.
 
 ## Configuração
 
