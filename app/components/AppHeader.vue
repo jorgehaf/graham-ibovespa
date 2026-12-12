@@ -22,11 +22,11 @@ async function refresh() {
 
 <template>
   <header class="border-b border-[var(--band-edge)]">
-    <div class="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-3 sm:py-0 sm:h-16 flex flex-wrap items-center gap-x-6 gap-y-2">
+    <div class="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-3 xl:py-0 xl:h-16 flex flex-wrap xl:flex-nowrap items-center gap-x-6 gap-y-2">
       <NuxtLink :to="localePath('index')" class="flex items-baseline gap-2 shrink-0">
         <span class="font-semibold text-lg tracking-tight">{{ t('comum.marca') }}</span>
       </NuxtLink>
-      <nav :aria-label="t('menu.principal')" class="order-last w-full sm:order-none sm:w-auto flex items-center gap-1 text-sm overflow-x-auto -mx-1 px-1">
+      <nav :aria-label="t('menu.principal')" class="order-last w-full xl:order-none xl:w-auto xl:shrink-0 flex items-center gap-1 text-sm overflow-x-auto -mx-1 px-1">
         <NuxtLink
           v-for="l in links"
           :key="l.to"
@@ -37,8 +37,8 @@ async function refresh() {
           {{ l.label }}
         </NuxtLink>
       </nav>
-      <div class="ml-auto flex items-center gap-2">
-        <LiveIndicator class="hidden md:flex" />
+      <div class="ml-auto min-w-0 flex items-center gap-2">
+        <LiveIndicator class="hidden md:flex min-w-0" />
         <UButton
           v-if="!config.public.demo"
           size="sm"

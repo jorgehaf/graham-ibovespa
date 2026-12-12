@@ -3,7 +3,7 @@ const { t, locale, locales, setLocale } = useI18n()
 </script>
 
 <template>
-  <div role="group" :aria-label="t('menu.idioma')" class="flex items-center rounded-md border border-[var(--band-edge)] p-0.5 text-xs">
+  <div role="group" :aria-label="t('menu.idioma')" class="shrink-0 flex items-center rounded-md border border-[var(--band-edge)] p-0.5 text-xs">
     <button
       v-for="l in locales"
       :key="l.code"
