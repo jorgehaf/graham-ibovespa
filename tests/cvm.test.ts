@@ -151,26 +151,27 @@ describe('extractListedCompanies', () => {
 })
 
 describe('mergeUniverse', () => {
+  // CNPJs fictícios, com dígitos verificadores inválidos
   it('completa os códigos pela lista da B3 e mantém o CNPJ no formato da CVM', () => {
     const cvm = [{
-      cnpj: '89.637.490/0001-45', cvmCode: '12653', name: 'KLABIN S.A.', cvmSector: 'Papel e Celulose',
+      cnpj: '11.111.111/0001-11', cvmCode: '12653', name: 'KLABIN S.A.', cvmSector: 'Papel e Celulose',
       tickers: [{ ticker: 'KLBN11', kind: 'UNIT' as const, unit: { on: 1, pn: 4 } }]
     }]
     const b3 = [
-      { issuer: 'KLBN', cvmCode: '12653', cnpj: '89637490000145', name: 'KLABIN S.A.' },
-      { issuer: 'CSNA', cvmCode: '4030', cnpj: '33042730000104', name: 'CIA SIDERURGICA NACIONAL' }
+      { issuer: 'KLBN', cvmCode: '12653', cnpj: '11111111000111', name: 'KLABIN S.A.' },
+      { issuer: 'CSNA', cvmCode: '4030', cnpj: '22222222000122', name: 'CIA SIDERURGICA NACIONAL' }
     ]
     const [klabin, csn] = mergeUniverse(cvm, b3)
     expect(klabin!.tickers.map(t => t.ticker)).toEqual(['KLBN11', 'KLBN3', 'KLBN4', 'KLBN5', 'KLBN6'])
     expect(klabin!.tickers[0]!.unit).toEqual({ on: 1, pn: 4 })
-    expect(csn!.cnpj).toBe('33.042.730/0001-04')
+    expect(csn!.cnpj).toBe('22.222.222/0001-22')
     expect(csn!.tickers.map(t => `${t.ticker}:${t.kind}`)).toEqual(['CSNA3:ON', 'CSNA4:PN', 'CSNA5:PN', 'CSNA6:PN', 'CSNA11:UNIT'])
   })
 
   it('CNPJ da B3 sem zeros à esquerda casa com o da CVM', () => {
-    const cvm = [{ cnpj: '07.859.971/0001-30', cvmCode: '20257', name: 'TAESA', cvmSector: '', tickers: [] }]
-    const [c] = mergeUniverse(cvm, [{ issuer: 'TAEE', cvmCode: '20257', cnpj: '7859971000130', name: 'TAESA' }])
-    expect(c!.cnpj).toBe('07.859.971/0001-30')
+    const cvm = [{ cnpj: '03.333.333/0001-33', cvmCode: '20257', name: 'TAESA', cvmSector: '', tickers: [] }]
+    const [c] = mergeUniverse(cvm, [{ issuer: 'TAEE', cvmCode: '20257', cnpj: '3333333000133', name: 'TAESA' }])
+    expect(c!.cnpj).toBe('03.333.333/0001-33')
     expect(c!.cvmSector).toBe('')
     expect(kindFromTicker('TAEE11')).toBe('UNIT')
   })
