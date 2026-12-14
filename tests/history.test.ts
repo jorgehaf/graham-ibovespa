@@ -92,14 +92,15 @@ describe('ibovespaLike', () => {
 })
 
 describe('donos dos códigos (FCA)', () => {
+  // CNPJs fictícios, com dígitos verificadores inválidos
   const geral = (cnpj: string, cvm: string, nome: string) =>
     ['CNPJ_Companhia;Codigo_CVM;Nome_Empresarial;Setor_Atividade', `${cnpj};${cvm};${nome};Comércio (Atacado e Varejo)`].join('\n')
   const valores = (cnpj: string, ticker: string) =>
     ['CNPJ_Companhia;Valor_Mobiliario;Codigo_Negociacao;Mercado;Composicao_BDR_Unit', `${cnpj};Ações Ordinárias;${ticker};Bolsa;`].join('\n')
 
   it('lê CNPJ, código CVM e setor de cada código de negociação', () => {
-    const o = extractTickerOwners(geral('00.000.000/0001-91', '000123', 'VELHA SA'), valores('00.000.000/0001-91', 'RUMO3'), 2018)
-    expect(o).toEqual([{ ticker: 'RUMO3', year: 2018, cnpj: '00000000000191', cvmCode: '123', name: 'VELHA SA', cvmSector: 'Comércio (Atacado e Varejo)', unit: undefined }])
+    const o = extractTickerOwners(geral('04.444.444/0001-44', '000123', 'VELHA SA'), valores('04.444.444/0001-44', 'RUMO3'), 2018)
+    expect(o).toEqual([{ ticker: 'RUMO3', year: 2018, cnpj: '04444444000144', cvmCode: '123', name: 'VELHA SA', cvmSector: 'Comércio (Atacado e Varejo)', unit: undefined }])
   })
 
   it('o código passa para outra empresa: vale o FCA do ano do pregão', () => {
@@ -221,15 +222,16 @@ describe('marketCapAt', () => {
 })
 
 describe('quantidade de ações antes de 2020 (FRE)', () => {
+  // CNPJs fictícios, com dígitos verificadores inválidos
   it('fica com o capital integralizado da versão mais recente de cada aprovação', () => {
     const text = [
       'CNPJ_Companhia;Data_Referencia;Versao;ID_Documento;Nome_Companhia;ID_Capital_Social;Tipo_Capital;Data_Autorizacao_Aprovacao;Valor_Capital;Prazo_Integralizacao;Quantidade_Acoes_Ordinarias;Quantidade_Acoes_Preferenciais;Quantidade_Total_Acoes',
-      '00.000.000/0001-91;2017-01-01;1;1;X;1;Capital Integralizado;2017-04-27;1;;100;50;150',
-      '00.000.000/0001-91;2017-01-01;2;2;X;2;Capital Integralizado;2017-04-27;1;;110;50;160',
-      '00.000.000/0001-91;2017-01-01;2;2;X;3;Capital Autorizado;2017-04-27;1;;999;0;999',
-      '00.000.000/0001-91;2017-01-01;2;2;X;4;Capital Emitido;2016-03-01;1;;90;50;140'
+      '04.444.444/0001-44;2017-01-01;1;1;X;1;Capital Integralizado;2017-04-27;1;;100;50;150',
+      '04.444.444/0001-44;2017-01-01;2;2;X;2;Capital Integralizado;2017-04-27;1;;110;50;160',
+      '04.444.444/0001-44;2017-01-01;2;2;X;3;Capital Autorizado;2017-04-27;1;;999;0;999',
+      '04.444.444/0001-44;2017-01-01;2;2;X;4;Capital Emitido;2016-03-01;1;;90;50;140'
     ].join('\n')
-    expect(parseFreCapital(text)).toEqual({ '00000000000191': [{ ref: 20160301, on: 90, pn: 50 }, { ref: 20170427, on: 110, pn: 50 }] })
+    expect(parseFreCapital(text)).toEqual({ '04444444000144': [{ ref: 20160301, on: 90, pn: 50 }, { ref: 20170427, on: 110, pn: 50 }] })
   })
 
   it('completa só antes do primeiro balanço com ações, e espera o dia ex do desdobramento', () => {
