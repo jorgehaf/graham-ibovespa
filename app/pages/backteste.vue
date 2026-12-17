@@ -49,7 +49,7 @@ if (demo && demoResult.value) {
   Object.assign(params, demoResult.value.params)
 }
 
-const { data: historyInitial } = await useFetch<HistoryStatus>('/api/history/status', { immediate: !demo })
+const { data: historyInitial } = await useFetch<HistoryStatus>('/api/history/status', { immediate: !demo, lazy: true })
 const history = computed(() => live.history.value ?? historyInitial.value ?? null)
 const historyReady = computed(() => demo || history.value?.state === 'ready')
 

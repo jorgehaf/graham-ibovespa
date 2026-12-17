@@ -16,7 +16,7 @@ interface Resposta {
   updatedAt: number | null
 }
 
-const { data, refresh } = await useFetch<Resposta>('/api/fii', { server: false })
+const { data, refresh } = await useFetch<Resposta>('/api/fii', { server: false, lazy: true })
 const rows = computed(() => data.value?.rows ?? [])
 const carregando = computed(() => !data.value || (data.value.loading && !rows.value.length))
 
