@@ -15,6 +15,7 @@
   },
   "carteira": {
     "titulo": "My investments",
+    "carregando": "Loading your portfolio…",
     "arquivoComProblema": "The portfolio file has problems",
     "patrimonio": "Net worth",
     "sobreInvestido": "on {valor} invested",

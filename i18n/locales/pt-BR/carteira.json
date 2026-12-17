@@ -15,6 +15,7 @@
   },
   "carteira": {
     "titulo": "Meus investimentos",
+    "carregando": "Carregando a carteira…",
     "arquivoComProblema": "O arquivo da carteira tem problemas",
     "patrimonio": "Patrimônio",
     "sobreInvestido": "sobre {valor} investidos",

@@ -4,13 +4,13 @@ import type { Outcome, ScreenerSnapshot } from '#shared/types'
 const { t, tm, setor, erroDePedido, idioma, fmtData } = useTexto()
 useHead({ title: () => t('graham.titulo') })
 
-const { data: initial, error } = await useFetch<ScreenerSnapshot>('/api/screener')
+const { data: initial, error } = await useFetch<ScreenerSnapshot>('/api/screener', { lazy: true })
 const live = useLive()
 const snapshot = computed(() => live.snapshot.value ?? (initial.value?.rows.length ? initial.value : null))
 const rows = computed(() => snapshot.value?.rows ?? [])
 
 // Há quantos dias cada ação está no status atual; atualiza quando a tabela muda
-const { data: desde, refresh: refreshDesde } = await useFetch<Record<string, { outcome: string, since: string, fonte: 'historico' | 'registro' | 'inicio' }>>('/api/graham/status', { server: false })
+const { data: desde, refresh: refreshDesde } = await useFetch<Record<string, { outcome: string, since: string, fonte: 'historico' | 'registro' | 'inicio' }>>('/api/graham/status', { server: false, lazy: true })
 watch(() => snapshot.value?.updatedAt, () => refreshDesde())
 
 const search = ref('')

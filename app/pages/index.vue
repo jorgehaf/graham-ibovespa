@@ -4,7 +4,7 @@ import { CLASSES, MODELOS, type AtivoAvaliado, type CarteiraResposta, type Class
 const { t, tm, erroDePedido, fmtNum, fmtBRL, fmtPct, fmtHora, fmtData } = useTexto()
 useHead({ title: () => t('carteira.titulo') })
 
-const { data, error, refresh, status } = await useFetch<CarteiraResposta>('/api/carteira')
+const { data, error, refresh, status } = await useFetch<CarteiraResposta>('/api/carteira', { lazy: true })
 const resumo = computed(() => data.value?.resumo ?? null)
 
 // Atualiza a cada minuto com a tela aberta (cripto negocia 24 horas; a B3 vem com atraso do Yahoo)
@@ -86,6 +86,8 @@ const exemplo = `{
     <UAlert v-else-if="data?.erros.length" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="t('carteira.arquivoComProblema')" :description="data.erros.map(tm).join(' ')" class="mb-6" />
 
     <!-- Carteira ainda não cadastrada -->
+    <p v-if="!data && !error" class="text-[var(--ink-2)]">{{ t('carteira.carregando') }}</p>
+
     <section v-if="data && !resumo && !data.erros.length" class="max-w-3xl">
       <h2 class="text-[clamp(1.6rem,3vw,2.2rem)] leading-[1.15] font-semibold tracking-[-0.015em]">{{ t('carteira.vazia.titulo') }}</h2>
       <p class="mt-3 text-[var(--ink-2)]">
